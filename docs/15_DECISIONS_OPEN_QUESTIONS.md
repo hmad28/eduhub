@@ -1,42 +1,45 @@
-# 15 — Decisions, assumptions & open questions
+# 15 — Keputusan, Asumsi & Pertanyaan Terbuka
 
-This is a handoff proposal based on the conversation and supplied UjianKu README. No repo, DB, live deployment, school interview, official competition guidebook, or generated assets were inspected for this pack. Do not present assumptions as verified facts.
+Dokumen ini melacak seluruh keputusan arsitektur (`D01`–`D10`), pertanyaan terbuka untuk owner (**Hammad**), serta catatan perubahan bila audit atau implementasi menemukan konflik. Jangan menyajikan asumsi sebagai fakta terverifikasi.
 
-## Proposed decisions to preserve unless audit shows conflict
+## Keputusan Dasar yang Dipertahankan (Kecuali Audit Menemukan Konflik)
 
-| ID | Decision | Rationale |
+| ID | Keputusan | Alasan |
 |---|---|---|
-| D01 | EduHub, playful learning adventure, light teacher studio | User wants fun Duolingo-like experience, not complete LMS |
-| D02 | Reuse UjianKu existing code via adapters; preserve classic practice | Less rewrite risk, working foundation |
-| D03 | Dynamic Adventure Engine + adaptive recovery are flagship | Clear end-to-end innovation, visible in demo |
-| D04 | P0 private learner + class publish/review, not school ERP | Minimize teacher burden and scope |
-| D05 | Teacher-reviewed reserve items for class recovery | No extra per-student approval or unreviewed class content |
-| D06 | Modular monolith, Postgres jobs where viable | Avoid unnecessary server complexity |
-| D07 | XP separate from evidence/grades, no punitive hearts | Healthy engagement and accuracy |
-| D08 | Original explorer identity; visual references not asset sources | Differentiation and IP hygiene |
-| D09 | Indonesian first, responsive web, no mobile native | Fit competition MVP |
-| D10 | No public social features or formal official exam in P0 | Privacy, moderation and scope |
+| D01 | EduHub = petualangan belajar ceria + Teacher Studio ringan | Mengutamakan pengalaman seru bergaya Duolingo yang original, bukan ERP/LMS besar |
+| D02 | Pakai ulang kode UjianKu lewat adapter; pertahankan latihan klasik | Mengurangi risiko rewrite, memanfaatkan fondasi yang sudah berjalan |
+| D03 | Dynamic Adventure Engine + pemulihan adaptif adalah fitur unggulan | Inovasi end-to-end yang jelas dan mudah dibuktikan saat demo |
+| D04 | P0 fokus pada pelajar mandiri + publikasi/tinjauan kelas, tanpa ERP sekolah | Meminimalkan beban guru dan menjaga scope ramping |
+| D05 | Pemulihan kelas memakai kumpulan soal cadangan tertinjau guru | Menghindari beban tinjauan per siswa sekaligus mencegah soal kelas tak tertinjau |
+| D06 | Monolit modular + job Postgres (dengan driver transaksional `dbTx` Pool) | Menghindari kompleksitas server/Redis tambahan; *diperbarui dari hasil Audit Fase 0 (`C02`)* |
+| D07 | XP terpisah dari bukti pemahaman/nilai; nol nyawa berbayar | Menjaga motivasi sehat dan kejujuran data belajar |
+| D08 | Identitas penjelajah original; referensi hanya inspirasi bukan sumber aset | Diferensiasi kuat dan kebersihan hak cipta |
+| D09 | Bahasa Indonesia utama, web responsif, tanpa aplikasi mobile native | Sesuai target MVP kompetisi dan akses perangkat luas |
+| D10 | Tanpa fitur sosial publik maupun ujian rapor resmi di P0 | Menjaga privasi pelajar, keamanan moderasi, dan fokus scope |
 
-## Open questions (owner/agent to resolve)
+## Pertanyaan Terbuka (Owner / Tim untuk Menetapkan)
 
-| ID | Question | Default / impact |
+| ID | Pertanyaan | Default / Dampak |
 |---|---|---|
-| Q01 | Does IDN Fest allow existing project reuse, AI-generated content, exact theme/category/dates? | Block competition submission until confirmed. Keep truthful reuse disclosure. |
-| Q02 | What is actual UjianKu schema, question storage, timer/retake behavior and test baseline? | Audit before coding; adapt proposed names and contracts. |
-| Q03 | Can legacy engine run a fixed vetted challenge question set? | Add minimal adapter if needed; do not bypass existing security. |
-| Q04 | Hosting plan supports durable job trigger/runtime? | Verify. Approve worker/queue cost if necessary; no fake background jobs. |
-| Q05 | Who grants teacher capability? | Seed/explicit owner-approved invite for MVP; self-service only after privacy review. |
-| Q06 | Mascot/name, colors and world art final? | Pip drone + indigo palette are creative proposals, not approved brand assets. |
-| Q07 | Actual teacher and student pain points / workload? | Pilot as in 01; no proven adoption or learning improvement yet. |
-| Q08 | Provider terms, retention, age restrictions, institution/guardian authorization? | Synthetic demo only until reviewed for real student data. |
-| Q09 | Data retention/deletion/archive rules and support contact? | Approve before real deployment; proposed values in 11. |
-| Q10 | Class archive during active session? | Proposed allow already-started member to finish if still authorized; archive denies new start; revoked member denied immediately. Confirm and test. |
-| Q11 | Actual quotas, cost ceiling, model availability? | Use verified existing provider configuration and bounded caps; owner approves spend. |
-| Q12 | Time budget, team size, and P0 cuts? | Re-estimate after audit; prioritize polished core over optional mechanics. |
-| Q13 | Preserve raw source for teacher preview? | Default no raw file retention, use extracted text; if original viewer needed, separately approve storage/privacy. |
-| Q14 | Public landing vs guest learning? | Preserve existing guest UjianKu, require auth for new saved adventure/classroom. |
-| Q15 | Official exams and high-stakes assessment? | Not in MVP. Classic practice and low-stakes challenge only. |
+| Q01 | Apakah IDN Fest mengizinkan penggunaan ulang proyek UjianKu, konten AI, serta bagaimana kategori, tema, dan tanggal resminya? | Tahan pengumpulan lomba sampai terkonfirmasi. Wajib deklarasi jujur penggunaan ulang. |
+| Q02 | Bagaimana skema, bank soal, timer/uji ulang, dan baseline tes aktual UjianKu? | **Selesai diaudit (2026-12-13)** di `docs/IMPLEMENTATION_AUDIT.md`. Bank soal reusable ada, tetapi `neon-http`, bug 0-essay `grading.ts`, bug regex `material.ts`, dan 25 CVE perlu ditangani di Slice 0. |
+| Q03 | Bisakah mesin ujian lama menjalankan set soal tetap terverifikasi? | Butuh adapter minimal (`createFixedChallengeExam` + bobot 100% PG saat 0 essay + hidrasi `GET`) tanpa memotong keamanan/timer. |
+| Q04 | Apakah paket hosting mendukung trigger/durasi job persisten? | Perlu konfirmasi paket hosting (Vercel Hobby/Pro/self-hosted). Default P0: tabel `generation_jobs` + endpoint `POST /api/internal/jobs/run` ber-secret + bounded stage runner. |
+| Q05 | Siapa yang memberikan kapabilitas guru (`user_capabilities`)? | Default P0: akun guru demo seed + pemberian eksplisit oleh owner/CLI; mode guru mandiri hanya setelah tinjauan privasi. |
+| Q06 | Apakah nama/desain maskot (**Pip**), palet indigo, dan dunia **Cyber City** sudah final? | Masih usulan kreatif awal sampai disetujui Hammad & Dzaki. |
+| Q07 | Apa kendala nyata guru & siswa di lapangan? | Jalankan uji coba kecil sesuai dokumen 01; belum mengklaim bukti peningkatan belajar sebelum diukur. |
+| Q08 | Bagaimana ketentuan penyedia AI, retensi, batasan usia, dan izin sekolah/wali? | Demo kompetisi hanya memakai data sintetis hingga tinjauan legal selesai untuk siswa nyata. |
+| Q09 | Bagaimana aturan retensi, penghapusan, arsip, dan kontak dukungan? | Perlu persetujuan owner sebelum rilis publik; usulan angka ada di dokumen 11. |
+| Q10 | Apa yang terjadi jika kelas diarsipkan saat siswa sedang mengerjakan sesi? | Usulan: anggota sah yang sudah mulai boleh menyelesaikan sesi; arsip menolak mulai baru; anggota yang dicabut langsung ditolak seketika. |
+| Q11 | Berapa kuota, batas biaya, dan kebijakan API key Gemini? | Audit menemukan rotasi 3 key di `lib/gemini.ts`; perlu konfirmasi owner untuk beralih ke 1 key utama + kuota DB ketat sesuai batas penyedia. |
+| Q12 | Bagaimana anggaran waktu, pembagian tim 3 orang, dan pemangkasan P0 bila mepet? | **Tim 3 orang ditetapkan (2026-12-13):** Hammad (Leader), Ziyad (Fitur/Backend/AI), Dzaki (UI/UX/Frontend) di `docs/TEAM_WORKFLOW.md`. |
+| Q13 | Apakah file dokumen mentah perlu disimpan untuk pratinjau guru? | Default P0: tidak menyimpan file mentah, hanya teks ekstraksi bersegmen; penyimpanan file asli butuh persetujuan privasi terpisah. |
+| Q14 | Bagaimana batas akses publik/tamu vs akun login? | Pertahankan mode tamu pada UjianKu klasik; wajib login untuk menyimpan petualangan EduHub dan bergabung kelas. |
+| Q15 | Apakah ujian resmi berisiko tinggi masuk MVP? | Tidak di P0. Hanya latihan klasik dan tantangan akhir berisiko rendah. |
 
-## Change control
+## Catatan Perubahan (*Change Control*)
 
-When audit reveals conflict, record date, ID, current spec, actual repo finding, proposed change, impact/security, owner approval if needed, files updated. Example: “D06: hosting cannot run durable jobs under current plan → approve managed queue or use bounded demo execution; no new production infrastructure without approval.” Keep decisions and implementation audit in repo. No claim that this pack is executable code, finished visual assets or verified production architecture.
+Setiap kali audit atau implementasi menemukan konflik, catat: tanggal, ID, spesifikasi awal, temuan aktual repo, usulan perubahan, dampak keamanan, persetujuan owner bila perlu, dan file terdampak.
+
+- **2026-12-13 · D06 / C02:** Audit Fase 0 menemukan `lib/db/index.ts` memakai `drizzle-orm/neon-http` (tidak mendukung transaksi interaktif / `FOR UPDATE SKIP LOCKED`). **Perubahan:** tambah klien `drizzle-orm/neon-serverless` `Pool` (`dbTx`) di Slice 0 untuk seluruh transaksi EduHub. File: `docs/IMPLEMENTATION_AUDIT.md`, `docs/08_ARCHITECTURE.md`, `docs/TEAM_WORKFLOW.md`.
+- **2026-12-13 · Q12:** Pembagian tim 3 orang (Hammad, Ziyad, Dzaki), kunci kepemilikan file, 7 repositori wajib anti-slop, dan Gerbang Identitas Agent ditambahkan ke `AGENTS.md`, `CLAUDE.md`, `docs/TEAM_WORKFLOW.md`, dan `README.md`.

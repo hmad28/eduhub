@@ -1,76 +1,76 @@
-# 05 — Design system & visual direction
+# 05 — Design System & Arah Visual
 
-## Creative direction: playful explorer, not school admin
+## Arah Kreatif: Penjelajah yang Ceria, Bukan Admin Sekolah
 
-Inspiration: Duolingo's short playful learning sessions, exploration games' world progression, and clean content organization. Do not clone Duolingo layouts, mascot, brand colors, illustrations or copy. Build an original EduHub identity: rounded tactile controls, small celebratory moments, warm copy, clean readable typography. Fun for teens without infantilizing older students. Teacher Studio is calm and efficient, sharing the brand but not game mechanics.
+Inspirasi: sesi belajar singkat menyenangkan ala Duolingo, progres peta dunia ala game eksplorasi, serta kerapian struktur konten. Dilarang menjiplak tata letak, maskot, palet merek, ilustrasi, atau copy Duolingo. Bangun identitas original EduHub: kontrol membulat yang taktil, momen selebrasi ringan, copy yang hangat, dan tipografi bersih mudah dibaca. Menyenangkan untuk remaja tanpa terasa kekanak-kanakan bagi siswa SMA. Teacher Studio dibuat tenang dan efisien, berbagi identitas merek yang sama tanpa mekanik game.
 
-### Original mascot brief
+### Panduan Maskot Original
 
-Working character **Pip** (provisional): a small floating explorer drone, rounded lavender capsule body, expressive simple eyes, teal scarf-like accent, tiny star antenna. Flat vector shapes with subtle depth; no association with existing character IP. Provide states: idle/wave, thinking, encouragement, celebrate, resting. Decorative character is optional to comprehension, no guilt/shaming. Prefer an original SVG set with a consistent silhouette and reusable expressions; export as assets, not generated every session. Mascot name/art not finalized by owner.
+Karakter kerja **Pip** (sementara): drone penjelajah kecil melayang, bodi kapsul lavender membulat, mata sederhana ekspresif, aksen syal teal, antena bintang mungil. Bentuk vektor datar dengan kedalaman halus; tidak terasosiasi dengan IP karakter mana pun. Sediakan 5 ekspresi: *idle/wave* (menyapa), *thinking* (berpikir), *encouragement* (menyemangati), *celebrate* (merayakan), dan *resting* (istirahat). Karakter bersifat dekoratif pendukung, bukan syarat memahami materi, serta tidak pernah dipakai untuk membuat siswa merasa bersalah. Gunakan set SVG original dengan siluet konsisten yang diekspor sebagai aset statis (bukan digenerate ulang setiap sesi). Nama/desain final menunggu persetujuan owner.
 
-### World visual system
+### Sistem Visual Dunia
 
-One reusable illustrated map template with theme tokens: Cyber City (indigo/teal, circuits, terminal tiles), Chemistry Lab (violet/coral, molecules, flasks), Math Kingdom (blue/amber, geometry), Bio Wilderness (green/sky, leaves). Ship one polished world for P0; theme mapping optional. World visuals are illustrative, not necessary to understand academic content. Do not create 3D levels or canvas gameplay. Mobile path uses 2–3 horizontal positions with safe labels; desktop center path with side progress panel. Use SVG decorative path and real HTML buttons for nodes.
+Satu template peta ilustrasi reusable dengan token tema: **Cyber City** (indigo/teal, sirkuit, ubin terminal), **Chemistry Lab** (ungu/koral, molekul, labu ukur), **Math Kingdom** (biru/amber, geometri), **Bio Wilderness** (hijau/langit, dedaunan). Kirimkan satu dunia yang benar-benar poles di P0 (**Cyber City**); pemetaan tema lain bersifat opsional. Visual dunia hanya sebagai ilustrasi, tidak wajib untuk memahami konten akademik. Jangan membuat level 3D atau gameplay canvas. Jalur mobile memakai 2–3 posisi horizontal dengan label aman; desktop memakai jalur tengah dengan panel progres samping. Gunakan jalur SVG dekoratif ditambah tombol HTML asli untuk setiap node.
 
-## Design tokens (proposed; contrast audit required)
+## Token Desain (Usulan; Wajib Audit Kontras)
 
-| Token | Light | Dark (P1 unless already supported) | Usage |
+| Token | Mode Terang (*Light*) | Mode Gelap (*Dark*, P1 kecuali lengkap) | Kegunaan |
 |---|---|---|---|
-| background | #F7F7FF | #151527 | main canvas |
-| surface | #FFFFFF | #222238 | card/player |
-| text | #24243A | #F3F2FF | main text |
-| muted | #5A5D75 | #B8B9D0 | secondary text |
-| primary | #6346D9 | #A99AFF | primary interactive accent |
-| primary-pressed/shadow | #4830A9 | #7763D6 | tactile button depth |
-| primary-soft | #EEE9FF | #332B55 | selected/illustration |
-| success | #167A4B | #71DDA3 | correct/completed |
-| success-soft | #E5F8EB | #1A4230 | feedback background |
-| warning | #8B530C | #FFD080 | needs review |
-| warning-soft | #FFF1D8 | #49361F | review background |
-| danger | #B52E47 | #FF92A3 | error |
-| danger-soft | #FFE8EC | #4B2533 | incorrect feedback |
-| border | #DADBEA | #41415C | cards/inputs |
-| reward accent | #F8B83E | #F8B83E | stars/icon; dark text on gold |
+| background | `#F7F7FF` | `#151527` | kanvas utama |
+| surface | `#FFFFFF` | `#222238` | kartu / area player |
+| text | `#24243A` | `#F3F2FF` | teks utama |
+| muted | `#5A5D75` | `#B8B9D0` | teks sekunder |
+| primary | `#6346D9` | `#A99AFF` | aksen interaktif utama |
+| primary-pressed/shadow | `#4830A9` | `#7763D6` | kedalaman tombol taktil |
+| primary-soft | `#EEE9FF` | `#332B55` | pilihan aktif / latar ilustrasi |
+| success | `#167A4B` | `#71DDA3` | benar / selesai |
+| success-soft | `#E5F8EB` | `#1A4230` | latar umpan balik benar |
+| warning | `#8B530C` | `#FFD080` | perlu tinjau ulang |
+| warning-soft | `#FFF1D8` | `#49361F` | latar tinjau ulang |
+| danger | `#B52E47` | `#FF92A3` | error / salah |
+| danger-soft | `#FFE8EC` | `#4B2533` | latar umpan balik salah |
+| border | `#DADBEA` | `#41415C` | garis kartu / input |
+| reward accent | `#F8B83E` | `#F8B83E` | bintang/ikon; wajib teks gelap di atas emas |
 
-Use semantic CSS variables, compatible with Tailwind 4. Colors proposed, not measured for every pairing; verify WCAG AA 4.5:1 normal text, 3:1 large and meaningful controls. Avoid white text on pale lavender/yellow. Dark mode optional; if shipped, audit both themes.
+Gunakan variabel CSS semantik yang kompatibel dengan Tailwind 4. Warna di atas adalah usulan dan wajib diverifikasi rasio kontras WCAG AA: minimal `4.5:1` teks normal dan `3:1` teks besar/elemen kontrol. Hindari teks putih di atas lavender pucat atau kuning. Mode gelap bersifat opsional; bila dirilis, kedua mode wajib diaudit penuh.
 
-Typography: Plus Jakarta Sans (display/heading), Inter or system sans (body); use next/font or approved self-hosted assets according to license/build environment. Rounded character but no cartoon body font. 12/14/16/18/22/28/36/48px type scale; line-height 1.4–1.6 body, 1.15–1.3 headings. Mobile body 16px; quiz choices 16–18px. Avoid tiny source text.
+**Tipografi:** Plus Jakarta Sans (display/judul), Inter atau system sans (isi); gunakan `next/font` atau aset self-hosted berlisensi yang kompatibel dengan lingkungan build. Berkarakter membulat ramah, bukan font kartun untuk isi teks. Skala ukuran `12/14/16/18/22/28/36/48px`; *line-height* `1.4–1.6` untuk isi, `1.15–1.3` untuk judul. Teks isi mobile minimal `16px`; pilihan kuis `16–18px`. Hindari teks referensi sumber terlalu kecil.
 
-Spacing: 4px base; 4,8,12,16,20,24,32,40,48,64,80. Radius: 10 inputs, 14 buttons, 18 cards, 24 hero/map panels, pill for small status. Border 1–2px. Tactile primary button shadow 0 4px 0 pressed color; active translateY(2px) with reduced shadow. Shadows subtle elsewhere. Grid: mobile 4 columns concept, tablet 8, desktop 12; max content 1200px, focused player 680px. Breakpoints use existing project conventions; verify at 360, 390, 768, 1024, 1440.
+**Spasi & Bentuk:** Basis `4px` (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80`). Radius: `10px` input, `14px` tombol, `18px` kartu, `24px` panel hero/peta, *pill* hanya untuk label status kecil. Garis tepi `1–2px`. Bayangan tombol taktil utama `0 4px 0 <primary-pressed>`; saat ditekan `translateY(2px)` dengan bayangan mengecil. Bayangan halus di elemen lain. Grid konseptual: 4 kolom mobile, 8 tablet, 12 desktop; lebar konten maksimal `1200px`, player fokus `680px`. Verifikasi pada lebar `360, 390, 768, 1024, 1440px`.
 
-## Component inventory and behavior
+## Daftar Komponen dan Perilakunya
 
-| Component | Variants / behavior |
+| Komponen | Varian / perilaku |
 |---|---|
-| AdventureButton | primary/secondary/ghost/destructive, disabled/loading, focus, icon+label; tactile style only where useful |
-| WorldCard | theme art, title, topic count, source label, progress, continue; no nested conflicting buttons |
-| JourneyNode | lesson/practice/challenge/recovery; available/current/completed/review; icon+label+state accessible |
-| JourneyMap | SVG path background + HTML buttons; ordered list alternative; responsive labels |
-| ProgressBar | determinate completed/total with aria values; indeterminate only when unknown |
-| RewardPill | XP/streak/stars; decorative icon + text; XP never academic score |
-| PlayerShell | top progress, content, pinned action footer, safe-area padding; keyboard first |
-| AnswerOption | idle/selected/correct/incorrect/disabled; 44px+ target; clear feedback; no key exposure before check |
-| MatchingBoard | tap-to-pair and keyboard controls, undo pair; no mandatory drag/drop |
-| FeedbackPanel | friendly text, explanation, source if available, continue; aria-live polite; no shake-only feedback |
-| CompletionPanel | XP awarded, summary, recovery CTA; optional confetti; accessible close |
-| Mascot | idle/thinking/happy/encourage; decorative or descriptive depending on context |
-| GenerationStatus | factual queued/running/validating/ready/failed, retry, leave and return |
-| DraftEditor | source preview, item editor, answer/explanation validation, review/approval |
-| TeacherClassCard | join code, assignment count, progress denominator; clean not gamified |
-| Empty/Error/Offline | reason, actionable next step; no fake placeholder statistics |
+| `AdventureButton` | primary/secondary/ghost/destructive, disabled/loading, fokus jelas, ikon+label; gaya taktil hanya di aksi utama |
+| `WorldCard` | seni tema, judul, jumlah topik, label sumber, progres, tombol lanjut; tanpa tombol bersarang bentrok |
+| `JourneyNode` | lesson/practice/challenge/recovery; status tersedia/aktif/selesai/tinjau ulang; ikon+label+status terbaca screen reader |
+| `JourneyMap` | jalur latar SVG + tombol HTML asli; alternatif tampilan daftar berurutan; label responsif |
+| `ProgressBar` | determinate (selesai/total) lengkap dengan atribut ARIA; indeterminate hanya bila total tak diketahui |
+| `RewardPill` | XP/streak/bintang; ikon dekoratif + teks; XP tidak pernah disajikan sebagai nilai akademik |
+| `PlayerShell` | progress atas, konten tengah, footer aksi lengket + *safe-area padding*; ramah keyboard |
+| `AnswerOption` | idle/selected/correct/incorrect/disabled; target `>=44px`; umpan balik jelas; tanpa kunci sebelum Periksa |
+| `MatchingBoard` | tap-untuk-memasangkan & kontrol keyboard, batal pasangan; tanpa drag-and-drop wajib |
+| `FeedbackPanel` | teks ramah, penjelasan, referensi sumber bila ada, tombol lanjut; `aria-live="polite"`; bukan animasi goyang saja |
+| `CompletionPanel` | XP diraih, ringkasan, CTA misi pemulihan; konfeti opsional; tombol tutup aksesibel |
+| `Mascot` | idle/thinking/happy/encourage/resting; dekoratif atau deskriptif sesuai konteks |
+| `GenerationStatus` | status faktual queued/running/validating/ready/failed, tombol coba lagi, dukung tinggal & kembali |
+| `DraftEditor` | pratinjau sumber, editor item, validasi jawaban & penjelasan, konfirmasi tinjauan |
+| `TeacherClassCard` | kode gabung, jumlah penugasan, denominator progres; bersih tanpa gamifikasi |
+| `Empty/Error/Offline` | alasan jelas, langkah aksi berikutnya; tanpa angka placeholder palsu |
 
-### Motion and sound
+### Gerak (*Motion*) dan Suara
 
-150–220ms button/hover/focus transitions, 250–350ms card/route transition, one brief 500–900ms celebration on first completion. Avoid continuous movement or large parallax. Respect `prefers-reduced-motion` and settings; remove confetti and translate effects when reduced. Sound off by default, opt-in; no autoplay audio. Confetti is decorative and must not delay navigation. Avoid reward loops that punish missed days.
+Transisi tombol/hover/fokus `150–220ms`, transisi kartu/halaman `250–350ms`, satu selebrasi singkat `500–900ms` saat penyelesaian pertama. Hindari gerakan terus-menerus atau parallax besar. Hormati `prefers-reduced-motion` dan tombol pengaturan pengguna; hilangkan konfeti dan efek geser saat pengurangan gerak aktif. Suara mati secara default (*opt-in*); tanpa audio autoplay. Konfeti hanya hiasan dan tidak boleh menunda navigasi. Hindari loop hadiah yang menghukum hari bolos.
 
-### Page layout recipes
+### Resep Tata Letak Halaman
 
-- Landing: expressive hero, large headline, original map illustration, single prominent CTA; secondary teacher entry; product demo screenshots from real implementation only. Explain AI review and supported sources plainly.
-- Student home: top progress and continue card; worlds grid; quick practice; small daily streak, not dominant. Prefer whitespace and purposeful illustration.
-- Map: top chapter progress; visual route centered, controls in DOM; on mobile one scrolling column, stable bottom CTA without obstructing last node.
-- Player: one clear question, options stacked/grid depending length; footer Check then Continue; feedback below options; no unnecessary sidebar.
-- Teacher: 2-column review on desktop, tabbed source/content on mobile, primary publish only when valid; class dashboard simple cards + small table with real denominators.
+- **Landing:** hero ekspresif, judul besar, ilustrasi peta original, satu CTA utama menonjol; pintu masuk guru sekunder; screenshot hanya dari implementasi asli. Jelaskan tinjauan AI dan jenis dokumen secara jujur.
+- **Beranda siswa:** progres ringkas & kartu lanjutkan di atas; daftar dunia belajar; latihan cepat; streak harian ringkas tidak mendominasi. Utamakan ruang napas (*whitespace*) dan ilustrasi bermakna.
+- **Peta:** progres bab di atas; jalur visual di tengah dengan kontrol asli di DOM; di mobile satu kolom gulir dengan CTA bawah stabil tanpa menutupi node terakhir.
+- **Player:** satu pertanyaan jelas, pilihan tersusun vertikal/grid sesuai panjang; footer Periksa lalu Lanjut; umpan balik di bawah pilihan; tanpa sidebar pengganggu.
+- **Guru:** tinjauan 2 kolom di desktop, tab sumber/konten di mobile, tombol Terbitkan aktif hanya saat valid; dashboard kelas memakai kartu sederhana + tabel kecil dengan denominator nyata.
 
-## Design acceptance checklist
+## Checklist Penerimaan Desain
 
-Original mascot/icon illustrations; no copycat assets; mobile no clipped text or horizontal scroll; focus clear; keyboard matching works; screen reader announces feedback; correct/incorrect distinguished with icon and text; AA contrast; dark mode only if complete; reduced motion functional; loading and failed states designed; teacher and student screenshots reviewed. Record any missing assets as explicit backlog rather than pretending they exist.
+Ilustrasi maskot & ikon original; nol aset jiplakan; nol teks terpotong atau scroll horizontal di mobile; fokus keyboard jelas; Menjodohkan jalan penuh via keyboard; screen reader mengumumkan umpan balik; benar/salah dibedakan dengan ikon + teks (bukan warna saja); kontras WCAG AA; mode gelap hanya jika lengkap; *reduced motion* berfungsi; state loading & gagal dirancang rapi; screenshot siswa & guru ditinjau. Catat aset yang belum selesai sebagai backlog jujur, bukan berpura-pura sudah ada.

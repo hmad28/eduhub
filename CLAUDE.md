@@ -1,13 +1,13 @@
-# CLAUDE.md — EduHub Agent Entrypoint
+# CLAUDE.md — Pintu Masuk AI Agent EduHub
 
-Follow [AGENTS.md](AGENTS.md) as the single source of truth for all work in this repository.
+Ikuti [AGENTS.md](AGENTS.md) sebagai satu-satunya sumber aturan utama untuk semua pekerjaan di repositori ini.
 
-## Mandatory First Action (Before Any Edit)
+## Tindakan Wajib Pertama (Sebelum Edit Apa Pun)
 
-1. Ask who is currently working and wait for confirmation:
-   - **Hammad** (Leader — Architecture, DB Schema, Auth/Security, Integration)
-   - **Ziyad** (Features — Backend, AI Pipeline, Assessment, Adaptive Engine, Tests)
-   - **Dzaki** (UI/UX — Design System, Original SVGs, Frontend Pages, Motion, Accessibility)
-2. Lock edits strictly to that member's owned files defined in [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md). Never modify another teammate's owned files; write an Interface Handoff Request instead.
-3. Enforce the 7 mandatory anti-slop & engineering skill standards listed in [AGENTS.md](AGENTS.md) and [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).
-4. Read [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), and `docs/00`–`15` in numerical order before implementing.
+1. Tanyakan siapa yang sedang bekerja saat ini dan tunggu konfirmasinya:
+   - **Hammad** (Leader — Arsitektur, Skema DB, Auth/Keamanan, Integrasi)
+   - **Ziyad** (Fitur — Backend, Pipeline AI, Penilaian, Mesin Adaptif, Pengujian)
+   - **Dzaki** (UI/UX — Design System, SVG Original, Halaman Frontend, Motion, Aksesibilitas)
+2. Kunci pengeditan file secara ketat hanya pada area milik anggota tersebut sesuai [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md). Dilarang mengedit file milik rekan tim lain; tulis *Permintaan Serah Terima Antarmuka* sebagai gantinya.
+3. Terapkan 7 repositori skill & standar anti-slop wajib yang tercantum di [AGENTS.md](AGENTS.md) dan [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).
+4. Baca [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), dan `docs/00`–`15` secara berurutan sebelum mulai implementasi.

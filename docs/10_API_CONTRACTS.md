@@ -1,65 +1,69 @@
-# 10 — Proposed API contracts
+# 10 — Usulan Kontrak API
 
-Prefer existing naming conventions. These are TO-BE contracts, not claims of current routes. Server actions may wrap same services; every entry point must enforce same authorization. All JSON inputs validated; IDs opaque, pagination bounded. No arbitrary class/user role from client. Never pass secrets or answer keys through React hydration or prefetch.
+Ikuti konvensi penamaan yang rapi. Ini adalah kontrak target (TO-BE), bukan klaim rute yang sudah ada. Server Actions boleh membungkus layanan yang sama asalkan setiap titik masuk menegakkan otorisasi yang sama persis. Seluruh input JSON wajib divalidasi (Zod ketat); ID bersifat buram (`uuid`), paginasi dibatasi. Jangan pernah menerima peran pengguna atau kepemilikan kelas dari klien. Jangan pernah membocorkan secret atau kunci jawaban lewat hidrasi React maupun prefetch.
 
-## Common conventions
+## Konvensi Umum
 
-Success: `{ "data": ... }`. Error: `{ "error": { "code": "INVALID_INPUT", "message": "...", "requestId": "...", "fieldErrors": {} } }` with safe localized text. 400 invalid, 401 not logged in, 403 disallowed capability, 404 missing or inaccessible object (avoid enumeration), 409 stale revision/idempotency conflict, 413 oversized, 422 invalid content, 429 quota with Retry-After, 503 provider unavailable. Job creation 202; reads 200. Idempotency-Key or clientRequestId for mutations that may retry; bind key to actor/operation/request hash. Do not expose model output/error stack.
+- **Sukses:** `{ "data": ... }`
+- **Error:** `{ "error": { "code": "INVALID_INPUT", "message": "...", "requestId": "...", "fieldErrors": {} } }` dengan pesan lokal yang aman (tanpa stack trace atau output mentah model).
+- **Kode status HTTP:** `200` baca/aksi sinkron, `202` pembuatan job, `400` input salah, `401` belum login, `403` tidak punya kapabilitas/izin, `404` tidak ditemukan atau tidak berhak mengakses (cegah enumerasi ID), `409` konflik revisi usang / idempotensi, `413` file terlalu besar, `422` konten/ekstraksi tidak valid, `429` batas kuota (`Retry-After`), `503` penyedia AI sementara tidak tersedia.
+- Gunakan `Idempotency-Key` atau `requestId` untuk mutasi yang dapat diulang; ikatkan ke `(actor, operation, request_hash)`.
 
-## Endpoints
+## Daftar Endpoint Baru EduHub
 
-| Method / path | Request / behavior | Response / access |
+| Method & Path | Permintaan / perilaku | Respons / akses |
 |---|---|---|
-| POST existing material upload | multipart supported file <=10MB; keep existing endpoint/policies | material ID, extraction status/length; owner only |
-| POST /api/adventures/generate | source material ID xor topic; level, grade?, language, theme, requestId | 202 jobId/status; authenticated, source owned |
-| GET /api/generations/:id | poll | state, stage, safe error, resultVersionId if ready; actor only |
-| POST /api/generations/:id/retry | new request key for retryable failure | 202 job; owner and quota; no repeated active jobs |
-| POST /api/generations/:id/cancel | cooperative cancel | job state; owner |
-| GET /api/adventures/:id/draft | version ID optional | full draft including keys only to owner/editor; no-store |
-| PATCH /api/adventures/:id/draft | versionId, expectedRevision, typed edits | revision+validation; owner, mutable draft only |
-| POST /api/adventures/:id/activate | versionId, expectedRevision, requestId | personal context ID; owner; valid immutable version |
-| GET /api/learning-contexts | personal/class list filter + cursor | authorized summary; no keys |
-| GET /api/learning-contexts/:id/map | context ID | pinned public nodes, progress and next recommendation; owner/member |
-| POST /api/learning-contexts/:id/sessions | nodeId XOR recoveryId, requestId | session ID, public content, legacy challenge URL if applicable; owner/member |
-| GET /api/activities/:id | session ID | public item payload or own finalized result; ownership + membership |
-| POST /api/activities/:id/submit | answers keyed by item ID or lesson acknowledge, requestId | score/feedback for mini-game, XP result, updated progress; actor-scoped, idempotent |
-| GET /api/learning-contexts/:id/progress | context ID | topic counts, next recommendation, completion; learner only |
-| POST /api/learning-contexts/:id/recovery | topicId or recommendation ID, requestId | ready recovery ID or queued job/lesson fallback; owner/member + policy |
-| POST /api/classes | name, description?, requestId | classroom ID; teacher capability, atomically owner membership |
-| POST /api/classes/:id/invites/rotate | requestId, optional expiry | one new join code; owner teacher, invalidate previous |
-| POST /api/classes/join | code, requestId | class membership; authenticated, code rate-limited, never grant teacher |
-| GET /api/classes | membership/owner scoped | class cards; no roster for learner |
-| POST /api/classes/:id/publications | adventureId/versionId, expectedRevision, reviewConfirmed, requestId | publication ID, pinned version; class owner + draft owner + validation |
-| POST /api/classes/:id/publications/:pubId/start | requestId | class learning context ID; active member, not archived |
-| GET /api/classes/:id/publications/:pubId/progress | cursor, limit | scoped roster completion + aggregate evidence; class owner teacher |
-| POST /api/classes/:id/members/:userId/revoke | requestId | revocation; class owner; cannot revoke self via student endpoint |
-| POST /api/classes/:id/publications/:pubId/archive | requestId | archived publication; owner, prevent new starts |
-| POST /api/issues | versionId, itemId?, reason, note? | issue ID; authorized reader; rate limited |
-| GET /api/me/rewards | none | XP total, local streak, recent entries; self |
-| PATCH /api/me/preferences | locale/timezone/motion/sound | preferences; self |
-| DELETE /api/adventures/:id | confirm, optional requestId | delete private or archive if published; owner, retention notice |
-| POST /api/internal/jobs/run | authenticated scheduler secret, bounded batch | stage counts; not user accessible |
+| `POST /api/upload` (lama) | Multipart file <=10MB; pertahankan endpoint & kebijakan lama | ID materi, status/panjang ekstraksi; khusus pemilik |
+| `GET /api/materials`, `DELETE /api/materials/:id` | Daftar / hapus materi milik sendiri (bila tidak terkunci publikasi) | Daftar ringkas / konfirmasi hapus; khusus pemilik |
+| `POST /api/adventures/generate` | `materialId` XOR `topic`; jenjang, kelas?, bahasa, tema, `requestId` | `202` `jobId`/`state`; wajib login, sumber milik sendiri |
+| `GET /api/generations/:id` | Polling status job | `state`, `stage`, error aman, `resultVersionId` bila siap; khusus pembuat |
+| `POST /api/generations/:id/retry` | `requestId` baru untuk kegagalan yang bisa diulang | `202` job; pemilik & cek kuota; cegah job aktif ganda |
+| `POST /api/generations/:id/cancel` | Pembatalan kooperatif | Status job; khusus pemilik |
+| `GET /api/adventures/:id/draft` | `versionId` opsional | Draft lengkap termasuk kunci khusus pemilik/editor; `Cache-Control: private, no-store` |
+| `PATCH /api/adventures/:id/draft` | `versionId`, `expectedRevision`, edit bertipe | Nomor revisi baru + status validasi; pemilik, hanya draft belum terbit |
+| `POST /api/adventures/:id/activate` | `versionId`, `expectedRevision`, `requestId` | ID konteks belajar pribadi; pemilik; mengunci versi permanen |
+| `GET /api/learning-contexts` | Filter pribadi/kelas + cursor | Ringkasan terotorisasi; nol kunci jawaban |
+| `GET /api/learning-contexts/:id/map` | ID konteks | Node publik terkunci, progres, dan rekomendasi langkah berikutnya; pemilik/anggota |
+| `POST /api/learning-contexts/:id/sessions` | `nodeId` XOR `recoveryId`, `requestId` | ID sesi, konten publik, URL tantangan bila relevan; pemilik/anggota |
+| `GET /api/activities/:id` | ID sesi | Payload item publik atau hasil final sendiri; cek kepemilikan & keanggotaan |
+| `POST /api/activities/:id/submit` | Jawaban per ID item atau konfirmasi baca pelajaran, `requestId` | Skor/umpan balik mini-game, hasil XP, progres terbaru; aktor sah, idempoten |
+| `GET /api/learning-contexts/:id/progress` | ID konteks | Hitungan bukti per topik, rekomendasi berikutnya, status selesai; khusus pelajar |
+| `POST /api/learning-contexts/:id/recovery` | `topicId` atau `recommendationId`, `requestId` | ID misi pemulihan siap, antrean job pribadi, atau fallback pelajaran; cek kebijakan |
+| `POST /api/classes` | `name`, `description?`, `requestId` | ID kelas; butuh kapabilitas guru, membuat keanggotaan pemilik atomik |
+| `POST /api/classes/:id/invites/rotate` | `requestId`, masa berlaku opsional | Satu kode gabung baru; guru pemilik, mencabut kode lama atomik |
+| `POST /api/classes/join` | `code`, `requestId` | Keanggotaan kelas; wajib login, rate-limit ketat, tidak pernah memberi hak guru |
+| `GET /api/classes` | Lingkup kepemilikan / keanggotaan | Kartu kelas; siswa tidak melihat daftar anggota lain |
+| `POST /api/classes/:id/publications` | `adventureId`/`versionId`, `expectedRevision`, `reviewConfirmed`, `requestId` | ID publikasi & versi terkunci; pemilik kelas + pemilik draft + validasi lulus |
+| `POST /api/classes/:id/publications/:pubId/start` | `requestId` | ID konteks belajar kelas; anggota aktif, publikasi belum diarsipkan |
+| `GET /api/classes/:id/publications/:pubId/progress` | `cursor`, `limit` | Daftar progres siswa & agregasi bukti kelas dengan denominator nyata; khusus guru pemilik |
+| `POST /api/classes/:id/members/:userId/revoke` | `requestId` | Pencabutan keanggotaan; guru pemilik; tidak bisa mencabut diri sendiri lewat endpoint siswa |
+| `POST /api/classes/:id/publications/:pubId/archive` | `requestId` | Arsip publikasi; pemilik, memblokir sesi baru |
+| `POST /api/issues` | `versionId`, `itemId?`, `reason`, `note?` | ID laporan; pembaca terotorisasi; ber-rate-limit |
+| `GET /api/me/rewards` | — | Total XP, streak hari lokal, riwayat terbaru; akun sendiri |
+| `PATCH /api/me/preferences` | `locale`/`timezone`/`reducedMotion`/`soundEnabled` | Preferensi terbaru; akun sendiri |
+| `DELETE /api/adventures/:id` | Konfirmasi, `requestId` opsional | Hapus petualangan pribadi atau arsip jika sudah terbit; pemilik + info retensi |
+| `POST /api/internal/jobs/run` | Header secret scheduler, ukuran batch terbatas | Ringkasan tahap diproses; tidak dapat diakses pengguna umum |
 
-Existing UjianKu `/api/generate-questions`, `/api/exams/:id/submit`, retake, results and auth remain backward compatible. Exact legacy contract discovered in audit. For linked challenge finalization, persist completion/progress exactly once using adapter transaction or durable reconciliation; a failed progress update must be recoverable without regrading or double XP.
+Rute UjianKu lama (`/api/generate-questions`, `/api/exams/:id/submit`, retake, results, stats, auth) tetap mempertahankan kontrak respons `{ success: true, data }` / `{ error }` agar 100% kompatibel mundur. Untuk finalisasi Tantangan Akhir yang tertaut, simpan penyelesaian dan progres tepat satu kali melalui transaksi adapter atau rekonsiliasi persisten tanpa penilaian ulang atau XP ganda.
 
-## Payload examples (proposed)
+## Contoh Payload (Usulan)
 
+Permintaan generate petualangan:
 ```json
 {"source":{"kind":"material","materialId":"mat_123"},"educationLevel":"SMA","grade":12,"language":"id","theme":"cyber-city","requestId":"req-001"}
 ```
 
+Respons antrean job (`202`):
 ```json
 {"data":{"jobId":"job_001","state":"queued","stage":"outline"}}
 ```
 
-Public activity response before submit:
-
+Respons aktivitas publik sebelum submit (tanpa kunci jawaban):
 ```json
 {"data":{"sessionId":"s_001","kind":"practice","items":[{"id":"item_01","kind":"mcq","prompt":"Apa fungsi DNS?","options":[{"id":"a","text":"Menerjemahkan nama domain"},{"id":"b","text":"Mengalokasikan alamat IP otomatis"},{"id":"c","text":"Menyimpan daya listrik"}]}]}}
 ```
 
-Submit request and response:
-
+Permintaan & respons submit aktivitas:
 ```json
 {"answers":[{"itemId":"item_01","optionId":"b"}],"requestId":"req-submit-001"}
 ```
@@ -68,12 +72,12 @@ Submit request and response:
 {"data":{"sessionId":"s_001","state":"finalized","score":{"numerator":0,"denominator":1},"feedback":[{"itemId":"item_01","correct":false,"correctOptionId":"a","explanation":"DNS membantu menerjemahkan nama domain menjadi informasi seperti alamat IP."}],"xpAwarded":10,"recommendation":{"topicId":"topic_dns","reason":"incorrect_response","kind":"optional_review"}}}
 ```
 
-Examples use fictional IDs. Feedback keys only after mini-game submission, never for active final challenge. Matching answer array must contain each left key once and distinct valid right keys; validate completeness. Unknown fields rejected. Lesson acknowledge does not accept score or XP. Final challenge accepts legacy contract only. Teacher draft endpoint has full privileged payload; public DTOs separate and explicitly allowlisted.
+Contoh memakai ID fiktif. Kunci umpan balik hanya keluar setelah submit mini-game, tidak pernah saat Tantangan Akhir berlangsung. Jawaban Menjodohkan harus menyertakan setiap kunci kiri tepat sekali dengan kunci kanan valid yang unik. Field tidak dikenal wajib ditolak. Konfirmasi selesai pelajaran tidak menerima skor atau XP dari klien. Endpoint draft guru mengembalikan payload lengkap khusus pemilik; DTO publik dipisahkan secara ketat memakai *allowlist*.
 
-## Concurrency / status rules
+## Aturan Konkurensi & Status
 
-- Start retry returns same session with same request ID; intentionally repeat uses new request ID. Restrict open-session duplication if appropriate.
-- Submit row lock or atomic compare-and-set; transaction writes item results, node progress, evidence and reward. Same finalized answer returns stored result; conflicting duplicate answer returns 409 or stored immutable result with clear status; document choice in audit.
-- Publish uses exact expectedRevision, review confirmation bound to revision, transaction freeze and publication creation; stale state 409. Rotate invite invalidates old code atomically.
-- Class revoke immediately denies protected object access, even with cached session token; archive prevents new start, active attempt policy in 15.
-- All list responses use bounded limit (default 20, max 100), opaque cursor, deterministic sort. No user-controlled SQL or arbitrary sort fields.
+- Retry start dengan `requestId` sama mengembalikan sesi yang sama; pengulangan sengaja memakai `requestId` baru.
+- Submit memakai row lock atau *atomic compare-and-set*; satu transaksi menulis hasil item, progres node, bukti topik, dan hadiah XP. Retry payload sama pada sesi final mengembalikan hasil tersimpan; payload bertentangan mengembalikan `409`.
+- Publikasi mewajibkan `expectedRevision` persis dan `reviewConfirmed` terikat revisi tersebut dalam satu transaksi pembekuan; revisi usang mengembalikan `409`. Rotasi undangan mencabut kode lama secara atomik.
+- Pencabutan keanggotaan kelas langsung menolak akses objek terproteksi pada permintaan berikutnya meskipun token sesi JWT masih aktif; pengarsipan menolak mulai baru (kebijakan sesi berjalan dicatat di dokumen 15).
+- Seluruh daftar memakai batas `limit` (default 20, maks 100), cursor buram, dan urutan deterministik — nol SQL atau kolom sortir bebas dari input pengguna.

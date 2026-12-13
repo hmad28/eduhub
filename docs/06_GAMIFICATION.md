@@ -1,48 +1,48 @@
-# 06 — Gamification, progression and rewards
+# 06 — Gamifikasi, Progres & Hadiah
 
-## Core loop
+## Siklus Inti
 
-Discover source → read a micro-lesson → play a short activity → receive feedback → progress/review → complete final challenge → celebrate. Typical lesson target 1–3 min, challenge 5–10 min depending content; do not enforce arbitrary time for accessibility. XP reflects participation/completion, mastery evidence reflects observed responses. Never combine them into official grade.
+Temukan sumber → baca pelajaran mikro → mainkan aktivitas singkat → terima umpan balik → progres / tinjau ulang → selesaikan tantangan akhir → rayakan. Target durasi pelajaran 1–3 menit, tantangan akhir 5–10 menit tergantung materi; jangan memaksakan batas waktu kaku pada latihan demi aksesibilitas. **XP mencerminkan partisipasi/penyelesaian, bukti pemahaman (*mastery evidence*) mencerminkan jawaban teramati.** Jangan pernah menggabungkan keduanya menjadi nilai rapor resmi.
 
-## Node types and UI states
+## Jenis Node dan Status UI
 
-| Type | Learning objective | Completion |
+| Tipe | Tujuan belajar | Syarat selesai |
 |---|---|---|
-| LESSON | Expose core concept and example | User acknowledges after content visible; no mastery claim |
-| PRACTICE | Recall/application via MCQ/T-F/matching | Valid scored submission, correct or incorrect |
-| CHALLENGE | Mixed questions across topics | Finalized server-scored exam attempt |
-| RECOVERY | Revisit topic using fresh item(s) | Completed activity; update evidence |
+| `LESSON` | Memperkenalkan konsep inti dan contoh | Pengguna mengonfirmasi setelah konten tampil; bukan klaim penguasaan |
+| `PRACTICE` | Mengingat/menerapkan via PG, Benar/Salah, Menjodohkan | Submit valid yang dinilai server, benar maupun salah |
+| `CHALLENGE` | Soal campuran lintas topik | Percobaan ujian akhir dinilai dan difinalisasi di server |
+| `RECOVERY` | Mengulang topik memakai soal baru | Aktivitas selesai; memperbarui bukti topik |
 
-States: available, recommended/current, completed, review suggested. Do not hard-lock access for wrong answers; optional linear guidance is not punitive. Review markers can coexist with completion. User can revisit a node and choose another topic. A published world version is fixed; recovery recommendations appear as separate side missions tied to version/context.
+Status: tersedia (*available*), disarankan/aktif (*recommended/current*), selesai (*completed*), dan disarankan tinjau ulang (*review suggested*). Jangan pernah mengunci akses akibat jawaban salah; panduan urutan linier bersifat opsional, bukan hukuman. Penanda tinjau ulang bisa tampil bersamaan dengan status selesai. Pengguna bebas mengulang node dan memilih topik lain. Versi dunia terbit bersifat tetap; rekomendasi pemulihan muncul sebagai misi sampingan yang terikat pada versi/konteks tersebut.
 
-## Proposed deterministic reward schedule
+## Usulan Jadwal Hadiah Deterministik
 
-| Event | XP | Deduplication |
+| Peristiwa | XP | Kunci Deduplikasi |
 |---|---:|---|
-| First lesson completion | 5 | user + context + node + reward type |
-| First practice completion | 10 | same key; score independent |
-| First recovery completion | 10 | user + context + recommendation cycle ID; cap 1 rewarded per topic/day |
-| First final challenge completion | 25 | user + context + challenge node |
-| First adventure completion | 20 | user + context + world completion |
+| Penyelesaian pelajaran pertama | 5 | `user + context + node + reward_type` |
+| Penyelesaian latihan pertama | 10 | kunci sama; tidak bergantung skor |
+| Penyelesaian pemulihan pertama | 10 | `user + context + recommendation_cycle_id`; batas 1 kali berhadiah per topik/hari |
+| Penyelesaian tantangan akhir pertama | 25 | `user + context + challenge_node` |
+| Penyelesaian petualangan pertama | 20 | `user + context + world_completion` |
 
-Server owns award calculation, inserted ledger entry with unique event key; XP total derived from ledger (cached only with reconciliation). Repeat attempts allowed but no repeat XP for same eligible event. Recovery reward capped to discourage farming. No XP for generating/uploading worlds, clicks or answer speed. Daily reward caps (proposed 300 XP/account/day) enforced on server if needed; don't block learning at cap. Class progress independent from reward points. If user deletes content, retain or anonymize reward history per deletion policy; don't expose deleted source.
+Server sepenuhnya menghitung hadiah dan menyisipkan catatan ke buku besar (`xp_ledger`) memakai kunci peristiwa unik; total XP diturunkan dari buku besar (cache hanya boleh dengan rekonsiliasi). Pengulangan latihan diperbolehkan, tetapi tidak memberi XP ulang untuk peristiwa yang sama. Hadiah pemulihan dibatasi untuk mencegah *farming*. Tidak ada XP untuk generate/unggah dunia, sekadar klik, atau kecepatan menjawab. Batas XP harian (usulan `300 XP/akun/hari`) ditegakkan di server bila diperlukan; mencapai batas tidak pernah memblokir belajar. Progres kelas terpisah dari total hadiah akun pribadi. Jika pengguna menghapus konten, pertahankan atau anonimkan riwayat hadiah sesuai kebijakan penghapusan tanpa membocorkan materi yang dihapus.
 
-### Stars
+### Bintang (*Stars*)
 
-Completion star = one star for finishing a practice or challenge. Optional quality stars: two for >= 70% and three for >= 90% on a scored set; for very small sample show score/count rather than mastery label. Use latest or best clearly labeled, not a hidden grade. Do not require stars to progress. Lesson nodes show completion check only. Thresholds are proposals, not validated indicators of mastery.
+Bintang penyelesaian = 1 bintang saat menuntaskan latihan atau tantangan akhir. Bintang kualitas opsional: 2 bintang untuk `>= 70%` dan 3 bintang untuk `>= 90%` pada set soal ternilai; jika sampel sangat kecil, tampilkan skor/jumlah soal alih-alih label penguasaan. Tampilkan jelas apakah yang dipakai skor terbaru atau terbaik, bukan nilai tersembunyi. Bintang tidak pernah menjadi syarat membuka node berikutnya. Node pelajaran hanya menampilkan tanda centang selesai. Ambang ini adalah usulan, bukan indikator penguasaan terkalibrasi.
 
-### Streaks
+### Streak Harian
 
-One local day counted if at least one valid scored activity or completed lesson. Timezone defaults to Asia/Jakarta for demo, profile can set valid IANA zone; server derives local day from trusted timestamp. Freeze timezone changes for daily reward boundary or apply next day; document implementation. Consecutive calendar days update streak. No streak loss punishment, no pay-to-preserve, no reminder pressure. Show “Welcome back” when returning after gap. Streak zero/one handled. Unique `(user_id, local_date)` record; compute longest/current using dates and explicit today policy (yesterday still current until end of today).
+Satu hari lokal terhitung bila terdapat minimal satu aktivitas ternilai yang valid atau pelajaran selesai. Zona waktu default `Asia/Jakarta` untuk demo, pengguna bisa mengubah zona IANA valid di profil; server menurunkan tanggal lokal dari stempel waktu tepercaya. Perubahan zona waktu dibekukan untuk batas hadiah hari berjalan atau berlaku mulai hari berikutnya; dokumentasikan perilakunya. Hari kalender berurutan memperbarui streak. **Nol hukuman kehilangan streak, nol fitur bayar untuk menyelamatkan streak, nol tekanan notifikasi.** Tampilkan pesan ramah seperti *"Selamat datang kembali"* setelah jeda. Tangani streak nol/satu dengan tepat. Simpan catatan unik `(user_id, local_date)`; hitung streak saat ini & terpanjang dari tanggal tersimpan dengan kebijakan eksplisit (kemarin masih dianggap aktif sampai akhir hari ini).
 
-## Optional P1 rewards
+## Hadiah P1 Opsional
 
-Daily quests from existing recommended activities, original cosmetic avatars, simple achievements (first adventure, first comeback). No currency purchase, loot boxes or competitive public ranking in P0. If later adding leaderboard: opt-in, private class only, pseudonyms, no exposure of academic scores or penalizing low usage. Require child privacy review.
+Misi harian (*daily quest*) dari aktivitas yang direkomendasikan, avatar kosmetik original, dan lencana sederhana (petualangan pertama, comeback pertama). Nol pembelian koin, loot box, atau peringkat publik kompetitif di P0. Jika kelak menambah papan peringkat: wajib opt-in, khusus privat kelas, memakai pseudonim, tanpa memajang nilai akademik atau menghukum penggunaan rendah, dan wajib melewati tinjauan privasi anak.
 
-## Interaction mechanics
+## Mekanik Interaksi
 
-MCQ: select one, Check, explain; T/F similar. Matching: choose term and definition, review selected pairs, submit; server compares pairs; MVP score all-or-nothing or partial by pair as defined in 07, explicitly show. Challenge uses UjianKu delayed-feedback mode. Recovery: short explanation then fresh practice; no requirement to get perfect score. Feedback tone positive but truthful; incorrect state not treated as failure of identity.
+PG: pilih satu opsi, klik Periksa, tampilkan penjelasan; Benar/Salah serupa. Menjodohkan: pilih istilah dan pasangan definisinya, tinjau pasangan terpilih, kirim; server membandingkan pasangan; skor MVP memakai pecahan pasangan benar sesuai dokumen 07 dan ditampilkan jelas. Tantangan akhir memakai mode umpan balik tertunda ala UjianKu. Pemulihan: penjelasan singkat lalu soal baru; tidak mewajibkan skor sempurna. Nada umpan balik positif namun jujur; jawaban salah tidak pernah menyerang identitas pelajar.
 
-## Abuse and edge cases
+## Kasus Pinggiran & Penyalahgunaan
 
-Repeat network request → return existing result and award, no double count. Concurrent completion → unique constraint wins. New personal version does not permit unlimited farming: cap reward or link version family if implemented. User with no topic evidence → suggest normal next node. Timezone changes, deleted assignments, archive and account deletion tested. Progress visual animation reflects persisted state, not optimistic XP before server confirms.
+Permintaan jaringan berulang → kembalikan hasil & hadiah tersimpan, tanpa hitungan ganda. Penyelesaian bersamaan (*concurrent*) → constraint unik di DB yang menang. Versi pribadi baru tidak boleh membuka celah *farming* tak terbatas: batasi hadiah harian atau kaitkan keluarga versi bila diterapkan. Pengguna tanpa bukti topik → sarankan node urutan normal berikutnya. Uji perubahan zona waktu, penugasan terhapus, arsip, dan penghapusan akun. Animasi progres visual hanya mencerminkan data tersimpan dari server, bukan XP optimistis sebelum server mengonfirmasi.

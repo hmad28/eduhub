@@ -1,113 +1,113 @@
-# 04 — UI/UX, navigation & system flows
+# 04 — Alur UI/UX, Navigasi & Sistem
 
-## Information architecture (proposed routes; adapt to actual repo)
+## Arsitektur Informasi (Usulan Rute; Sesuaikan dengan Repo Aktual)
 
-| Route | Purpose | Access |
+| Rute | Kegunaan | Akses |
 |---|---|---|
-| `/` | Landing, sample journey, create CTA | Public |
-| Existing auth routes | Login / register / OAuth | Public |
-| `/learn` | Student home: continue, class worlds, personal library | Auth |
-| `/learn/new` | Choose source/topic, learning preferences | Auth |
-| `/learn/generations/[id]` | Job status, retry, preview | Owner |
-| `/learn/adventures/[id]` | Personal/class journey map (resolve authorized context) | Owner/member |
-| `/learn/adventures/[id]/play/[nodeId]` | Focused activity player | Owner/member |
-| `/learn/adventures/[id]/results` | Progress, recovery recommendations | Owner/member |
-| `/learn/classes` | Join code, enrolled classes | Auth |
-| `/teacher` | Teacher Studio, recent drafts/classrooms | Teacher |
-| `/teacher/classes/[id]` | Class progress and published worlds | Teacher owner |
-| `/teacher/adventures/[id]/review` | Draft editor, source, publish | Owner |
-| `/settings` | Profile, privacy, sound, motion | Auth |
-| Existing `/exam/*`, `/dashboard` | Classic UjianKu routes; link from Learn | Existing policy |
+| `/` | Landing, pratinjau perjalanan contoh, CTA mulai | Publik |
+| Rute auth lama | Masuk / daftar / OAuth | Publik |
+| `/learn` | Beranda siswa: lanjutkan belajar, dunia kelas, pustaka pribadi | Wajib login |
+| `/learn/new` | Pilih sumber/topik dan preferensi belajar | Wajib login |
+| `/learn/generations/[id]` | Status job, coba lagi, pratinjau | Pemilik |
+| `/learn/adventures/[id]` | Peta perjalanan pribadi/kelas (pakai konteks terotorisasi) | Pemilik / anggota |
+| `/learn/adventures/[id]/play/[nodeId]` | Player aktivitas fokus | Pemilik / anggota |
+| `/learn/adventures/[id]/results` | Progres dan rekomendasi pemulihan | Pemilik / anggota |
+| `/learn/classes` | Gabung kode kelas, daftar kelas diikuti | Wajib login |
+| `/teacher` | Teacher Studio, draft terbaru & daftar kelas | Guru |
+| `/teacher/classes/[id]` | Progres kelas dan dunia terbit | Guru pemilik |
+| `/teacher/adventures/[id]/review` | Editor draft, referensi sumber, publikasi | Pemilik |
+| `/settings` | Profil, privasi, suara, pengurangan gerak | Wajib login |
+| `/exam/*`, `/dashboard` lama | Rute UjianKu klasik; tautkan dari Learn | Kebijakan lama |
 
-Routes are conceptual, not assertions of current implementation. Do not break deep links or route middleware. If using a shared journey URL, include explicit context/assignment ID and verify it maps to the pinned version and user's membership. Don't resolve ambiguous personal/class contexts by guessing.
+Rute di atas bersifat konseptual, bukan klaim implementasi yang sudah ada. Jangan merusak tautan lama atau middleware rute. Jika memakai URL perjalanan bersama, sertakan ID konteks/penugasan secara eksplisit dan verifikasi keterkaitannya dengan versi yang dikunci serta keanggotaan pengguna. Jangan menebak konteks pribadi vs kelas yang ambigu.
 
-## Screen-by-screen spec
+## Spesifikasi Tiap Layar
 
-| Screen | Layout / primary CTA | Key states |
+| Layar | Tata letak / CTA utama | State kunci yang wajib ada |
 |---|---|---|
-| Landing | Hero with original explorer, short animated journey preview, 3-step explanation, start learning / teacher entry, link to classic practice | No login required for overview, static fallback, visible focus |
-| Learn home | Continue adventure hero, XP/streak compact, personal/class journeys, quick create; nav Journey, Library, Classes, Profile | New learner empty state with example; resume from progress; no class required |
-| Create adventure | Step 1 source (topic/file/owned extracted material); step 2 level/language; step 3 preview generate and cost-free quota notice | Unsupported type, extraction error, over limit, cancel/back, duplicate click prevented |
-| Generation | Friendly mascot + actual status steps, estimated stages rather than fabricated percent/time, leave-and-return supported | queued, running, validation, retryable error, terminal failure, ready |
-| Review draft | Map preview, ordered topic cards, source references, activity editor, quality warnings, activate/publish CTA | Invalid item blocking, stale revision, unsaved edit confirm, review acknowledgment for teachers |
-| World map | World banner, chapter progress, winding path of nodes with short labels, continue sticky CTA, recovery side mission | New/ongoing/completed/review-needed; list alternative; no hidden lock; show why next |
-| Player | Focus mode: close/back, compact progress, question or lesson, keyboard/touch options, primary check CTA | idle/loading, selected, submitting, correct/incorrect feedback, retry error, completion |
-| Challenge | Existing exam UI with themed shell if compatible, timer, navigation, final submit confirmation | expired, submit in flight, resume, finalized; no keys until finalization |
-| Results | Clear score/attempt count, topic observations, XP earned, recommended recovery, return map | Insufficient evidence shown explicitly; no grade claim; review choice |
-| Teacher home | Clean studio, primary Create adventure, class cards, drafts needing review | No classes, no drafts, invite setup, generation errors |
-| Teacher review | Split source/topics and preview; mobile tabs; edit question and explanation, publish dialog | Stale revision, invalid key, no class, confirm exact reviewed revision |
-| Class dashboard | Class title, join code rotate, assignment list, completion counts, topic aggregate and roster status | No joins, no attempts, archived publication, insufficient evidence |
-| Profile/settings | Preferences, personal data deletion options, classic practice link | Confirmation, retention notice, success/error; no punitive notifications |
+| Landing | Hero dengan penjelajah original, pratinjau perjalanan singkat, penjelasan alur, CTA mulai belajar / masuk guru, tautan ke latihan klasik | Tidak wajib login untuk melihat ringkasan, fallback statis, fokus keyboard terlihat |
+| Beranda Learn | Kartu hero Lanjutkan Petualangan, ringkasan XP/streak ringkas, daftar perjalanan pribadi/kelas, tombol buat cepat; nav Petualangan, Pustaka, Kelas, Profil | State kosong pelajar baru dengan contoh; lanjut dari progres nyata; tidak wajib gabung kelas |
+| Buat petualangan | Langkah 1 sumber (topik/file/materi hasil ekstraksi milik sendiri); langkah 2 jenjang/bahasa; langkah 3 pratinjau & info kuota gratis | Format tak didukung, gagal ekstraksi, kuota habis, batal/kembali, cegah klik ganda |
+| Status generate | Maskot ramah + tahapan status aktual, tahap perkiraan nyata (bukan persen/waktu palsu), bisa ditinggal dan kembali | queued, running, validating, error bisa diulang, gagal terminal, ready |
+| Tinjau draft | Pratinjau peta, kartu topik berurutan, referensi sumber, editor aktivitas, peringatan kualitas, CTA aktifkan/terbitkan | Blokir item cacat, revisi kedaluwarsa, konfirmasi edit belum simpan, centang tinjauan guru |
+| Peta dunia | Banner dunia, progres bab, jalur berkelok berisi node berlabel singkat, CTA Lanjutkan lengket, misi sampingan pemulihan | Baru/berjalan/selesai/perlu tinjau ulang; alternatif daftar teks; tanpa kunci tersembunyi; alasan langkah berikutnya |
+| Player | Mode fokus: tutup/kembali, progress bar ringkas, soal atau pelajaran, pilihan nyaman keyboard/sentuh, CTA Periksa | idle/loading, dipilih, mengirim, umpan balik benar/salah, error kirim ulang, selesai |
+| Tantangan Akhir | UI ujian lama dengan cangkang bertema bila cocok, timer, navigasi soal, konfirmasi kumpulkan akhir | kedaluwarsa, sedang kirim, lanjutkan, final; nol kunci sampai finalisasi |
+| Hasil | Skor/jumlah percobaan jelas, observasi per topik, XP didapat, saran misi pemulihan, kembali ke peta | Tampilkan eksplisit jika bukti belum cukup; nol klaim nilai resmi; pilihan tinjau ulang |
+| Beranda Guru | Studio bersih, tombol utama Buat Petualangan, kartu kelas, draft menunggu tinjauan | Belum ada kelas, belum ada draft, atur undangan, error generate |
+| Tinjauan Guru | Layar belah sumber/topik dan pratinjau; tab di mobile; edit soal & penjelasan, dialog publikasi | Revisi usang, kunci tidak valid, belum punya kelas, konfirmasi revisi persis yang ditinjau |
+| Dashboard Kelas | Judul kelas, rotasi kode gabung, daftar penugasan, angka penyelesaian, agregasi topik & status siswa | Belum ada siswa, belum ada percobaan, publikasi diarsipkan, bukti belum cukup |
+| Profil / Pengaturan | Preferensi gerak/suara, opsi hapus data pribadi, tautan latihan klasik | Konfirmasi hapus, pemberitahuan retensi, sukses/error; nol notifikasi menghukum |
 
-### Student nav
-Desktop compact sidebar (Journey, Library, Classes, Profile), optional top XP/streak and settings. Mobile bottom nav for the same core 4 entries; player hides nav to reduce distraction. Avoid both navs simultaneously in tab order. Classic practice lives in Library and a visible quick action, not buried. Teacher workspace uses distinct neutral header/navigation: Home, Adventures, Classes. No fake gamified teacher XP.
+### Navigasi Siswa
+Desktop memakai sidebar ringkas (Petualangan, Pustaka, Kelas, Profil) ditambah ringkasan XP/streak dan pengaturan di atas. Mobile memakai bottom nav untuk 4 menu inti yang sama; saat masuk Player, sembunyikan navigasi utama agar fokus. Hindari merender kedua nav bersamaan dalam urutan Tab. Latihan UjianKu klasik tersedia di Pustaka dan tombol cepat yang terlihat jelas, tidak disembunyikan. Workspace guru memakai header/navigasi netral tersendiri: Beranda, Petualangan, Kelas — tanpa XP gamifikasi palsu untuk guru.
 
-## Flow A — Independent creation
+## Alur A — Pembuatan Mandiri
 
 ```mermaid
 flowchart TD
-  A[Learn home] --> B[Choose topic or upload]
-  B --> C[Validate source and quota]
-  C -->|valid| D[Queue generation]
-  C -->|invalid| B
-  D --> E[Validate draft]
-  E -->|failed| F[Retry or edit input]
+  A["Beranda Learn"] --> B["Pilih topik atau unggah materi"]
+  B --> C["Validasi sumber dan kuota"]
+  C -->|valid| D["Antrekan job generate"]
+  C -->|tidak valid| B
+  D --> E["Validasi draft"]
+  E -->|gagal| F["Coba lagi atau ubah input"]
   F --> B
-  E -->|ready| G[Preview AI-generated draft]
-  G --> H[Activate immutable revision]
-  H --> I[Open journey map]
-  I --> J[Play a node]
-  J --> K[Persist answer and evidence]
-  K --> L[Feedback and next recommendation]
+  E -->|siap| G["Pratinjau draft buatan AI"]
+  G --> H["Aktifkan revisi permanen"]
+  H --> I["Buka peta perjalanan"]
+  I --> J["Mainkan node"]
+  J --> K["Simpan jawaban dan bukti"]
+  K --> L["Umpan balik dan saran langkah berikutnya"]
   L --> I
 ```
 
-## Flow B — Teacher distribution
+## Alur B — Distribusi Guru ke Kelas
 
 ```mermaid
 flowchart TD
-  A[Teacher creates class] --> B[Invite code]
-  B --> C[Students join]
-  A --> D[Teacher supplies source]
-  D --> E[Generate draft]
-  E --> F[Review every shared activity]
-  F -->|needs correction| G[Edit and revalidate]
+  A["Guru membuat kelas"] --> B["Kode undangan"]
+  B --> C["Siswa bergabung"]
+  A --> D["Guru menyediakan sumber"]
+  D --> E["Generate draft"]
+  E --> F["Tinjau seluruh aktivitas bersama"]
+  F -->|perlu perbaikan| G["Edit dan validasi ulang"]
   G --> F
-  F -->|approved exact revision| H[Publish to owned class]
-  H --> I[Member opens published world]
-  I --> J[Activity attempts and evidence]
-  J --> K[Class-scoped aggregate]
-  K --> L[Teacher views progress]
+  F -->|setujui revisi persis| H["Terbitkan ke kelas milik sendiri"]
+  H --> I["Anggota membuka dunia terbit"]
+  I --> J["Percobaan aktivitas dan bukti"]
+  J --> K["Agregasi khusus lingkup kelas"]
+  K --> L["Guru melihat progres kelas"]
 ```
 
-No class-world activation until a teacher publishes. Edits after publication create a new revision and assignment; historical attempt links remain intact. Join codes are not authorization for attempts after membership ends.
+Dunia kelas tidak boleh aktif sebelum diterbitkan oleh guru. Pengeditan setelah terbit membuat revisi dan penugasan baru; tautan percobaan lama tetap utuh. Kode undangan tidak memberi izin akses setelah keanggotaan dicabut.
 
-## Flow C — Adaptation
+## Alur C — Adaptasi & Misi Pemulihan
 
 ```mermaid
 flowchart TD
-  A[Scored response] --> B[Update topic evidence]
-  B --> C{Enough evidence?}
-  C -->|no| D[Collect more observations]
-  C -->|yes| E{Below review threshold?}
-  E -->|no| F[Continue normal path]
-  E -->|yes| G[Find fresh approved or private generated item]
-  G --> H[Offer recovery mission and explain why]
-  H --> I[Student chooses practice or continues]
+  A["Jawaban ternilai"] --> B["Perbarui bukti topik"]
+  B --> C{"Bukti cukup?"}
+  C -->|belum| D["Kumpulkan observasi lanjutan"]
+  C -->|cukup| E{"Di bawah ambang tinjau ulang?"}
+  E -->|tidak| F["Lanjutkan jalur normal"]
+  E -->|ya| G["Ambil soal cadangan disetujui atau generate pribadi"]
+  G --> H["Tawarkan misi pemulihan beserta alasannya"]
+  H --> I["Siswa memilih latihan atau lanjut"]
   I --> B
 ```
 
-Use policy and logic in 07, not an LLM deciding the grade. Recovery item unavailable: offer existing lesson/approved review or state not available. No hidden generation for every click.
+Gunakan kebijakan dan logika deterministik di dokumen 07, bukan LLM yang menentukan nilai. Jika soal pemulihan tidak tersedia, tawarkan baca ulang pelajaran / soal cadangan disetujui atau nyatakan tidak tersedia. Tidak ada generate tersembunyi di setiap klik.
 
-## UI copy examples (ID-first)
+## Contoh Copy UI (Bahasa Indonesia Utama)
 
-- Start: “Ubah catatanmu jadi petualangan belajar.” / “Mulai petualangan”.
-- Incorrect: “Hampir! Yuk, lihat kenapa.” Never mock the learner.
-- Recovery: “Kamu masih sering keliru di DNS. Coba misi singkat ini.” If evidence small: “Kita butuh beberapa latihan lagi untuk mengenali topikmu.”
-- Generation failed: “Materi belum berhasil diproses. Coba lagi atau pilih materi lain.”
-- Teacher: “Tinjau 8 aktivitas sebelum dibagikan.” State remaining count from data.
-- Empty class: “Belum ada siswa yang bergabung. Bagikan kode kelas.”
+- Mulai: “Ubah catatanmu jadi petualangan belajar.” / “Mulai petualangan”.
+- Salah: “Hampir! Yuk, lihat kenapa.” Jangan pernah mengejek pelajar.
+- Pemulihan: “Kamu masih sering keliru di DNS. Coba misi singkat ini.” Jika bukti masih sedikit: “Kita butuh beberapa latihan lagi untuk mengenali topikmu.”
+- Gagal generate: “Materi belum berhasil diproses. Coba lagi atau pilih materi lain.”
+- Guru: “Tinjau 8 aktivitas sebelum dibagikan.” Tampilkan angka sisa nyata dari data.
+- Kelas kosong: “Belum ada siswa yang bergabung. Bagikan kode kelas.”
 
-## Interaction and accessibility
+## Interaksi dan Aksesibilitas
 
-All important actions keyboard accessible, touch targets ideally 44px, visible focus, live region for async progress and feedback, no color-only status, alternative list for graph and matching. Do not rely on dragging, audio, animation or hover. Screen readers read node title, state and action; decorative art hidden. Respect browser preference and explicit reduced-motion toggle. Preserve draft/attempt progress on safe navigation; confirm only destructive actions or final submission. Use skeletons only for data actually loading; provide retry and empty states.
+Seluruh aksi penting dapat diakses keyboard, target sentuh minimal 44px, fokus terlihat jelas, *live region* (`aria-live`) untuk progres asinkron dan umpan balik, tidak ada status yang hanya mengandalkan warna, serta daftar alternatif untuk peta grafis dan papan menjodohkan. Jangan bergantung pada drag-and-drop, suara, animasi, atau hover. Screen reader membaca judul node, status, dan aksi; ilustrasi dekoratif disembunyikan (`aria-hidden="true"`). Hormati pengaturan browser dan tombol toggle *reduced motion*. Pertahankan progres draft/percobaan pada navigasi aman; minta konfirmasi hanya untuk aksi destruktif atau submit akhir. Tampilkan skeleton hanya ketika data benar-benar memuat; selalu sediakan tombol coba lagi dan tampilan kosong.

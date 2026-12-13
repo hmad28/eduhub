@@ -1,80 +1,80 @@
-# AGENTS.md — EduHub Team & Implementation Contract
+# AGENTS.md — Kontrak Tim & Implementasi EduHub
 
-## 0. Mandatory First Gate: Identify Active Developer (STOP BEFORE ANY EDIT)
+## 0. Gerbang Wajib Pertama: Identifikasi Developer Aktif (BERHENTI SEBELUM EDIT APA PUN)
 
-Before inspecting tasks deeply, planning code edits, or modifying any file in this repository, **always ask the user who they are** and wait for their reply:
+Sebelum menganalisis tugas mendalam, merencanakan perubahan kode, atau menyentuh file apa pun di repositori ini, **selalu tanyakan terlebih dahulu siapa pengguna yang sedang bekerja** dan tunggu jawabannya:
 
 > **Siapa yang sedang bekerja sekarang?**
-> 1. **Hammad** — Team Leader, Architecture, DB Schema, Auth/Security, Integration
-> 2. **Ziyad** — Feature, Backend, AI Pipeline, Assessment & Adaptive Engine
-> 3. **Dzaki** — Frontend, UI/UX, Design System, Original SVG Assets & Motion
+> 1. **Hammad** — Team Leader, Arsitektur, Skema DB, Auth/Keamanan, Integrasi
+> 2. **Ziyad** — Fitur, Backend, Pipeline AI, Mesin Penilaian & Adaptif
+> 3. **Dzaki** — Frontend, UI/UX, Design System, Aset SVG Original & Motion
 
-**Completion criterion:** Do not write, edit, move, or delete any file until the user explicitly confirms whether they are **Hammad**, **Ziyad**, or **Dzaki**.
+**Kriteria selesai gerbang ini:** Dilarang menulis, mengedit, memindahkan, atau menghapus file apa pun sebelum pengguna secara eksplisit mengonfirmasi apakah dirinya **Hammad**, **Ziyad**, atau **Dzaki**.
 
-### Strict Ownership Lock (Never Edit Another Teammate's Files)
+### Kunci Kepemilikan File Ketat (Dilarang Mengubah File Milik Rekan Tim)
 
-Once identity is confirmed, read [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) and enforce these write boundaries strictly:
+Setelah identitas terkonfirmasi, baca [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) dan patuhi batas penulisan file ini secara ketat:
 
-- **Hammad (Leader):** Owns `lib/db/**`, `drizzle.config.ts`, `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, shared contracts in `types/**`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**`, legacy UjianKu stability (`app/exam/**`, `app/dashboard/**`, `components/exam/**`, `components/result/**`), and `main` branch merges. May authorize cross-boundary contract updates.
-- **Ziyad (Features / Backend / AI):** Owns `lib/ai/**`, `lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/exam/material.ts`, EduHub API routes (`app/api/adventures/**`, `app/api/generations/**`, `app/api/learning-contexts/**`, `app/api/activities/**`, `app/api/classes/**`, `app/api/issues/**`, `app/api/me/**`, `app/api/materials/**`, `app/api/internal/jobs/**`), `hooks/eduhub/**`, `tests/**`, and `scripts/seed-eduhub.ts`. **Never edit** Dzaki's UI/styling (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`, presentation JSX) or Hammad's DB schema/auth/config files.
-- **Dzaki (UI/UX / Frontend):** Owns `app/globals.css` (EduHub tokens), `app/layout.tsx` (viewport/fonts/shell), `components/eduhub/**`, `public/eduhub/**`, and page presentation UI in `app/page.tsx`, `app/learn/**`, `app/teacher/**`, `app/settings/**` consuming Ziyad's typed hooks/APIs. **Never edit** Ziyad's API routes, AI/scoring/adaptation/XP logic, or Hammad's DB schema/auth/security middleware.
+- **Hammad (Leader):** Pemilik `lib/db/**`, `drizzle.config.ts`, `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, kontrak bersama di `types/**`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**`, stabilitas UjianKu klasik (`app/exam/**`, `app/dashboard/**`, `components/exam/**`, `components/result/**`), serta merge ke branch `main`. Berwenang menyetujui pembaruan kontrak lintas area.
+- **Ziyad (Fitur / Backend / AI):** Pemilik `lib/ai/**`, `lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/exam/material.ts`, rute API EduHub (`app/api/adventures/**`, `app/api/generations/**`, `app/api/learning-contexts/**`, `app/api/activities/**`, `app/api/classes/**`, `app/api/issues/**`, `app/api/me/**`, `app/api/materials/**`, `app/api/internal/jobs/**`), `hooks/eduhub/**`, `tests/**`, dan `scripts/seed-eduhub.ts`. **Dilarang mengedit** UI/styling milik Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`, tampilan JSX murni) atau file skema DB/auth/konfigurasi milik Hammad.
+- **Dzaki (UI/UX / Frontend):** Pemilik `app/globals.css` (token EduHub), `app/layout.tsx` (viewport/font/shell), `components/eduhub/**`, `public/eduhub/**`, dan antarmuka presentasi halaman di `app/page.tsx`, `app/learn/**`, `app/teacher/**`, `app/settings/**` yang memakai hook/API bertipe milik Ziyad. **Dilarang mengedit** rute API milik Ziyad, logika AI/penilaian/adaptasi/XP, atau skema DB/auth/middleware keamanan milik Hammad.
 
-**Cross-boundary protocol:** If the requested task requires editing a file owned by another teammate, **stop**, name the owning teammate and exact file path(s), and output a brief **Interface Handoff Request** instead of touching those files.
-
----
-
-## 1. Mandatory Skills & Zero-Slop Gate
-
-Apply the standards from these 7 required repositories on every task (install/load matching local skills when available; follow their checklists in [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)):
-
-- `https://github.com/sukirman1901/frontend-expert` — Frontend architecture & clean React/Next.js patterns (Dzaki, Hammad)
-- `https://github.com/heydamir/unslop` — Eliminate AI boilerplate, template fillers, dead code, and sloppy copy (All)
-- `https://github.com/miqdadbadjuber/anti-slop` — Hard Gates, Purpose-Gate (1-line rationale per visual choice), Craftsmanship C-1..C-5, Three Dials (Dzaki, Hammad)
-- `https://github.com/anthropics/skills` — Disciplined workflows, docs, and verification craft (All)
-- `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` — Visual hierarchy, typography, tactile micro-interactions, responsive UX (Dzaki)
-- `https://github.com/obra/superpowers` — Spec-first planning, TDD, systematic debugging, verification before completion (Ziyad, Hammad, Dzaki)
-- `https://github.com/mattpocock/skills` — Strict TypeScript, discriminated unions, boundary validation, sharp tests (Ziyad, Hammad, Dzaki)
-
-**Zero-slop non-negotiables:**
-- Build real, working controls only; remove any dead button, link, or filter tab.
-- Show real verified data or explicit placeholders; forbid fabricated numbers, fake testimonials, and AI marketing buzzwords.
-- Give every UI view Loading, Empty, and Error states, WCAG AA contrast, `>=44px` tap targets, full keyboard navigation, and `prefers-reduced-motion` support.
-- Validate every API request and Gemini JSON response with strict typed schemas; never trust client XP, scores, roles, or unverified AI output.
-- Verify every claim by running actual typecheck, lint, test, and build commands before reporting completion.
+**Protokol lintas area:** Jika tugas yang diminta mengharuskan pengubahan file milik rekan tim lain, **berhenti**, sebutkan nama pemilik file dan path persisnya, lalu keluarkan **Permintaan Serah Terima Antarmuka (Interface Handoff Request)** singkat alih-alih menyentuh file tersebut.
 
 ---
 
-## 2. Required Documentation Context
+## 1. Skill Wajib & Gerbang Bebas Slop (Zero-Slop Gate)
 
-After confirming developer identity, read [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), and every file in `docs/00`–`15` in numerical order before implementing. Do not implement after reading only the PRD. If existing repo instructions conflict, surface the conflict and follow the higher-priority instruction; do not silently overwrite.
+Terapkan standar dari 7 repositori wajib berikut pada setiap tugas (muat skill lokal yang cocok bila tersedia; ikuti checklist-nya di [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)):
 
----
+- `https://github.com/sukirman1901/frontend-expert` — Arsitektur frontend & pola React/Next.js bersih (Dzaki, Hammad)
+- `https://github.com/heydamir/unslop` — Hapus boilerplate AI, pengisi template klise, kode mati, dan copy asal-asalan (Semua)
+- `https://github.com/miqdadbadjuber/anti-slop` — Hard Gates, Purpose-Gate (alasan 1 baris tiap keputusan visual), Craftsmanship C-1..C-5, Three Dials (Dzaki, Hammad)
+- `https://github.com/anthropics/skills` — Alur kerja disiplin, dokumentasi rapi, dan verifikasi ketat (Semua)
+- `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` — Hierarki visual, tipografi, interaksi mikro taktil, UX responsif (Dzaki)
+- `https://github.com/obra/superpowers` — Perencanaan berbasis spesifikasi, TDD, debugging sistematis, verifikasi sebelum selesai (Ziyad, Hammad, Dzaki)
+- `https://github.com/mattpocock/skills` — TypeScript ketat, discriminated union, validasi batas data, pengujian tajam (Ziyad, Hammad, Dzaki)
 
-## 3. Phase 0: Inspect, Don't Assume
-
-1. Inspect `package.json`, lockfile, routes, auth callbacks/session, middleware/proxy, Drizzle schema/migrations, DB client, material extraction, Gemini client, rate limit logic, exam generation/selection, submit/retake, tests, and deployment config. Check `git status`; preserve user changes. Do not print secrets or read unrelated personal data.
-2. Map actual tables, identifiers, API payloads, exam ownership, generation/verification, timer, idempotency, question history, data retention, and auth. Check whether the question bank is reusable or snapshot-only.
-3. Maintain `docs/IMPLEMENTATION_AUDIT.md` with files inspected, baseline build/lint/test status, reuse map, conflicts with specs, data migration plan, security gaps, P0 implementation plan, estimates/dependencies, and decisions needing owner approval. Never claim a test passed without running it.
-4. Ask for owner (Hammad) approval before materially risky actions: destructive schema changes, production data modifications, paid services, competition eligibility assumptions, or scope expansion. The audit itself is not authorization to deploy.
-
----
-
-## 4. Engineering Rules
-
-- Use the existing package manager (`npm`) and project conventions. Keep the Next.js modular monolith. Introduce dependencies only with clear reason; do not upgrade stack gratuitously. Verify installed versions before using APIs.
-- Implement in small vertical slices: foundation → personal adventure → interactive activity → assessment/recovery → teacher publish/classroom → polish/QA. Each slice must build and include runnable tests or reproducible checks. No placeholder buttons, mock analytics presented as live, or hardcoded user IDs in production paths.
-- Keep existing UjianKu practice routes working; retain server-side deadlines, hidden answer keys, and single submission. Treat immediate-feedback mini-game activities separately from exam mode.
-- Enforce all authorization server-side, object-level, and membership-scoped. Never trust client-provided role, XP, score, completion, answer key, or class ownership. Validate inputs, use interactive DB transactions (`dbTx`), enforce uniqueness, and persist idempotency.
-- Never let model output drive arbitrary tool execution, code, SQL, HTML, or permission changes. Parse typed JSON, validate references and quality, and render through deterministic UI components. Treat uploaded material as untrusted data.
-- Prefer original CSS/SVG illustrations and reusable UI primitives over a game engine. No copied mascots or proprietary art. No forced streaks or paid hearts. Design for mobile (`360px`), desktop (`1440px`), keyboard, reduced motion, and slower networks.
-- Teacher approval is required before publishing class adventures; no extra mandatory teacher review per individual recovery mission beyond approved reserve items. If content cannot be safely derived, use a preapproved reserve/lesson fallback or mark unavailable — never silent AI fabrication.
-- Use P0 requirements in `docs/03_PRD.md` as completion contract and `docs/02_SCOPE.md` to reject feature creep. Mark P1/P2 clearly.
+**Aturan anti-slop yang tidak bisa ditawar:**
+- Buat hanya kontrol yang benar-benar berfungsi; hapus semua tombol, tautan, atau tab filter mati.
+- Tampilkan data nyata yang terverifikasi atau placeholder jujur; larang angka rekayasa, testimoni palsu, dan buzzword marketing AI.
+- Sediakan state Loading, Empty, dan Error pada setiap tampilan UI, kontras WCAG AA, target sentuh `>=44px`, navigasi keyboard penuh, dan dukungan `prefers-reduced-motion`.
+- Validasi setiap permintaan API dan JSON respons Gemini dengan skema bertipe ketat; jangan pernah mempercayai XP, nilai, peran, atau output AI mentah dari klien.
+- Buktikan setiap klaim selesai dengan menjalankan perintah typecheck, lint, test, dan build secara nyata sebelum melapor selesai.
 
 ---
 
-## 5. Deliverables & Definition of Done
+## 2. Konteks Dokumentasi Wajib
 
-- Update `docs/IMPLEMENTATION_AUDIT.md` and maintain `docs/IMPLEMENTATION_PROGRESS.md` with requirement IDs, owner, changed files, migrations, commands/test results, blockers, screenshots where useful, and known limitations.
-- Track decisions and assumptions in `docs/15_DECISIONS_OPEN_QUESTIONS.md`. Sync docs whenever routes, schema, APIs, or security rules change.
-- Before release, run tests, lint, typecheck, production build, and staging smoke checks; verify classic UjianKu and new EduHub paths, tenant isolation, zero answer leakage, invalid AI handling, duplicate submissions, and keyboard/mobile UX. Never deploy production without Hammad's permission.
-- **Done when:** P0 acceptance criteria pass, demo works on seeded synthetic accounts and fresh generation, zero critical security bugs, honest limitations documented, original assets attributed/licensed, competition eligibility confirmed by owner, and reproducible local setup verified.
+Setelah mengonfirmasi identitas developer, baca [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), dan seluruh file di `docs/00`–`15` secara berurutan sebelum implementasi. Jangan mulai coding setelah hanya membaca PRD. Jika ada konflik antar instruksi repo, tampilkan konfliknya dan ikuti instruksi berprioritas lebih tinggi; jangan menimpa diam-diam.
+
+---
+
+## 3. Fase 0: Periksa Nyata, Jangan Berasumsi
+
+1. Periksa `package.json`, lockfile, rute, callback/sesi auth, middleware/proxy, skema/migrasi Drizzle, klien DB, ekstraksi materi, klien Gemini, logika rate limit, pembuatan/pemilihan soal, submit/retake, tes, dan konfigurasi deploy. Cek `git status`; jaga perubahan pengguna. Jangan pernah mencetak secret atau membaca data pribadi yang tidak terkait.
+2. Petakan tabel aktual, tipe ID, payload API, kepemilikan ujian, alur generate/verifikasi, timer, idempotensi, riwayat soal, retensi data, dan auth. Pastikan apakah bank soal bersifat reusable atau hanya snapshot per ujian.
+3. Pelihara `docs/IMPLEMENTATION_AUDIT.md` berisi daftar file yang diperiksa, status baseline build/lint/test, peta reuse, konflik terhadap spesifikasi, rencana migrasi data, celah keamanan, rencana implementasi P0, estimasi/dependensi, dan keputusan yang butuh persetujuan owner. Jangan pernah mengklaim tes lulus tanpa menjalankannya.
+4. Minta persetujuan owner (**Hammad**) sebelum tindakan berisiko tinggi: perubahan skema destruktif, modifikasi data produksi, layanan berbayar, asumsi kelayakan kompetisi, atau perluasan scope. Audit saja bukan izin untuk deploy.
+
+---
+
+## 4. Aturan Rekayasa Perangkat Lunak
+
+- Gunakan package manager yang sudah ada (`npm`) dan konvensi proyek. Pertahankan monolit modular Next.js. Tambah dependensi hanya dengan alasan kuat; jangan upgrade stack sembarangan. Verifikasi versi terpasang sebelum memakai API paket.
+- Bangun dalam slice vertikal kecil: fondasi → petualangan pribadi → aktivitas interaktif → penilaian/pemulihan → publikasi guru/kelas → poles/QA. Setiap slice harus sukses build dan memiliki tes atau verifikasi yang dapat diulang. Tidak boleh ada tombol placeholder, analitik palsu yang disamarkan sebagai live, atau hardcode user ID di jalur produksi.
+- Pertahankan rute latihan UjianKu klasik tetap bekerja; pertahankan tenggat waktu server, kunci jawaban tersembunyi, dan submit tunggal. Pisahkan aktivitas mini-game berumpan-balik langsung dari mode ujian.
+- Terapkan semua otorisasi di sisi server, tingkat objek, dan berbasis keanggotaan. Jangan pernah mempercayai peran, XP, skor, penyelesaian, kunci jawaban, atau kepemilikan kelas dari klien. Validasi semua input, gunakan transaksi DB interaktif (`dbTx`), terapkan constraint unik, dan simpan idempotensi di DB.
+- Jangan pernah biarkan output model AI menjalankan tool sembarangan, mengeksekusi kode, SQL, HTML mentah, atau mengubah izin akses. Parse JSON bertipe ketat, validasi referensi dan kualitas, lalu render lewat komponen UI deterministik. Perlakukan semua file/teks unggahan sebagai data tidak tepercaya.
+- Utamakan ilustrasi CSS/SVG original dan komponen UI reusable dibanding membangun game engine. Dilarang menyalin maskot atau aset berhak cipta. Dilarang streak paksaan atau nyawa berbayar. Desain untuk mobile (`360px`), desktop (`1440px`), keyboard, reduced motion, dan jaringan lambat.
+- Persetujuan guru wajib sebelum menerbitkan petualangan kelas; tidak perlu tinjauan guru manual per misi pemulihan individu di luar bank soal cadangan yang sudah disetujui. Jika konten tidak bisa dibuat secara aman, gunakan materi/cadangan yang sudah disetujui atau tandai tidak tersedia — jangan pernah memalsukan konten AI diam-diam.
+- Gunakan kebutuhan P0 di `docs/03_PRD.md` sebagai kontrak penyelesaian dan `docs/02_SCOPE.md` untuk menolak penambahan fitur di luar scope. Tandai P1/P2 dengan jelas.
+
+---
+
+## 5. Luaran & Definisi Selesai (Definition of Done)
+
+- Perbarui `docs/IMPLEMENTATION_AUDIT.md` dan pelihara `docs/IMPLEMENTATION_PROGRESS.md` berisi ID kebutuhan, pemilik tugas, file berubah, migrasi, perintah & hasil tes nyata, hambatan, tangkapan layar bila berguna, dan keterbatasan yang diketahui.
+- Catat keputusan dan asumsi di `docs/15_DECISIONS_OPEN_QUESTIONS.md`. Sinkronkan dokumentasi setiap kali rute, skema, API, atau aturan keamanan berubah.
+- Sebelum rilis, jalankan tes, lint, typecheck, production build, dan smoke check staging; verifikasi jalur UjianKu klasik dan EduHub baru, isolasi kelas/pengguna, nol kebocoran kunci jawaban, penanganan output AI rusak, submit ganda, serta UX keyboard/mobile. Jangan pernah deploy produksi tanpa izin Hammad.
+- **Selesai bila:** Kriteria penerimaan P0 terpenuhi, demo berjalan pada akun sintetis seed maupun generate baru, nol bug keamanan kritis, keterbatasan didokumentasikan jujur, aset original memiliki atribusi/lisensi jelas, kelayakan kompetisi dikonfirmasi owner, dan setup lokal terverifikasi dapat diulang.

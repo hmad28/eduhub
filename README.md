@@ -1,191 +1,191 @@
 # EduHub
 
-> **Every lesson is a new adventure.**
+> **Setiap pelajaran adalah petualangan baru.**
 
-EduHub evolves **UjianKu** into a playful, structured learning adventure platform with a lightweight classroom layer. Upload a study document (PDF, DOCX, PPTX) or pick a topic to generate a validated, interactive learning journey, complete short activities with instant explanations, take a server-scored final challenge, and receive targeted **Comeback Missions** based on real response evidence.
+EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Current Status:** Phase 0 Architecture & Codebase Audit complete ([docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md)). Product specs (`docs/00`–`15`), team ownership rules, and anti-slop AI agent contracts are live. Application code integration begins in **Slice 0**.
+> **Status Saat Ini:** Audit Fase 0 terhadap arsitektur dan codebase UjianKu selesai ([docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md)). Seluruh spesifikasi produk (`docs/00`–`15`), pembagian tugas tim, dan aturan anti-slop untuk AI agent sudah aktif. Integrasi kode aplikasi dimulai pada **Slice 0**.
 
 ---
 
-## Why EduHub
+## Mengapa EduHub Dibangun
 
-Static notes are easy to postpone, raw exam scores rarely tell a student what to practice next, and authoring engaging class activities takes teachers too much time. EduHub connects those steps into one verifiable pipeline without becoming a bloated school ERP:
+Catatan statis sering terasa berat untuk dimulai, nilai ujian mentah jarang memberi tahu topik apa yang harus dipelajari ulang, dan menyusun aktivitas kelas yang menarik menyita banyak waktu guru. EduHub menyatukan seluruh alur tersebut dalam satu pipeline yang dapat diverifikasi tanpa berubah menjadi ERP sekolah yang rumit:
 
-| Mode | Entry | Review & Safety | Visibility |
+| Mode | Cara Masuk | Tinjauan & Keamanan | Visibilitas Data |
 |---|---|---|---|
-| **Independent Learner** | Choose a topic or upload personal material (no school signup needed) | AI-generated label, source segment references, issue reporting | Private to the learner; never shared with teachers |
-| **Classroom Mode** | Join a teacher's class via hashed invite code | Teacher reviews/edits exact draft revision before immutable publish | Class-scoped progress and real denominators visible to class owner |
+| **Belajar Mandiri (Independent)** | Pilih topik atau unggah materi pribadi (tanpa perlu akun sekolah) | Label konten buatan AI, referensi bagian sumber, pelaporan kesalahan soal | Pribadi milik siswa; tidak pernah dibagikan otomatis ke guru |
+| **Mode Kelas (Classroom)** | Gabung kelas guru menggunakan kode undangan yang di-hash | Guru meninjau/mengedit revisi draft persis sebelum terbit permanen | Progres dan denominator nyata tingkat kelas hanya terlihat oleh guru pemilik kelas |
 
-**Core Product Boundaries:**
-- Classic UjianKu practice routes (`/exam/*`, `/dashboard`) stay intact with server deadlines, hidden answer keys, and single-submission locks.
-- Structured AI JSON is validated by strict schemas and rendered through deterministic React/SVG components, never raw AI HTML or executable code.
-- Practice stays low-stakes: wrong answers never lock progress, XP is never shown as an official academic grade, and there are no paid hearts or coercive streaks.
+**Batas Produk Utama:**
+- Rute latihan klasik UjianKu (`/exam/*`, `/dashboard`) tetap berjalan dengan tenggat waktu server, kunci jawaban tersembunyi, dan penguncian submit tunggal.
+- JSON terstruktur dari AI divalidasi dengan skema ketat dan dirender lewat komponen React/SVG deterministik, bukan HTML mentah atau kode buatan AI.
+- Latihan bersifat rendah risiko (*low-stakes*): jawaban salah tidak pernah mengunci progres belajar, XP tidak pernah ditampilkan sebagai nilai rapor resmi, dan tidak ada nyawa berbayar atau streak yang menghukum.
 
 ---
 
-## System Architecture
+## Arsitektur Sistem
 
 ```mermaid
 flowchart TD
-  User["Student / Teacher Browser"] --> NextUI["Next.js 16 App Router UI"]
+  User["Browser Siswa / Guru"] --> NextUI["UI Next.js 16 App Router"]
   NextUI --> API["Route Handlers & Server Actions"]
-  API --> Authz["NextAuth v5 + DB Capability & Class Guards"]
+  API --> Authz["NextAuth v5 + Cek Kapabilitas & Keanggotaan DB"]
 
-  Authz --> AdvSvc["Adventure, Classroom & Progression Services"]
-  Authz --> ExamAdp["UjianKu Assessment Adapter"]
+  Authz --> AdvSvc["Layanan Petualangan, Kelas & Progres"]
+  Authz --> ExamAdp["Adapter Mesin Penilaian UjianKu"]
 
   AdvSvc --> DB["Neon PostgreSQL + Drizzle ORM (dbTx Pool)"]
   ExamAdp --> DB
-  AdvSvc --> Jobs["Durable generation_jobs Table (Lease Locks)"]
+  AdvSvc --> Jobs["Tabel generation_jobs Persisten (Lease Locks)"]
 
-  Jobs --> Runner["Authenticated Job Stage Runner"]
-  Runner --> Gemini["Gemini Structured JSON Generator"]
-  Gemini --> Verify["Zod Schema + DAG + Blind Key Verification"]
+  Jobs --> Runner["Job Stage Runner Terautentikasi"]
+  Runner --> Gemini["Generator JSON Terstruktur Gemini"]
+  Gemini --> Verify["Validasi Skema Zod + DAG + Verifikasi Kunci Buta"]
   Verify --> DB
 ```
 
 ---
 
-## Adaptive Learning & Comeback Loop
+## Alur Belajar Adaptif & Misi Pemulihan
 
 ```mermaid
 sequenceDiagram
-  actor S as Student
-  participant UI as Activity Player
-  participant API as Server API (dbTx)
+  actor S as Siswa
+  participant UI as Player Aktivitas
+  participant API as API Server (dbTx)
   participant DB as PostgreSQL
-  participant T as Teacher Dashboard
+  participant T as Dashboard Guru
 
-  S->>UI: Submit answer (MCQ / T-F / Matching)
+  S->>UI: Kirim jawaban (PG / Benar-Salah / Menjodohkan)
   UI->>API: POST /api/activities/:id/submit (requestId)
-  API->>DB: Verify ownership, lock session, score server-side
-  DB-->>API: Persist item results, topic_evidence, unique XP, streak
-  API-->>UI: Instant explanation + deterministic next recommendation
-  alt Topic evidence >= 3 items and accuracy < 60%
-    UI-->>S: Offer focused Comeback Mission (unseen vetted reserve)
-  else Early evidence or doing well
-    UI-->>S: Continue map path (no hard lock on wrong answers)
+  API->>DB: Verifikasi kepemilikan, kunci sesi, nilai di server
+  DB-->>API: Simpan hasil item, topic_evidence, XP unik, streak harian
+  API-->>UI: Penjelasan instan + rekomendasi langkah berikutnya
+  alt Bukti topik >= 3 item dan ketepatan < 60%
+    UI-->>S: Tawarkan Misi Pemulihan terfokus (soal cadangan baru)
+  else Bukti awal atau sudah baik
+    UI-->>S: Lanjut ke peta perjalanan (tanpa kunci hukuman)
   end
   T->>API: GET /api/classes/:id/publications/:pubId/progress
-  API->>DB: Aggregate active roster with real denominators
-  DB-->>T: Started, completed, and per-topic observed counts
+  API->>DB: Agregasi daftar siswa aktif dengan denominator nyata
+  DB-->>T: Jumlah mulai, selesai, dan observasi per topik
 ```
 
 ---
 
-## Team Division & Parallel Workflow
+## Pembagian Tim & Alur Kerja Paralel
 
-EduHub is built by a 3-person team with strict file ownership so features, UI/UX, and architecture move in parallel without merge collisions.
+EduHub dikerjakan oleh tim beranggotakan 3 orang dengan batas kepemilikan file ketat agar fitur, tampilan UI/UX, dan arsitektur dapat berjalan paralel tanpa konflik merge.
 
-| Member | Role | Owned Areas |
+| Anggota | Peran | Area Kepemilikan |
 |---|---|---|
-| **Hammad** | **Team Leader & Software Architect** | System architecture, Drizzle schema & additive migrations (`lib/db/**`), NextAuth + DB-backed authorization (`lib/auth.ts`, `lib/authz/**`, `proxy.ts`), rate limiting, security headers & CVE patches (`next.config.ts`, `package.json`), shared contracts (`types/**`), legacy UjianKu stability, PR review & `main` merges, deployment & IDN Fest demo. |
-| **Ziyad** | **Feature, Backend, AI & Assessment Engineer** | Dynamic AI Adventure pipeline (`lib/ai/**`), durable job runner (`lib/jobs/**`), segmented material extraction (`lib/exam/material.ts`), deterministic scoring & Final Challenge adapter (`lib/assessment/**`), adaptive recovery & XP/streak ledger (`lib/progression/**`), Classroom & EduHub APIs (`app/api/**`), client data hooks (`hooks/eduhub/**`), tests (`tests/**`), demo seeders. |
-| **Dzaki** | **Frontend, UI/UX, Design System & Motion Engineer** | Design tokens & reduced-motion CSS (`app/globals.css`), viewport/font setup (`app/layout.tsx`), original **Pip** mascot & **Cyber City** SVG art (`public/eduhub/**`), reusable UI primitives (`components/eduhub/**`), Landing (`/`), Student Adventure Map & Player (`app/learn/**`), calm Teacher Studio (`app/teacher/**`), Settings (`app/settings/**`), mobile & keyboard accessibility. |
+| **Hammad** | **Team Leader & Arsitek Perangkat Lunak** | Arsitektur sistem, skema Drizzle & migrasi aditif (`lib/db/**`), NextAuth + otorisasi berbasis DB (`lib/auth.ts`, `lib/authz/**`, `proxy.ts`), rate limiting, header keamanan & patch CVE (`next.config.ts`, `package.json`), kontrak bersama (`types/**`), stabilitas UjianKu klasik, review PR & merge ke `main`, deployment & strategi demo IDN Fest. |
+| **Ziyad** | **Engineer Fitur, Backend, AI & Penilaian** | Pipeline Dynamic AI Adventure (`lib/ai/**`), durable job runner (`lib/jobs/**`), ekstraksi materi bersegmen (`lib/exam/material.ts`), penilaian deterministik & adapter Tantangan Akhir (`lib/assessment/**`), mesin pemulihan adaptif & buku besar XP/streak (`lib/progression/**`), API Kelas & EduHub (`app/api/**`), hook data klien (`hooks/eduhub/**`), pengujian (`tests/**`), skrip seed demo. |
+| **Dzaki** | **Engineer Frontend, UI/UX, Design System & Motion** | Token desain & CSS reduced-motion (`app/globals.css`), viewport/font (`app/layout.tsx`), aset SVG original maskot **Pip** & **Cyber City** (`public/eduhub/**`), komponen UI reusable (`components/eduhub/**`), Landing (`/`), Peta & Player Petualangan Siswa (`app/learn/**`), Teacher Studio yang tenang (`app/teacher/**`), Pengaturan (`app/settings/**`), responsivitas mobile & aksesibilitas keyboard. |
 
 ```mermaid
 flowchart LR
-  H["Hammad (Leader / Architect)"] --> Contracts["DB Schema, Authz, Shared Types"]
-  Contracts --> Z["Ziyad (Features / Backend / AI)"]
+  H["Hammad (Leader / Arsitek)"] --> Contracts["Skema DB, Otorisasi, Tipe Bersama"]
+  Contracts --> Z["Ziyad (Fitur / Backend / AI)"]
   Contracts --> D["Dzaki (UI/UX / Frontend / Motion)"]
 
-  Z --> ZBranch["feat/ziyad-* (APIs, AI, Scoring, Tests)"]
-  D --> DBranch["feat/dzaki-* (Tokens, SVGs, Map, Player UI)"]
+  Z --> ZBranch["feat/ziyad-* (API, AI, Penilaian, Tes)"]
+  D --> DBranch["feat/dzaki-* (Token, SVG, Peta, UI Player)"]
 
-  ZBranch --> Gate["Hammad Review: Ownership + Anti-Slop + CI"]
+  ZBranch --> Gate["Review Hammad: Kepemilikan + Anti-Slop + CI"]
   DBranch --> Gate
   Gate --> Main["main"]
 ```
 
-Full ownership rules, slice-by-slice assignments, and cross-boundary handoff rules live in [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).
+Aturan lengkap batas file, rincian tugas tiap slice, dan protokol serah terima antar anggota ada di [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).
 
 ---
 
-## AI Agent Rules & Mandatory Anti-Slop Stack
+## Aturan AI Agent & Daftar Wajib Anti-Slop
 
-Every AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) working in this repo MUST read [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md)):
+Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yang dipakai di repo ini WAJIB membaca [AGENTS.md](AGENTS.md) (atau [CLAUDE.md](CLAUDE.md)):
 
-1. **Identity Gate First:** Before touching any file, the agent asks who is working (**Hammad**, **Ziyad**, or **Dzaki**) and locks edits strictly to that teammate's owned paths.
-2. **No Cross-Boundary Edits:** If a task requires changing another teammate's files, the agent stops and writes a short Interface Handoff Request instead of editing outside its lane.
-3. **Zero AI Slop:** All code and UI must follow the 7 mandatory skill and anti-slop repositories below:
+1. **Gerbang Identitas Pertama:** Sebelum menyentuh file apa pun, agent wajib menanyakan siapa yang sedang bekerja (**Hammad**, **Ziyad**, atau **Dzaki**) lalu mengunci edit hanya pada file milik orang tersebut.
+2. **Dilarang Mengubah File Milik Rekan Tim:** Jika tugas membutuhkan perubahan di luar area miliknya, agent wajib berhenti dan menuliskan *Permintaan Serah Terima Antarmuka* (*Interface Handoff Request*) alih-alih mengubah file rekan tim.
+3. **Bebas AI Slop:** Semua kode dan tampilan wajib menerapkan standar dari 7 repositori wajib berikut:
 
-| Skill / Anti-Slop Repository | Primary Focus |
+| Repositori Skill / Anti-Slop | Fokus Utama |
 |---|---|
-| [sukirman1901/frontend-expert](https://github.com/sukirman1901/frontend-expert) | Frontend architecture, React/Next.js craft, performance |
-| [heydamir/unslop](https://github.com/heydamir/unslop) | Strip generic AI boilerplate, template fillers, dead code |
-| [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) | Hard Gates, Purpose-Gate (1-line rationale), Craftsmanship C-1..C-5, Three Dials |
-| [anthropics/skills](https://github.com/anthropics/skills) | Structured workflows, clean documentation, rigorous verification |
-| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Visual hierarchy, typography, tactile micro-interactions, responsive UX |
-| [obra/superpowers](https://github.com/obra/superpowers) | Spec-first planning, TDD, systematic debugging, verification before completion |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | Strict TypeScript, clean type boundaries, sharp tests |
+| [sukirman1901/frontend-expert](https://github.com/sukirman1901/frontend-expert) | Arsitektur frontend, kualitas React/Next.js, performa |
+| [heydamir/unslop](https://github.com/heydamir/unslop) | Hapus boilerplate AI generik, template klise, dan kode mati |
+| [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) | Hard Gates, Purpose-Gate (alasan 1 baris), Craftsmanship C-1..C-5, Three Dials |
+| [anthropics/skills](https://github.com/anthropics/skills) | Alur kerja terstruktur, dokumentasi rapi, verifikasi ketat |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Hierarki visual, tipografi, interaksi mikro taktil, UX responsif |
+| [obra/superpowers](https://github.com/obra/superpowers) | Perencanaan berbasis spesifikasi, TDD, debugging sistematis, verifikasi nyata |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | TypeScript ketat, batas validasi tipe rapi, pengujian tajam |
 
 ---
 
-## P0 Vertical Slices Roadmap
+## Peta Jalan Slice Vertikal P0
 
 ```mermaid
 flowchart LR
-  G0["G0: Phase 0 Audit (Done)"] --> S0["Slice 0: Repo Merge & Security Baseline"]
-  S0 --> S1["Slice 1: Foundation, Tokens & Seeded World"]
-  S1 --> S2["Slice 2: AI Adventure Pipeline & Map (G1)"]
-  S2 --> S3["Slice 3: Player, Recovery & Challenge (G2)"]
-  S3 --> S4["Slice 4: Teacher Studio & Classes (G3)"]
-  S4 --> S5["Slice 5: Polish, A11y, QA & Demo (G4)"]
+  G0["G0: Audit Fase 0 (Selesai)"] --> S0["Slice 0: Gabung Repo & Baseline Keamanan"]
+  S0 --> S1["Slice 1: Fondasi, Token & Dunia Demo"]
+  S1 --> S2["Slice 2: Pipeline Petualangan AI & Peta (G1)"]
+  S2 --> S3["Slice 3: Player, Pemulihan & Tantangan Akhir (G2)"]
+  S3 --> S4["Slice 4: Teacher Studio & Kelas (G3)"]
+  S4 --> S5["Slice 5: Poles, Aksesibilitas, QA & Demo (G4)"]
 ```
 
 ---
 
-## Tech Stack (Planned Monolith)
+## Stack Teknologi (Monolit Modular)
 
 - **Framework:** Next.js 16 (App Router) + React 19 + TypeScript (`strict`)
-- **Styling & Motion:** Tailwind CSS 4 + semantic CSS tokens + Framer Motion + original static SVG assets
-- **Auth:** NextAuth v5 (Google OAuth + Credentials JWT) + DB-backed `user_capabilities` & class membership checks
-- **Database:** Neon PostgreSQL + Drizzle ORM (additive migrations + transactional `neon-serverless` Pool)
-- **Validation & AI:** Zod strict schemas + Google Gemini (`gemini-2.5-flash`) via audited structured adapters
-- **Testing:** Node native test runner (`node --test`) + fake Gemini adapter + security/IDOR matrix + Playwright E2E
+- **Styling & Motion:** Tailwind CSS 4 + token CSS semantik + Framer Motion + aset SVG statis original
+- **Autentikasi:** NextAuth v5 (Google OAuth + Credentials JWT) + cek `user_capabilities` & keanggotaan kelas di DB
+- **Database:** Neon PostgreSQL + Drizzle ORM (migrasi aditif + `neon-serverless` Pool transaksional)
+- **Validasi & AI:** Skema Zod ketat + Google Gemini (`gemini-2.5-flash`) lewat adapter terstruktur
+- **Pengujian:** Runner tes bawaan Node (`node --test`) + adapter Gemini palsu + matriks keamanan/IDOR + Playwright E2E
 
 ---
 
-## Documentation Index
+## Indeks Dokumentasi
 
-| Document | Purpose |
+| Dokumen | Kegunaan |
 |---|---|
-| [AGENTS.md](AGENTS.md) & [CLAUDE.md](CLAUDE.md) | Mandatory AI agent rules, Identity Gate, ownership lock, anti-slop gates |
-| [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | 3-person task division, file ownership matrix, anti-slop checklist, Git/PR flow |
-| [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md) | Phase 0 audit of UjianKu, baseline build/test/CVE results, conflicts, migration plan |
-| [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md) | Original handoff brief and non-negotiable constraints |
-| [docs/00_PRODUCT_CONCEPT.md](docs/00_PRODUCT_CONCEPT.md) | Vision, positioning, Independent vs Classroom modes |
-| [docs/01_PROBLEM_VALIDATION.md](docs/01_PROBLEM_VALIDATION.md) | Problem hypotheses, personas, validation protocol |
-| [docs/02_SCOPE.md](docs/02_SCOPE.md) | P0/P1/P2 scope boundaries, exclusions, release gates (G0–G4) |
-| [docs/03_PRD.md](docs/03_PRD.md) | Functional requirements (`FR-01`–`FR-18`), state rules, NFRs |
-| [docs/04_UX_FLOWS.md](docs/04_UX_FLOWS.md) | Routes, screen specs, user flows, Indonesian copy, accessibility |
-| [docs/05_DESIGN_SYSTEM.md](docs/05_DESIGN_SYSTEM.md) | Visual identity, Pip mascot brief, tokens, component inventory |
-| [docs/06_GAMIFICATION.md](docs/06_GAMIFICATION.md) | XP ledger, stars, non-punitive local-day streaks, anti-farming rules |
-| [docs/07_AI_ADAPTIVE_ENGINE.md](docs/07_AI_ADAPTIVE_ENGINE.md) | AI contracts, DAG validation, blind verification, deterministic adaptation |
-| [docs/08_ARCHITECTURE.md](docs/08_ARCHITECTURE.md) | Modular monolith, durable jobs, assessment adapter, deployment flags |
-| [docs/09_DATABASE.md](docs/09_DATABASE.md) | Logical ER model, ownership invariants, indexes, additive migrations |
-| [docs/10_API_CONTRACTS.md](docs/10_API_CONTRACTS.md) | API endpoints, response/error envelopes, concurrency & idempotency |
-| [docs/11_SECURITY_PRIVACY.md](docs/11_SECURITY_PRIVACY.md) | Threat model, tenant isolation, minor privacy, retention policy |
-| [docs/12_TESTING_RELEASE.md](docs/12_TESTING_RELEASE.md) | Test matrix (`T01`–`T28`), quality gates, observability, rollback |
-| [docs/13_ROADMAP_COMPETITION.md](docs/13_ROADMAP_COMPETITION.md) | Sprint sequence, 3–5 min demo script, IDN Fest submission checklist |
-| [docs/14_CONTENT_DEMO.md](docs/14_CONTENT_DEMO.md) | Original Cyber City Networking fixture & synthetic demo accounts |
-| [docs/15_DECISIONS_OPEN_QUESTIONS.md](docs/15_DECISIONS_OPEN_QUESTIONS.md) | Architectural decisions (`D01`–`D10`) and open owner questions (`Q01`–`Q15`) |
+| [AGENTS.md](AGENTS.md) & [CLAUDE.md](CLAUDE.md) | Aturan wajib AI agent, Gerbang Identitas, kunci kepemilikan file, gerbang anti-slop |
+| [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Pembagian tugas 3 orang, matriks kepemilikan file, checklist anti-slop, alur Git/PR |
+| [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md) | Audit Fase 0 codebase UjianKu, hasil baseline build/tes/CVE, konflik spesifikasi, rencana migrasi |
+| [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md) | Dokumen serah terima asli dan prinsip yang tidak bisa ditawar |
+| [docs/00_PRODUCT_CONCEPT.md](docs/00_PRODUCT_CONCEPT.md) | Visi, posisi produk, perbedaan Mode Mandiri vs Mode Kelas |
+| [docs/01_PROBLEM_VALIDATION.md](docs/01_PROBLEM_VALIDATION.md) | Hipotesis masalah, persona pengguna, protokol validasi riset |
+| [docs/02_SCOPE.md](docs/02_SCOPE.md) | Batas ruang lingkup P0/P1/P2, fitur yang dikecualikan, gerbang rilis (G0–G4) |
+| [docs/03_PRD.md](docs/03_PRD.md) | Kebutuhan fungsional (`FR-01`–`FR-18`), aturan status, NFR |
+| [docs/04_UX_FLOWS.md](docs/04_UX_FLOWS.md) | Rute halaman, spesifikasi layar, diagram alur pengguna, contoh copy ID, aksesibilitas |
+| [docs/05_DESIGN_SYSTEM.md](docs/05_DESIGN_SYSTEM.md) | Identitas visual, panduan maskot Pip, token warna/tipografi, daftar komponen |
+| [docs/06_GAMIFICATION.md](docs/06_GAMIFICATION.md) | Buku besar XP, bintang penyelesaian, streak harian non-hukuman, pencegahan farming |
+| [docs/07_AI_ADAPTIVE_ENGINE.md](docs/07_AI_ADAPTIVE_ENGINE.md) | Kontrak AI, validasi DAG, verifikasi kunci buta, adaptasi deterministik |
+| [docs/08_ARCHITECTURE.md](docs/08_ARCHITECTURE.md) | Monolit modular, antrean job persisten, adapter penilaian, konfigurasi deploy |
+| [docs/09_DATABASE.md](docs/09_DATABASE.md) | Skema ER logis, invarian kepemilikan, indeks kueri, strategi migrasi aditif |
+| [docs/10_API_CONTRACTS.md](docs/10_API_CONTRACTS.md) | Daftar endpoint API, format respons/error, aturan konkurensi & idempotensi |
+| [docs/11_SECURITY_PRIVACY.md](docs/11_SECURITY_PRIVACY.md) | Model ancaman, isolasi data kelas, privasi pelajar/anak, kebijakan retensi |
+| [docs/12_TESTING_RELEASE.md](docs/12_TESTING_RELEASE.md) | Matriks uji (`T01`–`T28`), gerbang kualitas, observabilitas, prosedur rollback |
+| [docs/13_ROADMAP_COMPETITION.md](docs/13_ROADMAP_COMPETITION.md) | Urutan sprint, naskah demo 3–5 menit, bukti penjurian IDN Fest |
+| [docs/14_CONTENT_DEMO.md](docs/14_CONTENT_DEMO.md) | Materi demo original Cyber City Networking & akun fiktif pengujian |
+| [docs/15_DECISIONS_OPEN_QUESTIONS.md](docs/15_DECISIONS_OPEN_QUESTIONS.md) | Keputusan arsitektur (`D01`–`D10`) dan pertanyaan terbuka (`Q01`–`Q15`) |
 
 ---
 
-## Quick Start for Teammates
+## Panduan Cepat untuk Anggota Tim
 
 ```bash
-# 1. Clone the repository
+# 1. Clone repositori
 git clone https://github.com/hmad28/eduhub.git
 cd eduhub
 
-# 2. Create your personal feature branch (never push directly to main once coding starts)
-git checkout -b feat/ziyad-slice-name   # or feat/dzaki-slice-name / feat/hammad-slice-name
+# 2. Buat branch fitur pribadi (jangan push langsung ke main saat coding berjalan)
+git checkout -b feat/ziyad-nama-fitur   # atau feat/dzaki-nama-ui / feat/hammad-nama-tugas
 ```
 
-When starting an AI coding session:
-1. Ensure your AI agent loads `AGENTS.md` / `CLAUDE.md`.
-2. Answer the identity prompt (**Hammad**, **Ziyad**, or **Dzaki**) before giving implementation tasks.
-3. Keep every PR inside your owned paths and run the verification gate (`tsc`, `lint`, `test`, `build`) before requesting Hammad's review.
+Saat memulai sesi dengan AI agent:
+1. Pastikan AI agent membaca `AGENTS.md` / `CLAUDE.md`.
+2. Jawab pertanyaan identitas (**Hammad**, **Ziyad**, atau **Dzaki**) sebelum memberi instruksi coding.
+3. Pastikan semua perubahan di PR tetap berada di dalam area file milikmu dan lolos verifikasi (`tsc`, `lint`, `test`, `build`) sebelum meminta review Hammad.

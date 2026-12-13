@@ -1,46 +1,46 @@
-# 13 — Roadmap, competition strategy & demo
+# 13 — Peta Jalan, Strategi Kompetisi & Demo
 
-## Strategy
+## Strategi
 
-Build a narrow, polished vertical slice. Product story: any supported learning material can become a playable journey; evidence from answers leads to a targeted next mission; a teacher can distribute it after one review. Show real working code and honest tradeoffs, not a broad LMS feature catalog. Theme alignment (provisional): exploration through subject worlds and accessible independent learning, creative AI-assisted educational authoring. Confirm actual IDN Fest category, theme, scoring, dates and requirements with organizer; this pack does not verify official guidebook or eligibility. Do not claim past UjianKu reuse is allowed without confirmation.
+Bangun satu slice vertikal yang ramping namun sangat poles. Cerita produk: materi belajar apa pun yang didukung dapat berubah menjadi perjalanan interaktif; bukti dari jawaban siswa mengarahkan misi lanjutan yang tepat; guru cukup meninjau sekali lalu menerbitkannya ke kelas. Tunjukkan kode yang benar-benar bekerja dan kompromi desain yang jujur, bukan daftar fitur LMS yang serba setengah jadi. Arah keselarasan tema (sementara): eksplorasi dunia belajar lintas mata pelajaran, akses belajar mandiri yang ramah, dan penulisan materi edukasi kreatif berbantuan AI. Konfirmasi kategori, tema resmi, bobot penjurian, tanggal, dan syarat IDN Fest langsung ke panitia; dokumen ini tidak mengasumsikan buku panduan resmi. Jangan mengklaim kode lama UjianKu otomatis diizinkan tanpa konfirmasi.
 
-## Sprint sequence (relative, no fixed deadline assumption)
+## Urutan Sprint (Relatif, Tanpa Asumsi Tenggat Kaku)
 
-| Phase | Outcome | Gate |
+| Fase | Hasil Utama | Gerbang |
 |---|---|---|
-| 0 — Audit | Repository review, baseline tests, competition rule check, decisions and data plan | G0 |
-| 1 — Foundation | Design tokens, route shell, source/job schema, authz, one demo world | build + legacy smoke |
-| 2 — Core adventure | Source generation pipeline, preview/activate, map, MCQ/T-F and feedback | G1 |
-| 3 — Adaptation | Matching if feasible, evidence, recovery, XP/streak, legacy final challenge integration | G2 |
-| 4 — Teacher slice | Class create/join, review/publish, scoped class progress | G3 |
-| 5 — Polish & validation | Original assets, mobile/accessibility, tests, pilot, demo and docs | G4 |
+| 0 — Audit | Audit repo UjianKu, tes baseline, cek aturan kompetisi, keputusan & rencana migrasi | G0 |
+| 1 — Fondasi | Token desain, cangkang rute, skema sumber/job, otorisasi, satu dunia demo | build + smoke klasik |
+| 2 — Inti petualangan | Pipeline generate dari sumber, pratinjau/aktivasi, peta, PG & Benar/Salah + umpan balik | G1 |
+| 3 — Adaptasi | Menjodohkan bila sempat, bukti topik, misi pemulihan, XP/streak, integrasi Tantangan Akhir klasik | G2 |
+| 4 — Slice guru | Buat/gabung kelas, tinjau/terbitkan draft, progres kelas terisolasi | G3 |
+| 5 — Poles & validasi | Aset SVG original, mobile/aksesibilitas, pengujian penuh, uji coba kecil, demo & dokumentasi | G4 |
 
-Suggested allocation: 10% audit/foundation, 30% generation/player, 20% assessment/adaptation, 15% classroom, 25% polish/testing/pitch. Re-estimate after repo audit. No promise all features fit a deadline. Avoid simultaneous rewrites or new services. If time short, one visual world, 2 activity types, teacher minimal, no extra dashboards. Explicitly record cuts.
+Usulan alokasi waktu: 10% audit/fondasi, 30% generate/player, 20% penilaian/adaptasi, 15% kelas guru, 25% poles/pengujian/pitch. Jika waktu sangat mepet: fokus pada satu dunia visual (**Cyber City**), 2 tipe aktivitas (PG + Benar/Salah), studio guru minimal, tanpa dashboard tambahan — catat setiap pemangkasan secara transparan.
 
-## Demo script (3–5 minutes, proposed)
+## Naskah Demo (3–5 Menit, Usulan)
 
-| Segment | Action | What jury should see |
+| Segmen | Aksi | Yang Harus Dilihat Juri |
 |---|---|---|
-| 0:00–0:35 | Explain problem with sample PDF | Passive material, manual activity prep, score alone doesn't guide next step; hypotheses not sweeping claims |
-| 0:35–1:15 | Upload synthetic source and generate | Real job status; use pre-generated version if provider slow, label honestly; show source references |
-| 1:15–1:50 | Teacher review and publish to sample class | Exact revision review, no game configuration |
-| 1:50–2:50 | Switch to learner, open map, play interaction | Original playful UI, instant feedback, persisted progress |
-| 2:50–3:30 | Make intentional wrong answer, show recovery | Deterministic recommendation + unseen reserve item, explanation why |
-| 3:30–4:15 | Complete challenge / inspect class results | Real score/progress, teacher aggregate, no manual recaps |
-| 4:15–5:00 | Explain architecture, evidence, limitations | Reuse disclosed, AI validation, accessibility, privacy, results from pilot if actually collected |
+| 0:00–0:35 | Jelaskan masalah memakai contoh PDF | Materi statis pasif, guru repot bikin aktivitas manual, skor mentah tak memberi langkah berikut; sampaikan sebagai hipotesis jujur |
+| 0:35–1:15 | Unggah materi sintetis lalu generate | Status job nyata; bila penyedia lambat pakai versi pra-generate dengan label jujur; tunjukkan referensi sumber (`sourceRefs`) |
+| 1:15–1:50 | Guru meninjau lalu menerbitkan ke kelas contoh | Konfirmasi tinjauan revisi persis, tanpa konfigurasi game rumit |
+| 1:50–2:50 | Pindah ke akun siswa, buka peta, mainkan aktivitas | UI original yang ceria, umpan balik instan, progres tersimpan |
+| 2:50–3:30 | Buat jawaban salah sengaja, tampilkan misi pemulihan | Rekomendasi deterministik + soal cadangan baru yang belum dilihat beserta alasan jelasnya |
+| 3:30–4:15 | Selesaikan tantangan / cek hasil kelas di dashboard guru | Skor dan progres nyata, agregasi guru dengan denominator akurat tanpa rekap manual |
+| 4:15–5:00 | Jelaskan arsitektur, bukti, dan keterbatasan | Deklarasi jujur penggunaan ulang UjianKu, validasi AI, aksesibilitas, privasi, dan hasil uji coba bila benar-benar terkumpul |
 
-Use two seeded accounts/browser profiles, synthetic class and source in 14. Prepare screenshots and local/staging fallback, distinguish demo fixtures from live data. Do not stage a false AI response. Pre-seed prior learner observations if showing threshold crossing, explicitly label setup. Try live generation once before pitch to measure latency. Ensure no secrets, real student names or answer keys on screen except teacher review intended view.
+Gunakan dua profil browser/akun seed (Guru Rina dan Siswa Nara), kelas sintetis, dan materi demo di dokumen 14. Siapkan tangkapan layar serta cadangan lokal/staging, bedakan jelas data seed vs data live. Jangan pernah memalsukan respons AI. Jika memakai observasi awal seed untuk memicu ambang rekomendasi pemulihan, jelaskan secara terbuka. Ukur latensi generate live satu kali sebelum presentasi. Pastikan tidak ada secret, nama siswa asli, atau kunci jawaban bocor di layar selain di tampilan tinjauan guru.
 
-## Submission package (confirm official requirements)
+## Paket Pengumpulan (Konfirmasi Syarat Resmi Panitia)
 
-- Project description: problem, target users, solution, innovation pipeline, evidence, limitations.
-- Working web URL if allowed, test credentials only for synthetic demo, source repository access as required.
-- Short video/demo and screenshots, original asset provenance and dependencies.
-- Technical diagram, security/privacy controls, AI use and prior-work declaration as required.
-- Document what is new vs existing UjianKu and dates/commits accurately. If prior code disallowed, do not disguise reuse: seek permission or build compliant original entry, then update plan.
+- Deskripsi proyek: masalah, target pengguna, solusi, inovasi pipeline, bukti uji, dan keterbatasan.
+- URL web aktif bila diizinkan, kredensial tes khusus akun demo sintetis, akses repositori sesuai ketentuan.
+- Video demo singkat & tangkapan layar asli, catatan asal-usul & lisensi aset original serta dependensi.
+- Diagram teknis, kontrol keamanan/privasi, serta deklarasi penggunaan AI dan karya terdahulu (UjianKu) sesuai aturan.
+- Dokumentasikan akurat bagian mana yang baru dibanding UjianKu beserta commit dan tanggalnya. Jika kode lama dilarang panitia, jangan disamarkan: minta izin resmi atau bangun karya original yang patuh aturan.
 
-## Suggested pitch
+## Usulan Naskah Pitch (Bahasa Indonesia)
 
-“EduHub mengubah materi belajar menjadi petualangan interaktif. Siswa tidak hanya melihat skor, tetapi mendapat misi latihan lanjutan berdasarkan jawaban mereka. Guru cukup meninjau satu rancangan dan membagikannya ke kelas, tanpa harus merancang game sendiri. Kami menggabungkan pembuatan konten terstruktur, assessment engine, dan adaptive progression dalam pengalaman belajar yang menyenangkan.”
+> “EduHub mengubah materi belajar menjadi petualangan interaktif. Siswa tidak hanya melihat skor, tetapi mendapat misi latihan lanjutan berdasarkan jawaban mereka. Guru cukup meninjau satu rancangan dan membagikannya ke kelas, tanpa harus merancang game sendiri. Kami menggabungkan pembuatan konten terstruktur, assessment engine, dan adaptive progression dalam pengalaman belajar yang menyenangkan.”
 
-No claim first-ever, anti-cheat, guaranteed learning gains, zero teacher work, or worldwide deployment. Show observed metrics from 01 only when actually measured. Competition design emphasis: one coherent interaction, original mascot, responsive motion and accessibility, genuine functioning demo.
+Hindari klaim berlebihan seperti *"pertama di dunia"*, *"anti-curang 100%"*, *"pasti meningkatkan nilai"*, *"nol kerja guru"*, atau *"siap jutaan pengguna global"*. Tampilkan angka uji dari dokumen 01 hanya jika benar-benar diukur. Fokus utama penjurian: satu alur interaksi yang utuh dan berkesan, maskot original, animasi responsif & aksesibel, serta demo hidup yang benar-benar berjalan.

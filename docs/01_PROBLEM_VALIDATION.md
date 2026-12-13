@@ -1,43 +1,43 @@
-# 01 — Problem statement & validation
+# 01 — Pernyataan Masalah & Validasi
 
-## Problems and hypotheses (not established facts)
+## Masalah dan Hipotesis (Bukan Fakta yang Sudah Terbukti)
 
-| ID | Target / job to be done | Existing alternatives | Hypothesized gap | EduHub response |
+| ID | Target / kebutuhan utama | Alternatif saat ini | Celah yang dihipotesiskan | Respons EduHub |
 |---|---|---|---|---|
-| H1 | Student wants to start revising from teacher notes | PDF, videos, AI tutor, existing UjianKu | Material may be passive or overwhelming | Structured short missions generated from source |
-| H2 | Student wants to know what to practice next | Scores, answer explanations, tutors | Score alone may not identify a useful next step | Topic-tagged evidence + comeback recommendation |
-| H3 | Teacher wants to share an engaging activity quickly | LMS quizzes, manual game authoring, AI tools | Designing multiple activity types may take time | Generate one reviewable draft, publish once |
-| H4 | Student without LMS wants access to practice | Public tools, self-study | Institutional signup is unnecessary friction | Independent mode |
-| H5 | Teacher wants to see who needs help | Gradebook, manual observation | Consolidating topic patterns may be laborious | Passive class progress from shared activities |
+| H1 | Siswa ingin mulai mengulang materi dari catatan guru | PDF, video, AI tutor, UjianKu klasik | Materi sering pasif atau terasa terlalu padat | Misi singkat terstruktur yang dibuat dari sumber |
+| H2 | Siswa ingin tahu topik apa yang harus dilatih berikutnya | Skor akhir, pembahasan, tutor | Skor mentah saja belum tentu menunjuk langkah latihan berikutnya | Bukti per topik + rekomendasi misi pemulihan |
+| H3 | Guru ingin membagikan aktivitas menarik dengan cepat | Kuis LMS, buat game manual, alat AI | Merancang banyak jenis aktivitas menyita banyak waktu | Generate satu draft siap tinjau, terbitkan sekali |
+| H4 | Siswa tanpa LMS sekolah tetap butuh akses latihan | Alat publik, belajar mandiri | Pendaftaran institusi menimbulkan hambatan yang tidak perlu | Mode Mandiri (*Independent*) |
+| H5 | Guru ingin tahu siapa yang butuh bantuan | Buku nilai, observasi manual | Merekap pola kesalahan per topik memakan tenaga | Progres kelas otomatis dari aktivitas bersama |
 
-No claim that most schools lack LMS, that students using AI are cheating, or that conventional exams fail to measure learning. Existing exams and teacher expertise remain valid. The main opportunity is voluntary learning experience and content preparation, not replacing supervised assessments.
+Tidak ada klaim bahwa sebagian besar sekolah tidak punya LMS, bahwa siswa pemakai AI berbuat curang, atau bahwa ujian konvensional gagal mengukur pembelajaran. Ujian yang ada dan keahlian guru tetap valid. Peluang utamanya ada pada pengalaman belajar sukarela dan efisiensi penyiapan materi, bukan menggantikan ujian terawasi.
 
-## Primary personas
+## Persona Utama
 
-- Independent learner, e.g. grade XII: studies from own notes, phone or laptop, wants bite-sized practice before UAS; low tolerance for complicated onboarding.
-- Classroom learner: follows teacher-shared material, wants clear next action and private feedback; may have low bandwidth or accessibility needs.
-- Teacher: has existing PDFs/PPTs, limited prep time, needs control over shared content. Not expected to learn prompt engineering, drag-and-drop automation or game design.
-- Facilitator/jury: wants a clear problem, live working prototype and evidence, not feature count.
+- **Pelajar mandiri (mis. kelas XII):** belajar dari catatan sendiri lewat ponsel atau laptop, menginginkan latihan singkat menjelang UAS; tidak sabar menghadapi onboarding yang berbelit.
+- **Pelajar kelas:** mengikuti materi yang dibagikan guru, ingin langkah berikutnya jelas dan umpan balik bersifat pribadi; bisa memiliki koneksi lambat atau kebutuhan aksesibilitas.
+- **Guru:** sudah punya PDF/PPT, waktu persiapan terbatas, membutuhkan kendali penuh atas materi yang dibagikan ke kelas. Tidak diharapkan belajar *prompt engineering*, otomasi drag-and-drop, atau desain game.
+- **Fasilitator / juri:** menginginkan masalah yang jelas, prototipe hidup yang benar-benar bekerja, serta bukti jujur — bukan sekadar banyaknya fitur.
 
-## Research protocol
+## Protokol Riset
 
-Recruit a small convenience sample, suggested 5–8 students and 2–4 teachers across available contexts; expand if practical. Obtain school/guardian permission where appropriate and do not collect real student IDs, grades or sensitive data for the competition demo. Use anonymized notes, voluntary participation and no recording without consent.
+Rekrut sampel kecil (*convenience sample*), disarankan 5–8 siswa dan 2–4 guru dari konteks yang tersedia; perluas bila memungkinkan. Dapatkan izin sekolah/wali bila relevan dan jangan mengumpulkan nomor induk siswa asli, nilai rapor asli, atau data sensitif untuk demo kompetisi. Gunakan catatan anonim, partisipasi sukarela, dan tidak ada rekaman tanpa persetujuan.
 
-Interview teachers: describe your last preparation session; what files/tools did you use; what took time; how do you review AI-generated items; what would make you refuse another tool? Interview students: describe the last test preparation, what made you stop, how you knew what to review, and whether game mechanics help or distract. Avoid leading questions like 'would you like our AI gamified LMS?'.
+Wawancara guru: ceritakan sesi persiapan mengajar terakhir; file/alat apa yang dipakai; bagian mana yang paling menyita waktu; bagaimana cara meninjau soal buatan AI; hal apa yang membuat guru menolak memakai aplikasi baru? Wawancara siswa: ceritakan persiapan ujian terakhir, apa yang membuat berhenti belajar, bagaimana cara tahu topik mana yang perlu diulang, dan apakah elemen game membantu atau justru mengganggu. Hindari pertanyaan mengarahkan seperti *"Apakah Anda suka LMS gamifikasi AI kami?"*.
 
-### Comparative task test
+### Uji Tugas Perbandingan (*Comparative Task Test*)
 
-Task A: prepare a five-question practice activity and short learning path from the same synthetic source using current workflow. Task B: do equivalent task in EduHub. Alternate order if possible, record time including corrections, quality issues, steps and completion. Compare individual learner sessions with same topic/difficulty; measure completion and immediate usability. A delayed fresh-question assessment, if feasible and consented, may provide preliminary retention evidence; a tiny pilot cannot establish causal learning impact.
+Tugas A: siapkan aktivitas latihan 5 soal dan alur belajar singkat dari materi sintetis yang sama memakai cara saat ini. Tugas B: kerjakan tugas setara di EduHub. Acak/tukar urutan bila memungkinkan; catat waktu total termasuk koreksi, masalah kualitas, jumlah langkah, dan tingkat penyelesaian. Bandingkan sesi belajar individu pada topik/kesulitan sama; ukur penyelesaian dan kemudahan pakai langsung. Penilaian ulang dengan soal baru di hari berbeda (bila memungkinkan dan disetujui) dapat memberi bukti awal retensi; uji coba kecil tidak dapat mengklaim pembuktian kausal peningkatan belajar.
 
-| Metric | Definition | Initial target / hypothesis |
+| Metrik | Definisi | Target awal / hipotesis |
 |---|---|---|
-| Teacher prep time | Median minutes from source to approved playable class activity incl. correction | 30% lower than current method |
-| Teacher review burden | Minutes spent correcting generated draft; number of errors | Report separately; no hidden labor |
-| Time to first play | Start onboarding to first answered activity (pre-generated world) | < 2 min |
-| Generation success | Valid playable drafts / attempts, fixture set | >= 90% in controlled pilot; not SLA |
-| Learner completion | Completed assigned journey / started journeys | Observe, target >= 70% in pilot |
-| Recovery relevance | Reviewer agrees recommended topic matches evidence | >= 80% on labeled test cases |
-| Usability | Participants complete core tasks without assistance | >= 80% in small pilot |
-| Accessibility | Keyboard path, contrast, reduced motion | No blocking issue in P0 flows |
+| Waktu persiapan guru | Median menit dari materi hingga aktivitas kelas disetujui & siap main termasuk perbaikan | 30% lebih cepat dari cara saat ini |
+| Beban tinjauan guru | Menit yang dipakai mengoreksi draft AI; jumlah kesalahan soal | Laporkan terpisah; jangan sembunyikan pekerjaan koreksi |
+| Waktu ke aksi pertama | Mulai onboarding sampai menjawab aktivitas pertama (dunia pra-generate) | < 2 menit |
+| Keberhasilan generate | Draft valid siap main / total percobaan pada kumpulan fixture | >= 90% pada uji coba terkendali; bukan SLA |
+| Penyelesaian siswa | Perjalanan selesai / perjalanan dimulai | Amati, target >= 70% di uji coba |
+| Relevansi pemulihan | Peninjau setuju topik rekomendasi sesuai bukti jawaban | >= 80% pada kasus uji berlabel |
+| Kebergunaan (*usability*) | Peserta menyelesaikan tugas inti tanpa bantuan | >= 80% pada uji coba kecil |
+| Aksesibilitas | Jalur keyboard, kontras, reduced motion | Nol masalah pemblokir di alur P0 |
 
-Document raw counts, test setup, median/range, participant feedback, failures, limitations. Never fabricate metrics or represent sample data as real. Decision: if review time outweighs savings, simplify teacher tools; if students prefer straightforward practice, keep classic UjianKu path prominent. If generated content quality is insufficient, reduce activity types and use curated demo source while clearly labeling it.
+Catat angka mentah, pengaturan uji, median/rentang, umpan balik peserta, kegagalan, dan keterbatasan. Jangan pernah memalsukan metrik atau menyajikan data contoh sebagai data nyata. Keputusan: jika waktu tinjauan guru justru lebih lama dari penghematannya, sederhanakan alat guru; jika siswa lebih nyaman dengan latihan biasa, pertahankan jalur UjianKu klasik tetap menonjol. Jika kualitas konten AI kurang memadai, kurangi jenis aktivitas dan gunakan materi demo terkurasi dengan label jujur.

@@ -1,57 +1,57 @@
-# 00 — Product concept & vision
+# 00 — Konsep & Visi Produk
 
-## Identity
+## Identitas
 
-- Name: **EduHub** (working name; no Synapse branding).
-- Tagline: **Every lesson is a new adventure.**
-- Category: playful learning platform / lightweight LMS, powered by an assessment engine.
-- Positioning: turn any supported learning material into an interactive, personalized learning journey, without asking a teacher to design a game.
-- Competition direction: align exploration, creativity and learning access with the intended IDN Fest theme; confirm official requirements in 13 and 15.
+- Nama: **EduHub** (nama kerja; tanpa branding Synapse).
+- Tagline: **Setiap pelajaran adalah petualangan baru.**
+- Kategori: platform belajar interaktif / LMS ringan, ditenagai mesin penilaian (*assessment engine*).
+- Posisi produk: mengubah materi belajar apa pun yang didukung menjadi perjalanan belajar interaktif dan terpersonalisasi, tanpa meminta guru merancang game secara manual.
+- Arah kompetisi: menyelaraskan eksplorasi, kreativitas, dan akses belajar dengan tema IDN Fest yang dituju; konfirmasi syarat resmi di dokumen 13 dan 15.
 
-## What makes the product valuable
+## Nilai Utama Produk
 
-A static document can be difficult to approach, and repeated practice may not guide a student toward the exact topic they need. Creating engaging activities manually can consume teacher time. EduHub proposes a single pipeline: source material → validated topic map → short lessons and activities → assessment evidence → targeted recovery → continued progress. The pipeline is the innovation, not a claim that AI, gamification, quizzes or adaptive learning are unprecedented.
+Dokumen statis sering terasa sulit dimulai, dan latihan soal berulang belum tentu mengarahkan siswa pada topik yang benar-benar dibutuhkan. Merancang aktivitas interaktif secara manual juga menyita waktu guru. EduHub mengusulkan satu pipeline terpadu: materi sumber → peta topik tervalidasi → pelajaran singkat & aktivitas → bukti penilaian → misi pemulihan terarah → progres berkelanjutan. Pipeline terpadu inilah inovasinya, bukan klaim bahwa AI, gamifikasi, kuis, atau pembelajaran adaptif belum pernah ada sebelumnya.
 
-### Two modes, one engine
+### Dua mode, satu mesin
 
-| | Independent | Classroom |
+| | Mode Mandiri (Independent) | Mode Kelas (Classroom) |
 |---|---|---|
-| Entry | Choose topic or upload own material | Join teacher class with a code |
-| Owner | Student/account owner | Teacher owns class content |
-| Generation | Student creates own journey | Teacher generates one shared journey |
-| Review | AI-generated label, report and source references | Teacher edits/approves immutable version before publishing |
-| Adaptation | Personalized practice | Personalized practice within approved topics/content policy |
-| Visibility | Private to student | Classroom attempts/progress visible to relevant teacher |
-| Assessment | Low-stakes practice | Learning activity, not official high-stakes exam in MVP |
+| Cara masuk | Pilih topik atau unggah materi sendiri | Gabung kelas guru dengan kode undangan |
+| Pemilik | Siswa / pemilik akun | Guru pemilik konten kelas |
+| Pembuatan konten | Siswa membuat perjalanannya sendiri | Guru membuat satu perjalanan bersama |
+| Tinjauan | Label buatan AI, fitur lapor, dan referensi sumber | Guru mengedit & menyetujui versi permanen sebelum terbit |
+| Adaptasi | Latihan terpersonalisasi | Latihan terpersonalisasi dalam topik & kebijakan konten yang disetujui |
+| Visibilitas | Pribadi milik siswa | Percobaan & progres kelas terlihat oleh guru terkait |
+| Penilaian | Latihan berisiko rendah (*low-stakes*) | Aktivitas belajar, bukan ujian resmi berisiko tinggi pada MVP |
 
-Independent use must not require teacher participation or school onboarding. A student in a classroom can still create private adventures. No automatic sharing of personal uploads, practice history, or XP with teachers.
+Penggunaan mandiri tidak boleh mensyaratkan keikutsertaan guru atau pendaftaran sekolah. Siswa yang tergabung dalam kelas tetap dapat membuat petualangan pribadi. Tidak ada berbagi otomatis atas unggahan pribadi, riwayat latihan pribadi, atau XP pribadi ke guru.
 
-## Product pillars
+## Pilar Produk
 
-1. **Dynamic Adventure:** an original map of learning nodes generated from a topic or supported document, presented with a reusable visual world and short, varied interactions.
-2. **Assessment Loop:** UjianKu exam engine provides trusted server-side scoring and practice results. Mini activities give immediate explanations; longer challenges use the existing delayed feedback model.
-3. **Adaptive Recovery:** evidence from learner responses recommends a focused comeback mission, explains why, and lets the student retry using a different question rather than memorize a key.
-4. **Teacher Studio:** upload → generate → review/edit → publish → observe. Class progress is aggregated from real activity, not extra student forms or manual recaps.
+1. **Dynamic Adventure (Petualangan Dinamis):** peta original berisi node belajar yang dihasilkan dari topik atau dokumen yang didukung, ditampilkan dengan dunia visual reusable dan interaksi singkat bervariasi.
+2. **Assessment Loop (Siklus Penilaian):** mesin ujian UjianKu menyediakan penilaian sisi server yang tepercaya dan hasil latihan. Aktivitas mini memberi penjelasan instan; tantangan akhir memakai model umpan balik tertunda yang sudah ada.
+3. **Adaptive Recovery (Pemulihan Adaptif):** bukti dari jawaban pelajar merekomendasikan misi pemulihan (*comeback mission*) yang terfokus, menjelaskan alasannya, dan memberi soal baru agar siswa memahami konsep bukan menghafal kunci.
+4. **Teacher Studio:** unggah → generate → tinjau/edit → terbitkan → pantau. Progres kelas diagregasi otomatis dari aktivitas nyata, tanpa formulir tambahan siswa atau rekap manual.
 
-## Example experience
+## Contoh Pengalaman
 
-A learner uploads notes on computer networking. The generator identifies IP addresses, DNS, DHCP and routing. The world contains short lessons, matching, quick questions and a final challenge. If DNS questions are answered incorrectly, the system recommends a two-minute DNS mission, then a new question. The world changes visually to show progress and review recommendations. It never invents a final mastery grade based solely on XP.
+Seorang siswa mengunggah catatan jaringan komputer. Generator mengidentifikasi topik alamat IP, DNS, DHCP, dan routing. Dunia belajar berisi pelajaran singkat, menjodohkan, pertanyaan cepat, dan tantangan akhir. Jika soal DNS banyak salah, sistem merekomendasikan misi DNS dua menit, lalu memberi soal baru. Peta dunia berubah secara visual untuk menampilkan progres dan saran tinjau ulang, dan tidak pernah mengarang nilai rapor akhir hanya berdasarkan XP.
 
-A teacher can publish the same world to XII A. Students progress independently, and the teacher sees completion and per-topic observed correctness without configuring a rule engine. Teacher review applies to shared content; private learner results remain isolated.
+Guru dapat menerbitkan dunia yang sama ke kelas XII A. Siswa belajar mandiri sesuai ritme masing-masing, sementara guru melihat jumlah penyelesaian dan ketepatan teramati per topik tanpa mengonfigurasi mesin aturan apa pun. Tinjauan guru berlaku pada konten kelas bersama; hasil latihan pribadi siswa tetap terisolasi.
 
-## Why not simply build a larger LMS?
+## Mengapa Tidak Membangun LMS Besar?
 
-Existing LMS products already manage classes, assignments, exams, reporting and in some cases adaptive paths and AI authoring. Notebook-style AI learning products already transform documents into learning aids. EduHub competes on a focused experience: generated *playable* adventures with structured assessment and recovery, delivered through a minimal teacher workflow. The design is testable and not a claim of market-first novelty. Do not make broad unverified competitor claims in the pitch.
+Produk LMS yang sudah ada telah mengelola kelas, penugasan, ujian, pelaporan, dan sebagian memiliki jalur adaptif serta authoring AI. Produk catatan AI juga sudah mengubah dokumen menjadi alat bantu belajar. EduHub bersaing lewat pengalaman terfokus: petualangan *playable* yang dihasilkan otomatis dengan penilaian terstruktur dan pemulihan adaptif melalui alur guru yang seminimal mungkin. Desain ini dapat diuji dan bukan klaim kebaruan pertama di pasar. Hindari klaim perbandingan kompetitor yang luas dan tidak terverifikasi saat presentasi.
 
-## Product principles
+## Prinsip Produk
 
-- Playful not childish: ages vary; students can choose pacing and use reduced motion.
-- Learning first: reward genuine activity, not endless clicks; no coercive engagement.
-- Reuse before rebuild: preserve UjianKu as a standalone practice feature.
-- Teacher time is valuable: no workflows to configure, no duplicate input, no compulsory AI usage.
-- Honest AI: distinguish generated vs reviewed material, cite document locations when available, report uncertainty and permit correction.
-- Access: mobile-first responsive web, bilingual-ready, usable on ordinary devices, no proprietary school-system integration required.
+- Menyenangkan, bukan kekanak-kanakan: usia pelajar beragam; siswa dapat memilih ritme sendiri dan mengaktifkan pengurangan gerak (*reduced motion*).
+- Belajar nomor satu: beri penghargaan atas aktivitas nyata, bukan klik tanpa henti; tidak ada mekanik keterlibatan yang memaksa.
+- Pakai ulang sebelum membangun ulang: pertahankan UjianKu sebagai fitur latihan mandiri.
+- Waktu guru berharga: tanpa konfigurasi alur kerja rumit, tanpa input ganda, tanpa paksaan memakai AI.
+- AI yang jujur: bedakan materi buatan AI vs materi yang telah ditinjau guru, cantumkan lokasi sumber bila tersedia, laporkan ketidakpastian, dan izinkan perbaikan.
+- Akses luas: web responsif *mobile-first*, siap dwibahasa, nyaman di perangkat biasa, tanpa integrasi sistem sekolah khusus.
 
-## Product boundary
+## Batas Produk
 
-Not a school ERP, not a formal exam security replacement, not an AI plagiarism detector, not a full game engine or social network. Official grading, school reporting, real-time multiplayer, and external integrations are outside P0. The word LMS refers to lightweight class learning distribution and progress, not regulatory or administrative completeness.
+Bukan ERP sekolah, bukan pengganti sistem keamanan ujian resmi, bukan pendeteksi plagiarisme AI, bukan game engine penuh atau jejaring sosial. Penilaian rapor resmi, laporan administratif sekolah, multiplayer real-time, dan integrasi eksternal berada di luar P0. Istilah LMS di sini merujuk pada distribusi belajar kelas dan pantauan progres ringan, bukan kelengkapan administratif regulasi.

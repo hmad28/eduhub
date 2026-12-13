@@ -1,84 +1,84 @@
-# 08 — Technical architecture & stack
+# 08 — Arsitektur Teknis & Stack
 
-## AS-IS (based on user-provided README, not code audit)
+## Kondisi Awal (Berdasarkan README UjianKu — Lihat Audit Aktual di `IMPLEMENTATION_AUDIT.md`)
 
-Next.js 16 App Router, React 19, Tailwind 4, NextAuth v5 (Google/email-password, JWT), Drizzle ORM/Neon PostgreSQL, Gemini `gemini-2.5-flash` as described. Node.js 20+ baseline, confirm supported version. API `/api/generate-questions`, `/api/exams/[id]/submit`, retake/upload/results/auth routes; `lib/exam/`, `lib/db/`, `lib/rate-limit.ts`. Material extraction PDF/DOCX/PPTX <=10MB, text saved not original. Server deadlines, keys withheld, scoring on server, single finalization. Confirm all against code before reuse. No claim that existing bank metadata, tests or deployment are complete.
+Next.js 16 App Router, React 19, Tailwind 4, NextAuth v5 (Google/email-password, JWT), Drizzle ORM/Neon PostgreSQL, Gemini `gemini-2.5-flash`. Node.js 20+ (terverifikasi lokal Node 24). Rute API `/api/generate-questions`, `/api/exams/[id]/submit`, retake/upload/results/auth; `lib/exam/`, `lib/db/`, `lib/rate-limit.ts`. Ekstraksi materi PDF/DOCX/PPTX <=10MB tanpa menyimpan file asli. Tenggat server, kunci tersembunyi, penilaian server, finalisasi tunggal. Seluruh detail aktual telah diverifikasi pada `docs/IMPLEMENTATION_AUDIT.md`.
 
-## TO-BE architecture
+## Arsitektur Target (TO-BE)
 
 ```mermaid
 flowchart TD
-  A[Student and Teacher browser] --> B[Next.js App Router UI]
-  B --> C[Route handlers and server actions]
-  C --> D[Auth + authorization + validation]
-  D --> E[Adventure and Classroom services]
-  D --> F[UjianKu Assessment adapter]
-  E --> G[Drizzle / Neon PostgreSQL]
+  A["Browser Siswa dan Guru"] --> B["UI Next.js App Router"]
+  B --> C["Route Handlers dan Server Actions"]
+  C --> D["Auth + Otorisasi + Validasi"]
+  D --> E["Layanan Petualangan dan Kelas"]
+  D --> F["Adapter Penilaian UjianKu"]
+  E --> G["Drizzle / Neon PostgreSQL"]
   F --> G
-  E --> H[Persistent generation jobs]
-  H --> I[Bounded worker or scheduled job runner]
-  I --> J[Gemini structured generation]
-  I --> K[Schema and quality validation]
+  E --> H["Tabel generation_jobs Persisten"]
+  H --> I["Bounded Worker atau Job Runner Terjadwal"]
+  I --> J["Generate Terstruktur Gemini"]
+  I --> K["Validasi Skema dan Kualitas"]
   K --> G
 ```
 
-Keep modular monolith. No Redis, WebSocket, Express, microservices, RAG vector DB or external workflow engine in P0 unless audit proves required. No separate game server. Client renders deterministic components; source generation and privileged queries server-only. Use server components for scoped reads where appropriate and client components for interactive map/player. Do not cache authenticated data globally; ensure tenant/user-aware keys or no-store.
+Pertahankan arsitektur **monolit modular**. Tidak ada Redis, WebSocket server terpisah, Express, microservice, RAG vector DB, atau mesin workflow eksternal di P0 kecuali audit membuktikan mutlak perlu. Tanpa server game terpisah. Klien merender komponen deterministik; proses generate dan kueri sensitif hanya berjalan di server. Gunakan Server Components untuk bacaan terotorisasi bila cocok dan Client Components untuk peta/player interaktif. Jangan men-cache data terautentikasi secara global; pastikan kunci berbasis pengguna/tenant atau `no-store`.
 
-| Layer | Proposed choice | Rationale |
+| Lapisan | Pilihan usulan | Alasan |
 |---|---|---|
-| Web | Existing Next.js/React/TypeScript | Reuse and responsive UI |
-| Styling | Tailwind 4, existing component library, accessible custom primitives | Original visual system |
-| Motion | CSS/SVG first; optional existing motion lib | Low complexity |
-| Auth | Existing Auth.js/NextAuth | Add database-backed role checks |
-| DB | Neon PostgreSQL + Drizzle | Consistency, durable jobs |
-| Validation | existing schema lib or Zod | Strict IO |
-| AI | existing Gemini adapter, structured output | Reuse provider integration |
-| Assets | original static SVG/CSS, bundled licensed fonts | No game engine |
-| Testing | existing runner; Vitest/Playwright if absent and justified | Unit/integration/E2E |
-| Hosting | existing Vercel-compatible deployment if verified | Avoid new infra by default |
+| Web | Next.js / React / TypeScript eksisting | Reuse penuh & UI responsif |
+| Styling | Tailwind 4, komponen eksisting, primitif aksesibel kustom | Sistem visual original |
+| Animasi | CSS/SVG utama; Framer Motion yang sudah terpasang | Kompleksitas rendah |
+| Autentikasi | Auth.js / NextAuth eksisting | Tambah cek kapabilitas & keanggotaan di DB |
+| Database | Neon PostgreSQL + Drizzle | Konsistensi & job persisten |
+| Validasi | Zod (`zod`) | Validasi input/output AI & API ketat |
+| AI | Adapter Gemini terstruktur | Reuse integrasi penyedia |
+| Aset | SVG/CSS statis original, font berlisensi | Tanpa game engine |
+| Pengujian | `node --test` eksisting; Playwright opsional untuk E2E | Unit/integrasi/E2E |
+| Hosting | Deployment kompatibel Vercel bila terverifikasi | Hindari infrastruktur baru di P0 |
 
-### Proposed module layout (adapt actual repo)
+### Usulan Struktur Modul (Sesuaikan dengan Repo Aktual)
 
 ```text
 app/
-  (public)/                    # landing if compatible
-  learn/                       # personal & class student views
-  teacher/                     # studio + classroom
-  api/adventures/              # generation, revision, activate
-  api/generations/             # job status/retry
-  api/activities/              # session/start/submit
-  api/classes/                 # membership, publication, progress
-  api/internal/jobs/           # authenticated scheduler if needed
-  exam/                        # preserve legacy routes
+  (public)/                    # landing bila sesuai
+  learn/                       # tampilan siswa mandiri & kelas
+  teacher/                     # studio guru & kelas
+  api/adventures/              # generate, revisi, aktivasi
+  api/generations/             # status/retry/cancel job
+  api/activities/              # sesi/mulai/submit
+  api/classes/                 # keanggotaan, publikasi, progres
+  api/internal/jobs/           # endpoint runner terautentikasi
+  exam/                        # pertahankan rute klasik
 lib/
-  adventure/                   # schemas, graph, services
-  assessment/                  # adapter to lib/exam, mini-game scoring
-  classroom/                   # membership and publishing
-  progression/                 # evidence, recommendations, reward logic
-  ai/                          # existing provider, prompt versions, pipeline
-  jobs/                        # lease, transitions, retry
-  authz/                       # object-level policies
-  db/                          # Drizzle and migrations
-components/eduhub/             # visual primitives, map/player/studio
-public/eduhub/                 # original assets
+  adventure/                   # skema, graf DAG, layanan
+  assessment/                  # adapter ke lib/exam, penilaian mini-game
+  classroom/                   # keanggotaan & publikasi
+  progression/                 # bukti topik, rekomendasi, logika hadiah
+  ai/                          # adapter penyedia, versi prompt, pipeline
+  jobs/                        # lease, transisi status, retry
+  authz/                       # kebijakan akses tingkat objek
+  db/                          # Drizzle, Pool transaksional & migrasi
+components/eduhub/             # primitif visual, peta/player/studio
+public/eduhub/                 # aset SVG original
 ```
 
-## Generation job design
+## Desain Job Generate Persisten
 
-Durable DB job table with queued/running/validating/ready/failed/cancelled, stage, lease owner/token, lease expiry, heartbeat, attempts, next run time, idempotency key, sanitized error. Claim due jobs using atomic update/row lock (e.g. `FOR UPDATE SKIP LOCKED` where driver/transaction supports it); use a transaction-capable DB driver for this. Neon HTTP query interface may not support required interactive transaction semantics; verify driver and choose compatible transaction path, do not assume.
+Tabel job persisten di DB menyimpan status `queued`/`running`/`validating`/`ready`/`failed`/`cancelled`, tahap (`stage`), `lease_token`, `lease_until`, heartbeat, jumlah percobaan (`attempts`), `next_run_at`, `request_key` idempoten, serta kode error aman. Klaim job jatuh tempo secara atomik memakai update kondisional / row lock (`FOR UPDATE SKIP LOCKED`) dengan driver DB yang mendukung transaksi interaktif. **Catatan audit:** `lib/db/index.ts` saat ini memakai `neon-http` (tidak mendukung transaksi interaktif), sehingga EduHub menambahkan klien `drizzle-orm/neon-serverless` `Pool` (`dbTx`).
 
-Serverless constraints: request/worker lifetime and scheduled trigger availability depend on actual hosting plan; verify runtime limits, scheduling frequency, and provider latency. Never fire-and-forget promises after response. Preferred design: job persisted and processed by authenticated scheduled/managed worker, each invocation bounded to a stage; persist intermediate state and lease tokens; retry safely. If current hosting cannot execute durable stages within limits, use an owner-approved managed queue/worker or separate minimal worker; explicitly document cost. Dev runner can poll jobs locally. UI polls authenticated status with backoff (e.g. 2s → 5s), stops on terminal/hidden tab. An authenticated bounded inline execution option may work for demo but must still persist job state, handle timeouts and avoid duplicate generation; do not pretend background delivery exists without a worker.
+**Kendala Serverless:** Durasi eksekusi request/worker dan jadwal cron bergantung pada paket hosting aktual; wajib diverifikasi bersama owner (`Q04`). Jangan pernah menjalankan promise *fire-and-forget* setelah respons dikembalikan. Desain utama: job disimpan di DB dan diproses lewat runner terjadwal/terautentikasi di mana tiap pemanggilan dibatasi satu tahap; simpan state perantara dan token lease; retry aman. Jika hosting belum mendukung cron menit-an, sediakan eksekusi bertahap terautentikasi (*bounded stage runner*) sambil tetap menyimpan state job di DB dan mencegah duplikasi; jangan berpura-pura ada background worker jika tidak ada.
 
-External calls outside transactions; on commit verify lease token and expected stage. Ready transition and draft insert atomic. Expired lease reclaimed up to max attempt. Cancellation cooperative before next stage; user sees cancelled, no stale result published. Prevent retry storm with backoff and global caps.
+Panggilan jaringan AI wajib berjalan **di luar** transaksi DB; saat commit, verifikasi `lease_token` dan `stage` yang diharapkan. Transisi `ready` dan penyimpanan draft harus atomik. Lease kedaluwarsa dapat diambil ulang hingga batas percobaan maksimal. Pembatalan kooperatif diperiksa sebelum tahap berikutnya; pengguna melihat `cancelled` dan hasil usang tidak pernah diterbitkan. Cegah badai retry dengan backoff dan batas global.
 
-## Assessment adapter
+## Adapter Mesin Penilaian (*Assessment Adapter*)
 
-Legacy routes keep their contracts. Extract shared generation/verification functions only after tests. For mini-games create separate `activity_sessions` with immutable item references, immediate feedback and distinct scoring. For final challenge link a new journey context to a legacy exam attempt through an adapter; snapshot challenge questions, authorization and key redaction. If existing engine cannot accept a fixed vetted question set, add minimal compatible internal factory with regression tests; do not bypass timer/score. If essay grading is currently AI, preserve independent existing practice but avoid essay in P0 classroom challenges. No unreviewed AI official grades.
+Rute lama mempertahankan kontraknya. Ekstrak fungsi generate/verifikasi bersama hanya sesudah tes baseline ada. Untuk mini-game, buat `activity_sessions` terpisah dengan referensi item permanen, umpan balik langsung, dan penilaian khusus. Untuk Tantangan Akhir, tautkan konteks perjalanan ke percobaan ujian lewat adapter dengan snapshot soal terverifikasi, otorisasi, dan penyembunyian kunci. **Catatan audit:** `lib/exam/grading.ts` saat ini mengunci bobot 70% PG + 30% Essay walau essay kosong — adapter wajib menyediakan jalur factory soal tetap & bobot 100% PG saat 0 essay tanpa memotong timer/keamanan. Hindari essay berpenilaian AI di tantangan kelas P0; nol nilai resmi AI tanpa tinjauan guru.
 
-## Deployment & configuration
+## Deployment & Konfigurasi
 
-Keep existing environment names (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, Google OAuth variables, `GEMINI_API_KEY_1..3`). Proposed new config: `JOB_RUNNER_SECRET` (scheduler authentication), `EDUHUB_GENERATION_ENABLED`, `EDUHUB_TEACHER_MODE_ENABLED`, per-user/global quota and model override (server-only). Define `.env.example` with placeholders only, validate at startup; no client env for secrets. Do not rotate keys to evade quotas. Separate development/staging/production database and OAuth callbacks. Preview environment must not use prod DB. Apply additive migration once via approved deployment step, not every request. Feature flags allow disabling new routes/generation while preserving classic practice. Monitor status, error codes and spend; no raw source/answers in logs.
+Pertahankan nama variabel env lama (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, variabel Google OAuth, `GEMINI_API_KEY_1..3`). Usulan variabel baru (server-only): `JOB_RUNNER_SECRET` (autentikasi runner), `EDUHUB_GENERATION_ENABLED`, `EDUHUB_TEACHER_MODE_ENABLED`, batas kuota per-user/global, dan override model. Lengkapi `.env.example` hanya dengan placeholder kosong dan validasi saat startup; jangan pernah menaruh secret di env publik klien. Pisahkan database dan callback OAuth antara development, staging, dan produksi. Lingkungan preview dilarang menyentuh DB produksi. Jalankan migrasi aditif sekali lewat langkah deploy resmi, bukan di setiap request. Feature flag memungkinkan mematikan fitur baru seketika sambil menjaga UjianKu klasik tetap hidup. Pantau status, kode error, dan estimasi biaya; tanpa isi materi/kunci di log.
 
-## Performance and cost
+## Performa dan Biaya
 
-Bound source/response lengths, use cached owner-scoped artifacts, lazy-load illustrations, paginate history/class roster, batch aggregate queries, avoid N+1. Index status/due time, memberships and context keys. Use image optimization/static SVG, no heavy 3D bundle. Record actual metrics in staging. P0 single region is fine; no guarantee of worldwide low latency. Design bilingual-ready but prioritize Indonesian.
+Batasi panjang sumber dan respons, manfaatkan artefak ter-cache dalam lingkup pemilik, muat ilustrasi secara hemat (*lazy-load*), gunakan paginasi pada riwayat dan daftar siswa, gabungkan kueri agregasi untuk menghindari N+1. Pasang indeks pada status/waktu jatuh tempo job, keanggotaan kelas, dan kunci konteks. Gunakan SVG statis ringan tanpa bundle 3D berat. Catat angka latensi nyata di staging; tidak ada janji SLA global. Rancang siap dwibahasa dengan prioritas utama Bahasa Indonesia.

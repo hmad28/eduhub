@@ -1,48 +1,48 @@
-# 14 — Original demo content & fixture design
+# 14 — Konten Demo Original & Desain Fixture
 
-Use synthetic educational content and fictional accounts. This fixture is authored for the demo; it is not a real student record or result of a live model call. Teacher review screen may show it as reviewed by demo teacher after explicit seeded setup. A live generation can use the same source but outputs may differ.
+Gunakan materi pendidikan sintetis dan akun fiktif. Fixture ini disusun khusus untuk demo; ini bukan data siswa nyata maupun hasil panggilan AI live. Layar tinjauan guru boleh menampilkannya sebagai sudah ditinjau oleh guru demo setelah proses seed eksplisit. Generate live dapat memakai sumber yang sama dengan variasi output alami.
 
-## Source: Networking Basics — Cyber City
+## Materi Sumber: Dasar Jaringan Komputer — Cyber City
 
-Copy the following into a text document or supported PDF for demo. Keep source paragraphs/segment IDs for provenance.
+Salin segmen berikut ke dokumen teks atau PDF yang didukung untuk demo. Pertahankan ID segmen (`S1`–`S4`) sebagai pelacakan referensi sumber (*provenance*):
 
-- S1: An IP address identifies a network interface for communication over IP networks. IPv4 uses 32 bits, often written as four decimal octets. An IP address and subnet mask help a device determine whether a destination is on its local network.
-- S2: DNS (Domain Name System) resolves names to records such as IP addresses. A user can type a domain name instead of remembering its IP address. DNS does not automatically allocate client IP addresses.
-- S3: DHCP (Dynamic Host Configuration Protocol) automatically provides network configuration to clients, such as IP address, subnet mask, default gateway and DNS server. A DHCP lease may expire and be renewed.
-- S4: A default gateway is the next hop used when a destination is outside the local network and no more specific route exists. A router forwards packets between networks using routing information.
+- **S1:** Alamat IP (*IP address*) mengidentifikasi antarmuka jaringan untuk komunikasi di jaringan IP. IPv4 menggunakan 32 bit yang sering ditulis sebagai empat oktet desimal. Alamat IP dan *subnet mask* membantu perangkat menentukan apakah tujuan berada di jaringan lokalnya.
+- **S2:** DNS (*Domain Name System*) menerjemahkan nama domain menjadi catatan seperti alamat IP. Pengguna cukup mengetik nama domain tanpa harus menghafal alamat IP. DNS tidak bertugas mengalokasikan alamat IP klien secara otomatis.
+- **S3:** DHCP (*Dynamic Host Configuration Protocol*) menyediakan konfigurasi jaringan secara otomatis ke klien, seperti alamat IP, *subnet mask*, *default gateway*, dan server DNS. Masa sewa (*lease*) DHCP dapat habis dan diperbarui.
+- **S4:** *Default gateway* adalah lompatan berikutnya (*next hop*) yang digunakan saat tujuan berada di luar jaringan lokal dan tidak ada rute lebih spesifik. Router meneruskan paket antarjaringan berdasarkan informasi routing.
 
-## World structure
+## Struktur Dunia Demo
 
-| Topic | Lesson | Practice | Reserve recovery |
+| Topik | Pelajaran | Latihan | Cadangan Pemulihan (*Reserve*) |
 |---|---|---|---|
-| IP Station | S1, address vs subnet | MCQ / T-F | fresh IP scenario |
-| DNS Tower | S2, name resolution | MCQ / matching | browser name resolution scenario |
-| DHCP Dock | S3, automatic configuration | MCQ / T-F | new laptop configuration scenario |
-| Gateway Gate | S4, local vs remote | MCQ / matching | remote destination next-hop scenario |
-| Cyber Challenge | mixed | 6–8 distinct vetted items | no identical practice keys reused |
+| **IP Station** | S1, alamat IP vs subnet | PG / Benar-Salah | Skenario IP baru |
+| **DNS Tower** | S2, resolusi nama domain | PG / Menjodohkan | Skenario gagal buka nama domain |
+| **DHCP Dock** | S3, konfigurasi otomatis | PG / Benar-Salah | Skenario laptop baru terhubung |
+| **Gateway Gate** | S4, tujuan lokal vs luar | PG / Menjodohkan | Skenario *next hop* luar jaringan |
+| **Cyber Challenge** | Campuran 4 topik | 6–8 item terverifikasi terpisah | Tidak mengulang kunci latihan |
 
-Order IP → DNS → DHCP → Gateway is a suggested path, not an absolute prerequisite. All topics have source refs. Each practice should contain a small set if budget allows; use different content hashes for reserves. Use honest UI copy: “Early evidence” for 1–2 responses, not mastery percentage alone.
+Urutan `IP → DNS → DHCP → Gateway` adalah jalur yang disarankan, bukan kunci prasyarat kaku. Semua topik memiliki referensi sumber (`S1`–`S4`). Gunakan hash konten berbeda untuk soal cadangan. Pakai copy UI jujur: *"Bukti awal"* untuk 1–2 jawaban, bukan langsung persentase penguasaan tinggi.
 
-## Example items (reviewed by author for illustrative correctness; agent must test)
+## Contoh Item Soal (Ditinjau Penulis; Tetap Wajib Diuji Agent)
 
-| Topic | Kind / question | Correct | Feedback |
+| Topik | Tipe & Pertanyaan | Kunci | Umpan Balik / Penjelasan |
 |---|---|---|---|
-| IP | MCQ: Berapa bit alamat IPv4? 16 / 32 / 64 / 128 | 32 | IPv4 menggunakan 32 bit. |
-| DNS | MCQ: Layanan apa yang membantu menerjemahkan nama domain menjadi alamat IP? DNS / DHCP / gateway / HTML | DNS | DNS menyediakan record nama, termasuk alamat IP. |
-| DHCP | T/F: DHCP dapat memberikan konfigurasi IP secara otomatis. | True | DHCP dapat memberi IP, subnet mask, gateway, dan DNS server. |
-| Gateway | T/F: Default gateway digunakan untuk mengirim paket ke tujuan di luar jaringan lokal jika tidak ada rute yang lebih spesifik. | True | Gateway adalah next hop dalam kondisi ini. |
-| Mixed | Matching: DNS, DHCP, router → resolusi nama, konfigurasi otomatis, meneruskan paket antarnetwork | exact pairs | Masing-masing memiliki tanggung jawab berbeda. |
-| DNS reserve | MCQ: Laptop bisa mengakses server lewat IP, tetapi gagal lewat nama domain. Layanan mana yang relevan diperiksa terlebih dahulu? DNS / printer / DHCP lease saja / monitor | DNS | Gejala ini dapat menunjukkan masalah resolusi nama; bukan diagnosis pasti. |
-| DHCP reserve | MCQ: Laptop baru memerlukan IP dan gateway otomatis. Layanan mana yang sesuai? DHCP / DNS / FTP / HTTP | DHCP | DHCP menyediakan konfigurasi jaringan secara otomatis. |
+| IP | PG: Berapa bit alamat IPv4? `16` / `32` / `64` / `128` | `32` | IPv4 menggunakan 32 bit yang ditulis dalam empat oktet desimal. |
+| DNS | PG: Layanan apa yang membantu menerjemahkan nama domain menjadi alamat IP? `DNS` / `DHCP` / `gateway` / `HTML` | `DNS` | DNS menyediakan catatan (*record*) nama domain, termasuk alamat IP. |
+| DHCP | Benar/Salah: DHCP dapat memberikan konfigurasi IP secara otomatis. | `Benar` | DHCP dapat memberi IP, subnet mask, gateway, dan server DNS otomatis. |
+| Gateway | Benar/Salah: Default gateway digunakan untuk mengirim paket ke tujuan di luar jaringan lokal jika tidak ada rute yang lebih spesifik. | `Benar` | Gateway berperan sebagai *next hop* dalam kondisi tersebut. |
+| Campuran | Menjodohkan: `DNS`, `DHCP`, `Router` → `Resolusi nama`, `Konfigurasi otomatis`, `Meneruskan paket antarjaringan` | Pasangan tepat | Masing-masing memiliki peran berbeda di jaringan. |
+| Cadangan DNS | PG: Laptop bisa mengakses server lewat IP, tetapi gagal lewat nama domain. Layanan mana yang paling relevan diperiksa terlebih dahulu? `DNS` / `printer` / `DHCP lease saja` / `monitor` | `DNS` | Gejala ini mengarah pada gangguan resolusi nama; bukan satu-satunya penyebab pasti, tetapi langkah cek paling relevan pertama. |
+| Cadangan DHCP | PG: Laptop baru memerlukan IP dan gateway secara otomatis. Layanan mana yang sesuai? `DHCP` / `DNS` / `FTP` / `HTTP` | `DHCP` | DHCP menyediakan konfigurasi jaringan secara otomatis ke klien. |
 
-Do not repeat identical items between challenge and practice. Generate or author distinct challenge questions from source. Ensure answer order not biased; use existing verification mechanisms. Use no harmful network commands or real targets.
+Jangan mengulang soal identik antara latihan dan Tantangan Akhir. Pastikan posisi opsi benar seimbang (tidak bias di satu huruf) dan melewati verifikasi kunci. Jangan menyertakan perintah jaringan berbahaya atau alamat target nyata.
 
-## Demo accounts/data
+## Akun & Data Demo Sintetis
 
-- Teacher Rina (synthetic), class “XII TKJ — Demo”. Learner Nara, learner Bima, outsider test account. No real emails or passwords in repo; seed via local env. Demo class code generated at runtime, never fixed production code.
-- Nara starts DNS topic. To demonstrate adaptation threshold, seed two prior *distinct* scored DNS items (one correct, one incorrect); third incorrect yields 1/3 = 33.3%, review recommended. Explain these are pre-seeded observations. Then fresh reserve answer updates to 2/4 = 50%, still review recommended; honest UI should not claim immediate mastery. Can instead demonstrate optional recovery after first error without seed.
-- Bima enrolled but not started; class denominator 2, started 1, completed 0 until actual demo completion. No attempt = not assessed, not zero score. Teacher cannot see Nara's private independent journey.
+- **Guru Rina** (fiktif), kelas **“XII TKJ — Demo”**. **Siswa Nara**, **Siswa Bima**, serta **Akun Luar (Outsider)** untuk uji isolasi keamanan. Dilarang menaruh email atau password asli di repositori; lakukan seed melalui variabel env lokal. Kode gabung kelas demo dihasilkan saat runtime, jangan pernah memakai kode produksi statis.
+- **Skenario Nara di topik DNS:** untuk mendemonstrasikan ambang adaptasi, seed dua item DNS *unik* sebelumnya (1 benar, 1 salah); jawaban salah ke-3 menghasilkan `1/3 = 33,3%` → status *"Disarankan tinjau ulang"*. Jelaskan jujur saat demo bahwa dua observasi awal adalah data seed. Setelah menjawab benar 1 soal cadangan baru, skor observasi naik ke `2/4 = 50%` (masih perlu tinjau ulang — UI jujur tidak langsung mengklaim lulus sempurna). Alternatif tanpa seed: tampilkan tawaran pemulihan opsional segera sesudah kesalahan pertama.
+- **Skenario Bima:** terdaftar di kelas namun belum memulai; denominator kelas tampil `2 siswa terdaftar, 1 mulai, 0 selesai` hingga demo selesai. Belum mencoba ditampilkan sebagai *Belum dinilai*, bukan nilai `0`. Guru Rina tidak dapat melihat petualangan pribadi milik Nara.
 
-## Original art / audio
+## Aset Visual & Audio Original
 
-Create static SVG hero illustration and mascot states, Cyber City world background, icons and completion effect. Keep provenance/author notes and licenses for all third-party assets. Sound optional and off by default; use original or licensed short effects. No copyrighted Duolingo assets or copied character. No real screenshots until implementation; label mockups separately.
+Buat ilustrasi hero SVG statis, 5 ekspresi maskot **Pip**, latar dunia **Cyber City**, ikon, dan efek selebrasi selesai secara original. Catat sumber/penulis dan lisensi setiap aset pihak ketiga (jika ada). Audio bersifat opsional dan mati secara default; gunakan efek suara pendek original atau berlisensi bebas. Dilarang memakai aset Duolingo atau karakter berhak cipta. Jangan memajang tangkapan layar palsu sebelum implementasi nyata selesai; beri label jelas bila berupa mockup.
