@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { extractText, getDocumentProxy } from "unpdf";
+import type { ExtractedMaterialResult, MaterialSegment } from "@/types/eduhub";
 
 /** Text kept per material. Longer documents are cut, which is plenty for one exam. */
 export const MAX_MATERIAL_CHARS = 40_000;
@@ -8,6 +9,7 @@ const MAX_PDF_PAGES = 150;
 const MAX_PPTX_SLIDES = 300;
 // A 10MB upload can inflate far beyond that; refuse archives that expand past this.
 const MAX_UNZIPPED_BYTES = 30 * 1024 * 1024;
+const SEGMENT_SEPARATOR = "\n\n";
 
 export class MaterialError extends Error {}
 
@@ -39,88 +41,197 @@ function decodeXml(s: string) {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) => safeCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => safeCodePoint(Number(dec)))
     .replace(/&amp;/g, "&");
 }
 
-/** Pulls the text runs out of WordprocessingML / DrawingML, one line per paragraph. */
-function xmlToText(xml: string, run: string, paragraph: string) {
-  const text = xml
-    .replace(new RegExp(`</${paragraph}>`, "g"), "\n")
-    .replace(/<(?:w:br|a:br)\s*\/>/g, "\n")
-    .replace(/<w:tab\s*\/>/g, "\t");
-  const out: string[] = [];
-  for (const line of text.split("\n")) {
-    const runs = [...line.matchAll(new RegExp(`<${run}(?:\s[^>]*)?>([^<]*)</${run}>`, "g"))];
-    const joined = runs.map((m) => decodeXml(m[1])).join("");
-    if (joined.trim()) out.push(joined.trim());
-  }
-  return out.join("\n");
+function safeCodePoint(code: number): string {
+  return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
 }
 
-async function openZip(bytes: Uint8Array) {
+/** Removes control characters that would corrupt stored text, then normalizes whitespace. */
+function cleanText(value: string): string {
+  return value
+    .replace(/\r\n?/g, "\n")
+    // Keep tab (0x09) and newline (0x0A); drop the rest of the C0/C1 control range.
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Pulls one line of text runs out of a WordprocessingML / DrawingML paragraph block. */
+function xmlParagraphs(xml: string, run: string, paragraph: string): string[] {
+  const runsPattern = new RegExp(`<${run}(?:\\s[^>]*)?>([^<]*)</${run}>`, "g");
+  const blocks = xml.split(new RegExp(`</${paragraph}>`, "g"));
+  const paragraphs: string[] = [];
+  for (const block of blocks) {
+    const normalized = block.replace(/<(?:w:br|a:br)\s*\/>/g, "\n").replace(/<w:tab\s*\/>/g, "\t");
+    const joined = [...normalized.matchAll(runsPattern)].map((m) => decodeXml(m[1] ?? "")).join("");
+    const cleaned = cleanText(joined);
+    if (cleaned) paragraphs.push(cleaned);
+  }
+  return paragraphs;
+}
+
+interface ZipBudget {
+  used: number;
+}
+
+/** Reads the declared uncompressed size without trusting it as the real boundary. */
+function declaredSize(entry: JSZip.JSZipObject): number {
+  const internal = entry as unknown as { _data?: { uncompressedSize?: number } };
+  const size = internal._data?.uncompressedSize;
+  return typeof size === "number" && Number.isFinite(size) ? size : 0;
+}
+
+async function openZip(bytes: Uint8Array): Promise<JSZip> {
   const zip = await JSZip.loadAsync(bytes);
-  let total = 0;
+  let declaredTotal = 0;
   zip.forEach((_path, entry) => {
-    const size = (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize;
-    total += size ?? 0;
+    declaredTotal += declaredSize(entry);
   });
-  if (total > MAX_UNZIPPED_BYTES) throw new MaterialError("File terlalu besar setelah dibuka.");
+  if (declaredTotal > MAX_UNZIPPED_BYTES) throw new MaterialError("File terlalu besar setelah dibuka.");
   return zip;
 }
 
-async function readDocx(bytes: Uint8Array) {
+/** Decompresses one entry while enforcing the real byte budget, not just the header size. */
+async function readZipEntry(entry: JSZip.JSZipObject, budget: ZipBudget): Promise<string> {
+  const declared = declaredSize(entry);
+  if (declared > MAX_UNZIPPED_BYTES || budget.used + declared > MAX_UNZIPPED_BYTES) {
+    throw new MaterialError("File terlalu besar setelah dibuka.");
+  }
+  const data = await entry.async("uint8array");
+  budget.used += data.byteLength;
+  if (budget.used > MAX_UNZIPPED_BYTES) {
+    throw new MaterialError("File terlalu besar setelah dibuka.");
+  }
+  return new TextDecoder("utf-8").decode(data);
+}
+
+interface RawSegment {
+  id: string;
+  label: string;
+  text: string;
+}
+
+async function readDocx(bytes: Uint8Array): Promise<RawSegment[]> {
   const zip = await openZip(bytes);
   const doc = zip.file("word/document.xml");
   if (!doc) throw new MaterialError("File DOCX tidak valid.");
-  return xmlToText(await doc.async("string"), "w:t", "w:p");
+  const xml = await readZipEntry(doc, { used: 0 });
+  return xmlParagraphs(xml, "w:t", "w:p").map((text, index) => ({
+    id: `docx-p${index + 1}`,
+    label: `Paragraf ${index + 1}`,
+    text,
+  }));
 }
 
-async function readPptx(bytes: Uint8Array) {
+async function readPptx(bytes: Uint8Array): Promise<RawSegment[]> {
   const zip = await openZip(bytes);
   const slides = Object.keys(zip.files)
-    .filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
-    .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))
-    .slice(0, MAX_PPTX_SLIDES);
+    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+    .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]));
   if (slides.length === 0) throw new MaterialError("File PPTX tidak valid.");
-
-  const parts: string[] = [];
-  for (const name of slides) {
-    const text = xmlToText(await zip.file(name)!.async("string"), "a:t", "a:p");
-    if (text) parts.push(text);
+  if (slides.length > MAX_PPTX_SLIDES) {
+    throw new MaterialError(`PPTX maksimal ${MAX_PPTX_SLIDES} slide.`);
   }
-  return parts.join("\n\n");
+
+  const budget: ZipBudget = { used: 0 };
+  const segments: RawSegment[] = [];
+  for (const name of slides) {
+    const slide = zip.file(name);
+    if (!slide) continue;
+    const xml = await readZipEntry(slide, budget);
+    const text = xmlParagraphs(xml, "a:t", "a:p").join("\n");
+    if (text) {
+      const number = Number(name.match(/\d+/)![0]);
+      segments.push({ id: `pptx-s${number}`, label: `Slide ${number}`, text });
+    }
+  }
+  return segments;
 }
 
-async function readPdf(bytes: Uint8Array) {
+async function readPdf(bytes: Uint8Array): Promise<RawSegment[]> {
   const pdf = await getDocumentProxy(bytes);
   if (pdf.numPages > MAX_PDF_PAGES) {
     throw new MaterialError(`PDF maksimal ${MAX_PDF_PAGES} halaman.`);
   }
-  const { text } = await extractText(pdf, { mergePages: true });
-  return text;
+  const { text } = await extractText(pdf, { mergePages: false });
+  const pages = Array.isArray(text) ? text : [text];
+  const segments: RawSegment[] = [];
+  pages.forEach((page, index) => {
+    const cleaned = cleanText(page);
+    if (cleaned) segments.push({ id: `pdf-p${index + 1}`, label: `Halaman ${index + 1}`, text: cleaned });
+  });
+  return segments;
 }
 
-export async function extractMaterialText(file: File): Promise<string> {
+/** Joins source segments, records their offsets, then applies an honest character cap. */
+function buildMaterialResult(rawSegments: RawSegment[]): ExtractedMaterialResult {
+  const segments: MaterialSegment[] = [];
+  let fullText = "";
+  for (const part of rawSegments) {
+    if (!part.text) continue;
+    if (fullText.length > 0) fullText += SEGMENT_SEPARATOR;
+    const charStart = fullText.length;
+    fullText += part.text;
+    const charEnd = fullText.length;
+    segments.push({ id: part.id, label: part.label, text: part.text, charStart, charEnd });
+  }
+
+  const totalChars = fullText.length;
+  const usedChars = Math.min(totalChars, MAX_MATERIAL_CHARS);
+  const truncated = totalChars > usedChars;
+  if (!truncated) {
+    return { text: fullText, segments, totalChars, usedChars, truncated };
+  }
+
+  const text = fullText.slice(0, usedChars);
+  const usedSegments: MaterialSegment[] = segments
+    .filter((segment) => segment.charStart < usedChars)
+    .map((segment) => {
+      const charEnd = Math.min(segment.charEnd, usedChars);
+      return {
+        ...segment,
+        text: segment.text.slice(0, charEnd - segment.charStart),
+        charEnd,
+      };
+    });
+
+  return { text, segments: usedSegments, totalChars, usedChars, truncated };
+}
+
+/**
+ * Extracts text with per-page / per-slide / per-paragraph segments and honest truncation metadata.
+ * The original file is never kept; callers persist only the returned text and segments.
+ */
+export async function extractMaterialSegments(file: File): Promise<ExtractedMaterialResult> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = detectKind(file, bytes);
 
-  let raw: string;
+  let rawSegments: RawSegment[];
   try {
-    raw = kind === "pdf" ? await readPdf(bytes) : kind === "docx" ? await readDocx(bytes) : await readPptx(bytes);
+    rawSegments = kind === "pdf" ? await readPdf(bytes) : kind === "docx" ? await readDocx(bytes) : await readPptx(bytes);
   } catch (error) {
     if (error instanceof MaterialError) throw error;
     console.error("Material extraction failed:", error);
     throw new MaterialError("File tidak bisa dibaca. Pastikan file tidak rusak atau diproteksi password.");
   }
 
-  const text = raw.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-  if (text.length < MIN_MATERIAL_CHARS) {
+  const result = buildMaterialResult(rawSegments);
+  if (result.totalChars < MIN_MATERIAL_CHARS) {
     throw new MaterialError(
       "Teks di file terlalu sedikit. File hasil scan (berupa gambar) belum didukung."
     );
   }
-  return text.slice(0, MAX_MATERIAL_CHARS);
+  return result;
+}
+
+/** Backward-compatible text-only extraction used by the classic UjianKu upload route. */
+export async function extractMaterialText(file: File): Promise<string> {
+  return (await extractMaterialSegments(file)).text;
 }
 
 /** Splits text into `count` roughly equal parts, preferring paragraph boundaries. */
