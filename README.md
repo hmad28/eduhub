@@ -4,7 +4,35 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini:** Audit Fase 0 terhadap arsitektur dan codebase UjianKu selesai ([docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md)). Seluruh spesifikasi produk (`docs/00`–`15`), pembagian tugas tim, dan aturan anti-slop untuk AI agent sudah aktif. Integrasi kode aplikasi dimulai pada **Slice 0**.
+> **Status Saat Ini:** Audit Fase 0 selesai ([docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md)). Papan tugas bertahap dengan gerbang ACC Hammad sudah aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**. Tugas aktif sekarang: **`H0` (Hammad)**.
+
+---
+
+## Mulai dari Mana? (Untuk Hammad, Ziyad & Dzaki)
+
+Tim kita memakai sistem **1 tugas pada 1 waktu dengan Gerbang ACC Hammad** supaya tidak ada yang bingung harus mulai dari mana dan tidak ada kerjaan yang bentrok:
+
+1. **Buka [docs/TASK_BOARD.md](docs/TASK_BOARD.md)** untuk melihat 1 tugasmu yang berstatus `🟡 SIAP DIKERJAKAN`.
+2. **Jangan kerjakan tugas yang masih `🔒 TERKUNCI`.** Tunggu tugas sebelumnya di-ACC Hammad (`✅ DISETUJUI HAMMAD`) dan kunci dibuka.
+3. **Jika memakai AI Agent:** Agent otomatis menanyakan identitasmu (**Hammad / Ziyad / Dzaki**), membaca `docs/TASK_BOARD.md`, hanya mengerjakan 1 tugas yang sedang terbuka di area file milikmu, lalu berhenti dan menyiapkan laporan setor untuk dicek Hammad.
+
+```mermaid
+flowchart LR
+  H0["1. Hammad: H0 Fondasi Repo"] --> Open1["Buka Kunci Z1 & D1"]
+  Open1 --> Z1["2a. Ziyad: Z1 Parser & API Materi"]
+  Open1 --> D1["2b. Dzaki: D1 Token EduHub & Pip SVG"]
+  Z1 --> ACC["3. Wajib Cek & ACC Hammad"]
+  D1 --> ACC
+  ACC -->|Revisi| Fix["Perbaiki Tugas yang Sama"]
+  Fix --> ACC
+  ACC -->|ACC + Merge main| Next["4. Buka Tahap Berikutnya (H1 -> Z2 & D2 -> dst.)"]
+```
+
+| Anggota | Tugas Pertama | Fokus Kerja |
+|---|---|---|
+| **Hammad (Leader)** | **`H0`** `🟡 SIAP DIKERJAKAN` | Gabung kode UjianKu, patch CVE, pasang `zod` & `dbTx`, kontrak tipe awal, lalu cek & ACC semua tugas tim sebelum merge ke `main`. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z1`** *(buka setelah `H0` ACC)* | Perbaiki bug ekstraksi materi (`lib/exam/material.ts`) & buat API daftar/hapus materi, lalu lanjut berurutan `Z2`–`Z6` setelah ACC. |
+| **Dzaki (Tampilan / UI / UX)** | **`D1`** *(buka setelah `H0` ACC)* | Perbaiki layout/zoom/font, pasang token warna EduHub & buat maskot original **Pip** SVG, lalu lanjut berurutan `D2`–`D6` setelah ACC. |
 
 ---
 
@@ -74,41 +102,14 @@ sequenceDiagram
 
 ---
 
-## Pembagian Tim & Alur Kerja Paralel
-
-EduHub dikerjakan oleh tim beranggotakan 3 orang dengan batas kepemilikan file ketat agar fitur, tampilan UI/UX, dan arsitektur dapat berjalan paralel tanpa konflik merge.
-
-| Anggota | Peran | Area Kepemilikan |
-|---|---|---|
-| **Hammad** | **Team Leader & Arsitek Perangkat Lunak** | Arsitektur sistem, skema Drizzle & migrasi aditif (`lib/db/**`), NextAuth + otorisasi berbasis DB (`lib/auth.ts`, `lib/authz/**`, `proxy.ts`), rate limiting, header keamanan & patch CVE (`next.config.ts`, `package.json`), kontrak bersama (`types/**`), stabilitas UjianKu klasik, review PR & merge ke `main`, deployment & strategi demo IDN Fest. |
-| **Ziyad** | **Engineer Fitur, Backend, AI & Penilaian** | Pipeline Dynamic AI Adventure (`lib/ai/**`), durable job runner (`lib/jobs/**`), ekstraksi materi bersegmen (`lib/exam/material.ts`), penilaian deterministik & adapter Tantangan Akhir (`lib/assessment/**`), mesin pemulihan adaptif & buku besar XP/streak (`lib/progression/**`), API Kelas & EduHub (`app/api/**`), hook data klien (`hooks/eduhub/**`), pengujian (`tests/**`), skrip seed demo. |
-| **Dzaki** | **Engineer Frontend, UI/UX, Design System & Motion** | Token desain & CSS reduced-motion (`app/globals.css`), viewport/font (`app/layout.tsx`), aset SVG original maskot **Pip** & **Cyber City** (`public/eduhub/**`), komponen UI reusable (`components/eduhub/**`), Landing (`/`), Peta & Player Petualangan Siswa (`app/learn/**`), Teacher Studio yang tenang (`app/teacher/**`), Pengaturan (`app/settings/**`), responsivitas mobile & aksesibilitas keyboard. |
-
-```mermaid
-flowchart LR
-  H["Hammad (Leader / Arsitek)"] --> Contracts["Skema DB, Otorisasi, Tipe Bersama"]
-  Contracts --> Z["Ziyad (Fitur / Backend / AI)"]
-  Contracts --> D["Dzaki (UI/UX / Frontend / Motion)"]
-
-  Z --> ZBranch["feat/ziyad-* (API, AI, Penilaian, Tes)"]
-  D --> DBranch["feat/dzaki-* (Token, SVG, Peta, UI Player)"]
-
-  ZBranch --> Gate["Review Hammad: Kepemilikan + Anti-Slop + CI"]
-  DBranch --> Gate
-  Gate --> Main["main"]
-```
-
-Aturan lengkap batas file, rincian tugas tiap slice, dan protokol serah terima antar anggota ada di [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).
-
----
-
-## Aturan AI Agent & Daftar Wajib Anti-Slop
+## Aturan AI Agent & 7 Repositori Wajib Anti-Slop
 
 Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yang dipakai di repo ini WAJIB membaca [AGENTS.md](AGENTS.md) (atau [CLAUDE.md](CLAUDE.md)):
 
-1. **Gerbang Identitas Pertama:** Sebelum menyentuh file apa pun, agent wajib menanyakan siapa yang sedang bekerja (**Hammad**, **Ziyad**, atau **Dzaki**) lalu mengunci edit hanya pada file milik orang tersebut.
-2. **Dilarang Mengubah File Milik Rekan Tim:** Jika tugas membutuhkan perubahan di luar area miliknya, agent wajib berhenti dan menuliskan *Permintaan Serah Terima Antarmuka* (*Interface Handoff Request*) alih-alih mengubah file rekan tim.
-3. **Bebas AI Slop:** Semua kode dan tampilan wajib menerapkan standar dari 7 repositori wajib berikut:
+1. **Gerbang Identitas:** Sebelum menyentuh file apa pun, agent menanyakan siapa yang bekerja (**Hammad**, **Ziyad**, atau **Dzaki**).
+2. **Gerbang ACC Hammad:** Agent membaca [docs/TASK_BOARD.md](docs/TASK_BOARD.md), hanya mengerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN` / `🔴 REVISI`, menolak tugas `🔒 TERKUNCI`, dan berhenti setelah 1 tugas selesai untuk dicek Hammad.
+3. **Kunci Kepemilikan File:** Agent tidak boleh mengedit file milik rekan tim lain; wajib menulis *Permintaan Serah Terima Antarmuka* bila butuh perubahan lintas area.
+4. **Standar Anti-Slop Wajib:** Semua kode dan tampilan mengikuti standar dari 7 repositori berikut:
 
 | Repositori Skill / Anti-Slop | Fokus Utama |
 |---|---|
@@ -119,20 +120,6 @@ Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yan
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Hierarki visual, tipografi, interaksi mikro taktil, UX responsif |
 | [obra/superpowers](https://github.com/obra/superpowers) | Perencanaan berbasis spesifikasi, TDD, debugging sistematis, verifikasi nyata |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | TypeScript ketat, batas validasi tipe rapi, pengujian tajam |
-
----
-
-## Peta Jalan Slice Vertikal P0
-
-```mermaid
-flowchart LR
-  G0["G0: Audit Fase 0 (Selesai)"] --> S0["Slice 0: Gabung Repo & Baseline Keamanan"]
-  S0 --> S1["Slice 1: Fondasi, Token & Dunia Demo"]
-  S1 --> S2["Slice 2: Pipeline Petualangan AI & Peta (G1)"]
-  S2 --> S3["Slice 3: Player, Pemulihan & Tantangan Akhir (G2)"]
-  S3 --> S4["Slice 4: Teacher Studio & Kelas (G3)"]
-  S4 --> S5["Slice 5: Poles, Aksesibilitas, QA & Demo (G4)"]
-```
 
 ---
 
@@ -151,8 +138,9 @@ flowchart LR
 
 | Dokumen | Kegunaan |
 |---|---|
-| [AGENTS.md](AGENTS.md) & [CLAUDE.md](CLAUDE.md) | Aturan wajib AI agent, Gerbang Identitas, kunci kepemilikan file, gerbang anti-slop |
-| [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Pembagian tugas 3 orang, matriks kepemilikan file, checklist anti-slop, alur Git/PR |
+| **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)** | **Papan tugas bertahap (`H0`–`H5`, `Z1`–`Z6`, `D1`–`D6`), langkah konkret & Gerbang ACC Hammad** |
+| [AGENTS.md](AGENTS.md) & [CLAUDE.md](CLAUDE.md) | Aturan wajib AI agent, Gerbang Identitas, Gerbang ACC, kunci file, anti-slop |
+| [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Matriks kepemilikan file ketat, 7 repo anti-slop, standar kualitas, protokol Git/PR |
 | [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md) | Audit Fase 0 codebase UjianKu, hasil baseline build/tes/CVE, konflik spesifikasi, rencana migrasi |
 | [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md) | Dokumen serah terima asli dan prinsip yang tidak bisa ditawar |
 | [docs/00_PRODUCT_CONCEPT.md](docs/00_PRODUCT_CONCEPT.md) | Visi, posisi produk, perbedaan Mode Mandiri vs Mode Kelas |
@@ -181,11 +169,11 @@ flowchart LR
 git clone https://github.com/hmad28/eduhub.git
 cd eduhub
 
-# 2. Buat branch fitur pribadi (jangan push langsung ke main saat coding berjalan)
-git checkout -b feat/ziyad-nama-fitur   # atau feat/dzaki-nama-ui / feat/hammad-nama-tugas
+# 2. Cek tugas aktifmu di docs/TASK_BOARD.md, lalu buat branch sesuai kode tugas
+git checkout -b feat/ziyad-z1-materi      # atau feat/dzaki-d1-design-system
 ```
 
-Saat memulai sesi dengan AI agent:
-1. Pastikan AI agent membaca `AGENTS.md` / `CLAUDE.md`.
-2. Jawab pertanyaan identitas (**Hammad**, **Ziyad**, atau **Dzaki**) sebelum memberi instruksi coding.
-3. Pastikan semua perubahan di PR tetap berada di dalam area file milikmu dan lolos verifikasi (`tsc`, `lint`, `test`, `build`) sebelum meminta review Hammad.
+Alur saat memakai AI Agent:
+1. Pastikan agent membaca `AGENTS.md` / `CLAUDE.md`.
+2. Jawab pertanyaan identitas (**Hammad**, **Ziyad**, atau **Dzaki**).
+3. Kerjakan hanya 1 tugas terbuka di `docs/TASK_BOARD.md`, jalankan cek (`tsc`, `lint`, `test`, `build`), lalu setor ke Hammad untuk ACC sebelum lanjut.

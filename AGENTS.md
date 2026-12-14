@@ -1,21 +1,29 @@
-# AGENTS.md — Kontrak Tim & Implementasi EduHub
+# AGENTS.md — Kontrak Tim, Gerbang ACC & Implementasi EduHub
 
-## 0. Gerbang Wajib Pertama: Identifikasi Developer Aktif (BERHENTI SEBELUM EDIT APA PUN)
+## 0. Gerbang Wajib Pertama: Identitas & Kunci Tugas (BERHENTI SEBELUM EDIT APA PUN)
 
+### Langkah A — Tanya Siapa yang Bekerja
 Sebelum menganalisis tugas mendalam, merencanakan perubahan kode, atau menyentuh file apa pun di repositori ini, **selalu tanyakan terlebih dahulu siapa pengguna yang sedang bekerja** dan tunggu jawabannya:
 
 > **Siapa yang sedang bekerja sekarang?**
-> 1. **Hammad** — Team Leader, Arsitektur, Skema DB, Auth/Keamanan, Integrasi
-> 2. **Ziyad** — Fitur, Backend, Pipeline AI, Mesin Penilaian & Adaptif
-> 3. **Dzaki** — Frontend, UI/UX, Design System, Aset SVG Original & Motion
+> 1. **Hammad** — Team Leader, Arsitektur, Skema DB, Auth/Keamanan, Review & ACC Tugas
+> 2. **Ziyad** — Fitur, Backend, Pipeline AI, Mesin Penilaian & Adaptif (`Z1`–`Z6`)
+> 3. **Dzaki** — Frontend, UI/UX, Design System, Aset SVG Original & Motion (`D1`–`D6`)
 
-**Kriteria selesai gerbang ini:** Dilarang menulis, mengedit, memindahkan, atau menghapus file apa pun sebelum pengguna secara eksplisit mengonfirmasi apakah dirinya **Hammad**, **Ziyad**, atau **Dzaki**.
+**Kriteria selesai Langkah A:** Dilarang menulis, mengedit, memindahkan, atau menghapus file apa pun sebelum pengguna secara eksplisit mengonfirmasi apakah dirinya **Hammad**, **Ziyad**, atau **Dzaki**.
 
-### Kunci Kepemilikan File Ketat (Dilarang Mengubah File Milik Rekan Tim)
+### Langkah B — Cek Papan Tugas & Gerbang ACC Hammad (`docs/TASK_BOARD.md`)
+Begitu identitas terkonfirmasi, **wajib buka [docs/TASK_BOARD.md](docs/TASK_BOARD.md)** sebelum mulai coding:
 
-Setelah identitas terkonfirmasi, baca [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) dan patuhi batas penulisan file ini secara ketat:
+1. **Kerjakan HANYA 1 tugas yang sedang terbuka** (`🟡 SIAP DIKERJAKAN` atau `🔴 REVISI`) untuk anggota tersebut.
+2. **Dilarang mengerjakan tugas `🔒 TERKUNCI`.** Jika tugas anggota tersebut masih terkunci atau masih `🟠 MENUNGGU CEK HAMMAD`, **berhenti**, sebutkan tugas prasyarat apa yang masih menunggu ACC Hammad, dan tolak melompat ke tugas berikutnya.
+3. **Berhenti setelah 1 tugas tuntas.** Sesudah 1 tugas selesai dan lolos perintah verifikasi, keluarkan laporan memakai *Template Laporan Setor Tugas* di [docs/TASK_BOARD.md](docs/TASK_BOARD.md) agar dicek Hammad. Jangan otomatis melanjutkan ke tugas berikutnya.
+4. **Hak ACC hanya milik Hammad.** AI agent **dilarang** mengubah status tugas menjadi `✅ DISETUJUI HAMMAD` atau membuka kunci (`🟡 SIAP DIKERJAKAN`) tugas berikutnya kecuali pengguna yang sedang aktif adalah **Hammad**.
 
-- **Hammad (Leader):** Pemilik `lib/db/**`, `drizzle.config.ts`, `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, kontrak bersama di `types/**`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**`, stabilitas UjianKu klasik (`app/exam/**`, `app/dashboard/**`, `components/exam/**`, `components/result/**`), serta merge ke branch `main`. Berwenang menyetujui pembaruan kontrak lintas area.
+### Langkah C — Kunci Kepemilikan File Ketat (Dilarang Mengubah File Milik Rekan Tim)
+Baca [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) dan patuhi batas penulisan file ini secara ketat:
+
+- **Hammad (Leader):** Pemilik `lib/db/**`, `drizzle.config.ts`, `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, kontrak bersama di `types/**`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**` (termasuk ACC di `docs/TASK_BOARD.md`), stabilitas UjianKu klasik (`app/exam/**`, `app/dashboard/**`, `components/exam/**`, `components/result/**`), serta merge ke branch `main`.
 - **Ziyad (Fitur / Backend / AI):** Pemilik `lib/ai/**`, `lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/exam/material.ts`, rute API EduHub (`app/api/adventures/**`, `app/api/generations/**`, `app/api/learning-contexts/**`, `app/api/activities/**`, `app/api/classes/**`, `app/api/issues/**`, `app/api/me/**`, `app/api/materials/**`, `app/api/internal/jobs/**`), `hooks/eduhub/**`, `tests/**`, dan `scripts/seed-eduhub.ts`. **Dilarang mengedit** UI/styling milik Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`, tampilan JSX murni) atau file skema DB/auth/konfigurasi milik Hammad.
 - **Dzaki (UI/UX / Frontend):** Pemilik `app/globals.css` (token EduHub), `app/layout.tsx` (viewport/font/shell), `components/eduhub/**`, `public/eduhub/**`, dan antarmuka presentasi halaman di `app/page.tsx`, `app/learn/**`, `app/teacher/**`, `app/settings/**` yang memakai hook/API bertipe milik Ziyad. **Dilarang mengedit** rute API milik Ziyad, logika AI/penilaian/adaptasi/XP, atau skema DB/auth/middleware keamanan milik Hammad.
 
@@ -46,7 +54,7 @@ Terapkan standar dari 7 repositori wajib berikut pada setiap tugas (muat skill l
 
 ## 2. Konteks Dokumentasi Wajib
 
-Setelah mengonfirmasi identitas developer, baca [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), dan seluruh file di `docs/00`–`15` secara berurutan sebelum implementasi. Jangan mulai coding setelah hanya membaca PRD. Jika ada konflik antar instruksi repo, tampilkan konfliknya dan ikuti instruksi berprioritas lebih tinggi; jangan menimpa diam-diam.
+Setelah mengonfirmasi identitas developer dan memeriksa [docs/TASK_BOARD.md](docs/TASK_BOARD.md), baca [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), dan dokumen `docs/00`–`15` yang relevan secara berurutan sebelum implementasi. Jika ada konflik antar instruksi repo, tampilkan konfliknya dan ikuti instruksi berprioritas lebih tinggi; jangan menimpa diam-diam.
 
 ---
 
@@ -62,7 +70,7 @@ Setelah mengonfirmasi identitas developer, baca [EDUHUB-HANDOFF.md](EDUHUB-HANDO
 ## 4. Aturan Rekayasa Perangkat Lunak
 
 - Gunakan package manager yang sudah ada (`npm`) dan konvensi proyek. Pertahankan monolit modular Next.js. Tambah dependensi hanya dengan alasan kuat; jangan upgrade stack sembarangan. Verifikasi versi terpasang sebelum memakai API paket.
-- Bangun dalam slice vertikal kecil: fondasi → petualangan pribadi → aktivitas interaktif → penilaian/pemulihan → publikasi guru/kelas → poles/QA. Setiap slice harus sukses build dan memiliki tes atau verifikasi yang dapat diulang. Tidak boleh ada tombol placeholder, analitik palsu yang disamarkan sebagai live, atau hardcode user ID di jalur produksi.
+- Bangun dalam tugas bertahap kecil sesuai [docs/TASK_BOARD.md](docs/TASK_BOARD.md). Setiap tugas harus sukses build dan memiliki tes atau verifikasi yang dapat diulang. Tidak boleh ada tombol placeholder, analitik palsu yang disamarkan sebagai live, atau hardcode user ID di jalur produksi.
 - Pertahankan rute latihan UjianKu klasik tetap bekerja; pertahankan tenggat waktu server, kunci jawaban tersembunyi, dan submit tunggal. Pisahkan aktivitas mini-game berumpan-balik langsung dari mode ujian.
 - Terapkan semua otorisasi di sisi server, tingkat objek, dan berbasis keanggotaan. Jangan pernah mempercayai peran, XP, skor, penyelesaian, kunci jawaban, atau kepemilikan kelas dari klien. Validasi semua input, gunakan transaksi DB interaktif (`dbTx`), terapkan constraint unik, dan simpan idempotensi di DB.
 - Jangan pernah biarkan output model AI menjalankan tool sembarangan, mengeksekusi kode, SQL, HTML mentah, atau mengubah izin akses. Parse JSON bertipe ketat, validasi referensi dan kualitas, lalu render lewat komponen UI deterministik. Perlakukan semua file/teks unggahan sebagai data tidak tepercaya.
@@ -74,7 +82,7 @@ Setelah mengonfirmasi identitas developer, baca [EDUHUB-HANDOFF.md](EDUHUB-HANDO
 
 ## 5. Luaran & Definisi Selesai (Definition of Done)
 
-- Perbarui `docs/IMPLEMENTATION_AUDIT.md` dan pelihara `docs/IMPLEMENTATION_PROGRESS.md` berisi ID kebutuhan, pemilik tugas, file berubah, migrasi, perintah & hasil tes nyata, hambatan, tangkapan layar bila berguna, dan keterbatasan yang diketahui.
+- Perbarui `docs/TASK_BOARD.md` (status ACC oleh Hammad), `docs/IMPLEMENTATION_AUDIT.md`, dan pelihara `docs/IMPLEMENTATION_PROGRESS.md` berisi ID kebutuhan, pemilik tugas, file berubah, migrasi, perintah & hasil tes nyata, hambatan, tangkapan layar bila berguna, dan keterbatasan yang diketahui.
 - Catat keputusan dan asumsi di `docs/15_DECISIONS_OPEN_QUESTIONS.md`. Sinkronkan dokumentasi setiap kali rute, skema, API, atau aturan keamanan berubah.
 - Sebelum rilis, jalankan tes, lint, typecheck, production build, dan smoke check staging; verifikasi jalur UjianKu klasik dan EduHub baru, isolasi kelas/pengguna, nol kebocoran kunci jawaban, penanganan output AI rusak, submit ganda, serta UX keyboard/mobile. Jangan pernah deploy produksi tanpa izin Hammad.
 - **Selesai bila:** Kriteria penerimaan P0 terpenuhi, demo berjalan pada akun sintetis seed maupun generate baru, nol bug keamanan kritis, keterbatasan didokumentasikan jujur, aset original memiliki atribusi/lisensi jelas, kelayakan kompetisi dikonfirmasi owner, dan setup lokal terverifikasi dapat diulang.
