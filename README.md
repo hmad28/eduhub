@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini:** Audit Fase 0 selesai ([docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md)). Papan tugas bertahap dengan gerbang ACC Hammad sudah aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**. Tugas aktif sekarang: **`H0` (Hammad)**.
+> **Status Saat Ini:** Audit Fase 0 & Tugas Fondasi **`H0`** selesai ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Codebase `rainox28/ujianku` sudah terintegrasi, 0 CVE produksi, seluruh verifikasi (`tsc`, `lint`, `test`, `build`) lulus. Tugas aktif sekarang di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z1` (Ziyad)** dan **`D1` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
 
 ---
 
@@ -28,11 +28,11 @@ flowchart LR
   ACC -->|ACC + Merge main| Next["4. Buka Tahap Berikutnya (H1 -> Z2 & D2 -> dst.)"]
 ```
 
-| Anggota | Tugas Pertama | Fokus Kerja |
+| Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H0`** `🟡 SIAP DIKERJAKAN` | Gabung kode UjianKu, patch CVE, pasang `zod` & `dbTx`, kontrak tipe awal, lalu cek & ACC semua tugas tim sebelum merge ke `main`. |
-| **Ziyad (Fitur / Backend / AI)** | **`Z1`** *(buka setelah `H0` ACC)* | Perbaiki bug ekstraksi materi (`lib/exam/material.ts`) & buat API daftar/hapus materi, lalu lanjut berurutan `Z2`–`Z6` setelah ACC. |
-| **Dzaki (Tampilan / UI / UX)** | **`D1`** *(buka setelah `H0` ACC)* | Perbaiki layout/zoom/font, pasang token warna EduHub & buat maskot original **Pip** SVG, lalu lanjut berurutan `D2`–`D6` setelah ACC. |
+| **Hammad (Leader)** | **`H0`** `✅ SELESAI` *(siap review `Z1`/`D1`)* | Fondasi repo, patch CVE produksi, `zod`, `dbTx`, header keamanan & kontrak tipe selesai. Berikutnya review & ACC `Z1` + `D1`, lalu buka `H1`. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z1`** `🟡 SIAP DIKERJAKAN` | Perbaiki bug ekstraksi materi (`lib/exam/material.ts`) & buat API daftar/hapus materi, lalu setor ke Hammad untuk ACC sebelum lanjut `Z2`. |
+| **Dzaki (Tampilan / UI / UX)** | **`D1`** `🟡 SIAP DIKERJAKAN` | Perbaiki layout/zoom/font, pasang token warna EduHub & buat maskot original **Pip** SVG, lalu setor ke Hammad untuk ACC sebelum lanjut `D2`. |
 
 ---
 
@@ -102,16 +102,16 @@ sequenceDiagram
 
 ---
 
-## Aturan AI Agent & 7 Repositori Wajib Anti-Slop
+## Aturan AI Agent & 8 Repositori Wajib (Anti-Slop & Keamanan)
 
 Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yang dipakai di repo ini WAJIB membaca [AGENTS.md](AGENTS.md) (atau [CLAUDE.md](CLAUDE.md)):
 
 1. **Gerbang Identitas:** Sebelum menyentuh file apa pun, agent menanyakan siapa yang bekerja (**Hammad**, **Ziyad**, atau **Dzaki**).
 2. **Gerbang ACC Hammad:** Agent membaca [docs/TASK_BOARD.md](docs/TASK_BOARD.md), hanya mengerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN` / `🔴 REVISI`, menolak tugas `🔒 TERKUNCI`, dan berhenti setelah 1 tugas selesai untuk dicek Hammad.
 3. **Kunci Kepemilikan File:** Agent tidak boleh mengedit file milik rekan tim lain; wajib menulis *Permintaan Serah Terima Antarmuka* bila butuh perubahan lintas area.
-4. **Standar Anti-Slop Wajib:** Semua kode dan tampilan mengikuti standar dari 7 repositori berikut:
+4. **Standar Anti-Slop & Keamanan Wajib:** Semua kode dan tampilan mengikuti standar dari 8 repositori berikut:
 
-| Repositori Skill / Anti-Slop | Fokus Utama |
+| Repositori Skill / Anti-Slop / Keamanan | Fokus Utama |
 |---|---|
 | [sukirman1901/frontend-expert](https://github.com/sukirman1901/frontend-expert) | Arsitektur frontend, kualitas React/Next.js, performa |
 | [heydamir/unslop](https://github.com/heydamir/unslop) | Hapus boilerplate AI generik, template klise, dan kode mati |
@@ -120,6 +120,7 @@ Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yan
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Hierarki visual, tipografi, interaksi mikro taktil, UX responsif |
 | [obra/superpowers](https://github.com/obra/superpowers) | Perencanaan berbasis spesifikasi, TDD, debugging sistematis, verifikasi nyata |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | TypeScript ketat, batas validasi tipe rapi, pengujian tajam |
+| [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Audit keamanan mendalam, IDOR/authz, header/CSP, validasi input & bebas kebocoran data |
 
 ---
 

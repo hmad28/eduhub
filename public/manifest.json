@@ -1,0 +1,10 @@
+{
+  "name": "EduHub",
+  "short_name": "EduHub",
+  "description": "Setiap pelajaran adalah petualangan baru.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7FF",
+  "theme_color": "#6346D9",
+  "icons": []
+}

@@ -60,9 +60,9 @@ Setiap anggota tim (dan setiap AI coding agent yang dipakai) WAJIB mematuhi bata
 
 ---
 
-## 4. Daftar Skill Wajib & Standar Anti-Slop
+## 4. Daftar Skill Wajib, Anti-Slop & Audit Keamanan
 
-Setiap anggota tim dan setiap AI agent di EduHub WAJIB mengikuti standar dari 7 repositori ini:
+Setiap anggota tim dan setiap AI agent di EduHub WAJIB mengikuti standar dari 8 repositori ini:
 
 | Repositori | Pengguna Utama | Yang Ditegakkan |
 |---|---|---|
@@ -73,6 +73,7 @@ Setiap anggota tim dan setiap AI agent di EduHub WAJIB mengikuti standar dari 7 
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | **Dzaki** | Hierarki visual tajam, tipografi terukur, interaksi mikro taktil, alur UX aksesibel. |
 | [obra/superpowers](https://github.com/obra/superpowers) | **Ziyad**, **Hammad**, Dzaki | Perencanaan berbasis spesifikasi, TDD, debugging sistematis, slice vertikal kecil, dan verifikasi berbasis bukti sebelum mengklaim selesai. |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | **Ziyad**, **Hammad**, Dzaki | TypeScript ketat, discriminated union bersih, validasi batas data, tanpa kebocoran `any`, dan pengujian tajam. |
+| [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | **Hammad**, **Ziyad**, Semua | Audit keamanan mendalam, pencegahan IDOR/eskalasi hak akses, header/CSP, sanitasi input/file, keamanan auth & nol kebocoran kunci/secret. |
 
 ---
 

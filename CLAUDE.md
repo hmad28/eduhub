@@ -13,4 +13,4 @@ Ikuti [AGENTS.md](AGENTS.md) sebagai satu-satunya sumber aturan utama untuk semu
    - **Dilarang mengerjakan tugas `🔒 TERKUNCI`** dan **dilarang lanjut ke tugas berikutnya** sebelum Hammad memberi status `✅ DISETUJUI HAMMAD`.
    - Setelah 1 tugas selesai, keluarkan laporan memakai template di `docs/TASK_BOARD.md` lalu berhenti untuk dicek Hammad.
 3. **Kunci pengeditan file secara ketat** hanya pada area milik anggota tersebut sesuai [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md). Dilarang mengedit file milik rekan tim lain; tulis *Permintaan Serah Terima Antarmuka* sebagai gantinya.
-4. **Terapkan 7 repositori skill & standar anti-slop wajib** yang tercantum di [AGENTS.md](AGENTS.md) dan [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).
+4. **Terapkan 8 repositori skill, anti-slop & audit keamanan wajib** yang tercantum di [AGENTS.md](AGENTS.md) dan [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md).

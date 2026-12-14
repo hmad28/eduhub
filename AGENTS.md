@@ -33,7 +33,7 @@ Baca [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) dan patuhi batas penulisan f
 
 ## 1. Skill Wajib & Gerbang Bebas Slop (Zero-Slop Gate)
 
-Terapkan standar dari 7 repositori wajib berikut pada setiap tugas (muat skill lokal yang cocok bila tersedia; ikuti checklist-nya di [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)):
+Terapkan standar dari 8 repositori wajib berikut pada setiap tugas (muat skill lokal yang cocok bila tersedia; ikuti checklist-nya di [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)):
 
 - `https://github.com/sukirman1901/frontend-expert` — Arsitektur frontend & pola React/Next.js bersih (Dzaki, Hammad)
 - `https://github.com/heydamir/unslop` — Hapus boilerplate AI, pengisi template klise, kode mati, dan copy asal-asalan (Semua)
@@ -42,6 +42,7 @@ Terapkan standar dari 7 repositori wajib berikut pada setiap tugas (muat skill l
 - `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` — Hierarki visual, tipografi, interaksi mikro taktil, UX responsif (Dzaki)
 - `https://github.com/obra/superpowers` — Perencanaan berbasis spesifikasi, TDD, debugging sistematis, verifikasi sebelum selesai (Ziyad, Hammad, Dzaki)
 - `https://github.com/mattpocock/skills` — TypeScript ketat, discriminated union, validasi batas data, pengujian tajam (Ziyad, Hammad, Dzaki)
+- `https://github.com/cloudflare/security-audit-skill` — Audit keamanan mendalam, ancaman OWASP, isolasi tenant/IDOR, CSP/header, validasi auth/API & bebas kebocoran data (Hammad, Ziyad, Semua)
 
 **Aturan anti-slop yang tidak bisa ditawar:**
 - Buat hanya kontrol yang benar-benar berfungsi; hapus semua tombol, tautan, atau tab filter mati.

@@ -38,8 +38,8 @@ flowchart TD
 
 | Tahap | Hammad (Leader) | Ziyad (Fitur / Backend / AI) | Dzaki (Tampilan / UI / UX) |
 |---|---|---|---|
-| **Tahap 0: Mulai Proyek** | **`H0`** `🟡 SIAP DIKERJAKAN` — Gabung kode UjianKu, patch CVE, pasang `zod` & `dbTx`, kontrak tipe awal | *(Menunggu `H0` selesai)* | *(Menunggu `H0` selesai)* |
-| **Tahap 1: Persiapan Inti** | *(Review & ACC `Z1` + `D1`)* | **`Z1`** `🔒 TERKUNCI` — Perbaiki ekstraksi materi & API materi | **`D1`** `🔒 TERKUNCI` — Perbaiki layout/font, token warna EduHub & maskot Pip SVG |
+| **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
+| **Tahap 1: Persiapan Inti** | *(Review & ACC `Z1` + `D1`)* | **`Z1`** `🟡 SIAP DIKERJAKAN` — Perbaiki ekstraksi materi & API materi | **`D1`** `🟡 SIAP DIKERJAKAN` — Perbaiki layout/font, token warna EduHub & maskot Pip SVG |
 | **Tahap 2: Fondasi & Dunia Demo** | **`H1`** `🔒 TERKUNCI` — Migrasi DB `0006–0008`, `lib/authz`, `proxy.ts` | **`Z2`** `🔒 TERKUNCI` — API preferensi, hadiah XP, & seed demo Cyber City | **`D2`** `🔒 TERKUNCI` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
 | **Tahap 3: Petualangan AI & Peta** | **`H2`** `🔒 TERKUNCI` — Review keamanan job runner & flag kuota | **`Z3`** `🔒 TERKUNCI` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🔒 TERKUNCI` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
 | **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
@@ -50,10 +50,10 @@ flowchart TD
 
 ## Bagian A — Tugas Hammad (Team Leader / Arsitek)
 
-### Tugas `H0` — Siapkan Fondasi Repo & Kontrak Awal *(Kerjakan Ini Pertama!)*
-- **Status:** `🟡 SIAP DIKERJAKAN`
-- **Membuka kunci:** `Z1` (Ziyad) dan `D1` (Dzaki)
-- **File yang dikerjakan:** repo root, `package.json`, `next.config.ts`, `eslint.config.mjs`, `public/manifest.json`, `.env.example`, `lib/db/index.ts`, `types/eduhub.ts`
+### Tugas `H0` — Siapkan Fondasi Repo & Kontrak Awal *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` (2026-12-14)
+- **Membuka kunci:** `Z1` (Ziyad) dan `D1` (Dzaki) -> **Sudah dibuka!**
+- **File yang dikerjakan:** repo root, `package.json`, `next.config.ts`, `eslint.config.mjs`, `public/manifest.json`, `.env.example`, `lib/db/index.ts`, `types/eduhub.ts`, `lib/api-response.ts`, serta perbaikan lint/build legacy di `app/exam/*` dan `components/home/LandingPage.tsx`
 - **Langkah kerja konkret:**
   1. Salin codebase `D:\Projects\UjianKu` ke repo `eduhub` (tanpa `.env.local`, tanpa `materi/`, tanpa `downloads/`).
   2. Patch kerentanan kritis/tinggi (`next`, `next-auth`, `@auth/drizzle-adapter`, `drizzle-orm`) dan tambahkan `zod`.
@@ -108,7 +108,7 @@ flowchart TD
 > **Catatan untuk Ziyad & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh file tampilan Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`) atau file inti Hammad (`lib/db/schema.ts`, `lib/auth.ts`, `package.json`).
 
 ### Tugas `Z1` — Perbaiki Ekstraksi Materi & Buat API Materi
-- **Status:** `🔒 TERKUNCI` *(menunggu `H0` disetujui Hammad)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `H0` lulus)*
 - **Branch:** `feat/ziyad-z1-materi`
 - **Tujuan:** Memperbaiki bug pembacaan DOCX/PPTX, menyimpan nomor halaman/slide untuk sitasi sumber, dan memberi API daftar/hapus materi milik sendiri.
 - **File yang dikerjakan:** `lib/exam/material.ts`, `app/api/materials/route.ts`, `app/api/materials/[id]/route.ts`, `tests/material.test.ts`
@@ -212,7 +212,7 @@ flowchart TD
 > **Catatan untuk Dzaki & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh rute API Ziyad (`app/api/**`, `lib/ai/**`, `lib/assessment/**`) atau file inti Hammad (`lib/db/**`, `lib/auth.ts`, `package.json`). Selalu sertakan **alasan 1 baris** di PR untuk pilihan warna, layout, dan animasi utama (`anti-slop`).
 
 ### Tugas `D1` — Perbaiki Fondasi Layout, Token Desain EduHub & Aset Original Pip
-- **Status:** `🔒 TERKUNCI` *(menunggu `H0` disetujui Hammad)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `H0` lulus)*
 - **Branch:** `feat/dzaki-d1-design-system-dan-pip`
 - **Tujuan:** Menyiapkan identitas visual original EduHub yang bersih, aksesibel, dan siap dipakai di seluruh halaman tanpa merusak tampilan UjianKu klasik.
 - **File yang dikerjakan:** `app/layout.tsx`, `app/globals.css`, `public/eduhub/**`, `components/eduhub/MascotPip.tsx`, `components/eduhub/AdventureButton.tsx`, `components/eduhub/StateCards.tsx`
