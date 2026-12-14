@@ -50,7 +50,7 @@ Rute UjianKu lama (`/api/generate-questions`, `/api/exams/:id/submit`, retake, r
 
 Permintaan generate petualangan:
 ```json
-{"source":{"kind":"material","materialId":"mat_123"},"educationLevel":"SMA","grade":12,"language":"id","theme":"cyber-city","requestId":"req-001"}
+{"source":{"kind":"material","materialId":"mat_123"},"educationLevel":"SMP","grade":8,"language":"id","theme":"emerald","requestId":"req-001"}
 ```
 
 Respons antrean job (`202`):
@@ -60,7 +60,7 @@ Respons antrean job (`202`):
 
 Respons aktivitas publik sebelum submit (tanpa kunci jawaban):
 ```json
-{"data":{"sessionId":"s_001","kind":"practice","items":[{"id":"item_01","kind":"mcq","prompt":"Apa fungsi DNS?","options":[{"id":"a","text":"Menerjemahkan nama domain"},{"id":"b","text":"Mengalokasikan alamat IP otomatis"},{"id":"c","text":"Menyimpan daya listrik"}]}]}}
+{"data":{"sessionId":"s_001","kind":"practice","items":[{"id":"item_01","kind":"mcq","prompt":"Organisme mana yang berperan sebagai produsen dalam ekosistem?","options":[{"id":"a","text":"Tumbuhan hijau"},{"id":"b","text":"Kelinci"},{"id":"c","text":"Jamur pengurai"}]}]}}
 ```
 
 Permintaan & respons submit aktivitas:
@@ -69,7 +69,7 @@ Permintaan & respons submit aktivitas:
 ```
 
 ```json
-{"data":{"sessionId":"s_001","state":"finalized","score":{"numerator":0,"denominator":1},"feedback":[{"itemId":"item_01","correct":false,"correctOptionId":"a","explanation":"DNS membantu menerjemahkan nama domain menjadi informasi seperti alamat IP."}],"xpAwarded":10,"recommendation":{"topicId":"topic_dns","reason":"incorrect_response","kind":"optional_review"}}}
+{"data":{"sessionId":"s_001","state":"finalized","score":{"numerator":0,"denominator":1},"feedback":[{"itemId":"item_01","correct":false,"correctOptionId":"a","explanation":"Tumbuhan hijau membuat makanan sendiri lewat fotosintesis sehingga berperan sebagai produsen."}],"xpAwarded":10,"recommendation":{"topicId":"topic_produsen","reason":"incorrect_response","kind":"optional_review"}}}
 ```
 
 Contoh memakai ID fiktif. Kunci umpan balik hanya keluar setelah submit mini-game, tidak pernah saat Tantangan Akhir berlangsung. Jawaban Menjodohkan harus menyertakan setiap kunci kiri tepat sekali dengan kunci kanan valid yang unik. Field tidak dikenal wajib ditolak. Konfirmasi selesai pelajaran tidak menerima skor atau XP dari klien. Endpoint draft guru mengembalikan payload lengkap khusus pemilik; DTO publik dipisahkan secara ketat memakai *allowlist*.

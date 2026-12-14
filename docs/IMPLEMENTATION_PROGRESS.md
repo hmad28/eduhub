@@ -47,4 +47,4 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 
 ### Tugas Terbuka Berikutnya
 - **Ziyad:** `Z1` (`🟡 SIAP DIKERJAKAN`) — perbaiki `lib/exam/material.ts` + buat `GET/DELETE /api/materials` + `tests/material.test.ts`.
-- **Dzaki:** `D1` (`🟡 SIAP DIKERJAKAN`) — perbaiki `app/layout.tsx` + pasang token EduHub di `app/globals.css` + buat SVG original maskot Pip & komponen inti di `components/eduhub/`.
+- **Dzaki:** `D1` (`🟡 SIAP DIKERJAKAN`) — perbaiki `app/layout.tsx` + pasang token EduHub di `app/globals.css` + buat aset SVG original karakter pendamping & komponen inti di `components/eduhub/`.

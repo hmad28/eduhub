@@ -20,7 +20,7 @@ Tim kita memakai sistem **1 tugas pada 1 waktu dengan Gerbang ACC Hammad** supay
 flowchart LR
   H0["1. Hammad: H0 Fondasi Repo"] --> Open1["Buka Kunci Z1 & D1"]
   Open1 --> Z1["2a. Ziyad: Z1 Parser & API Materi"]
-  Open1 --> D1["2b. Dzaki: D1 Token EduHub & Pip SVG"]
+  Open1 --> D1["2b. Dzaki: D1 Token EduHub & Aset Jalur"]
   Z1 --> ACC["3. Wajib Cek & ACC Hammad"]
   D1 --> ACC
   ACC -->|Revisi| Fix["Perbaiki Tugas yang Sama"]
@@ -32,7 +32,7 @@ flowchart LR
 |---|---|---|
 | **Hammad (Leader)** | **`H0`** `✅ SELESAI` *(siap review `Z1`/`D1`)* | Fondasi repo, patch CVE produksi, `zod`, `dbTx`, header keamanan & kontrak tipe selesai. Berikutnya review & ACC `Z1` + `D1`, lalu buka `H1`. |
 | **Ziyad (Fitur / Backend / AI)** | **`Z1`** `🟡 SIAP DIKERJAKAN` | Perbaiki bug ekstraksi materi (`lib/exam/material.ts`) & buat API daftar/hapus materi, lalu setor ke Hammad untuk ACC sebelum lanjut `Z2`. |
-| **Dzaki (Tampilan / UI / UX)** | **`D1`** `🟡 SIAP DIKERJAKAN` | Perbaiki layout/zoom/font, pasang token warna EduHub & buat maskot original **Pip** SVG, lalu setor ke Hammad untuk ACC sebelum lanjut `D2`. |
+| **Dzaki (Tampilan / UI / UX)** | **`D1`** `🟡 SIAP DIKERJAKAN` | Perbaiki layout/zoom/font, pasang token desain EduHub & buat aset SVG original jalur belajar + maskot, lalu setor ke Hammad untuk ACC sebelum lanjut `D2`. |
 
 ---
 
@@ -149,7 +149,7 @@ Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yan
 | [docs/02_SCOPE.md](docs/02_SCOPE.md) | Batas ruang lingkup P0/P1/P2, fitur yang dikecualikan, gerbang rilis (G0–G4) |
 | [docs/03_PRD.md](docs/03_PRD.md) | Kebutuhan fungsional (`FR-01`–`FR-18`), aturan status, NFR |
 | [docs/04_UX_FLOWS.md](docs/04_UX_FLOWS.md) | Rute halaman, spesifikasi layar, diagram alur pengguna, contoh copy ID, aksesibilitas |
-| [docs/05_DESIGN_SYSTEM.md](docs/05_DESIGN_SYSTEM.md) | Identitas visual, panduan maskot Pip, token warna/tipografi, daftar komponen |
+| [docs/05_DESIGN_SYSTEM.md](docs/05_DESIGN_SYSTEM.md) | Identitas visual bergaya jalur belajar universal, panduan maskot original, token warna/tipografi, daftar komponen |
 | [docs/06_GAMIFICATION.md](docs/06_GAMIFICATION.md) | Buku besar XP, bintang penyelesaian, streak harian non-hukuman, pencegahan farming |
 | [docs/07_AI_ADAPTIVE_ENGINE.md](docs/07_AI_ADAPTIVE_ENGINE.md) | Kontrak AI, validasi DAG, verifikasi kunci buta, adaptasi deterministik |
 | [docs/08_ARCHITECTURE.md](docs/08_ARCHITECTURE.md) | Monolit modular, antrean job persisten, adapter penilaian, konfigurasi deploy |
@@ -158,7 +158,7 @@ Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yan
 | [docs/11_SECURITY_PRIVACY.md](docs/11_SECURITY_PRIVACY.md) | Model ancaman, isolasi data kelas, privasi pelajar/anak, kebijakan retensi |
 | [docs/12_TESTING_RELEASE.md](docs/12_TESTING_RELEASE.md) | Matriks uji (`T01`–`T28`), gerbang kualitas, observabilitas, prosedur rollback |
 | [docs/13_ROADMAP_COMPETITION.md](docs/13_ROADMAP_COMPETITION.md) | Urutan sprint, naskah demo 3–5 menit, bukti penjurian IDN Fest |
-| [docs/14_CONTENT_DEMO.md](docs/14_CONTENT_DEMO.md) | Materi demo original Cyber City Networking & akun fiktif pengujian |
+| [docs/14_CONTENT_DEMO.md](docs/14_CONTENT_DEMO.md) | Contoh materi demo umum & akun fiktif pengujian |
 | [docs/15_DECISIONS_OPEN_QUESTIONS.md](docs/15_DECISIONS_OPEN_QUESTIONS.md) | Keputusan arsitektur (`D01`–`D10`) dan pertanyaan terbuka (`Q01`–`Q15`) |
 
 ---

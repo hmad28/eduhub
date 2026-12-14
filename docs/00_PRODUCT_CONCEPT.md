@@ -35,9 +35,9 @@ Penggunaan mandiri tidak boleh mensyaratkan keikutsertaan guru atau pendaftaran 
 
 ## Contoh Pengalaman
 
-Seorang siswa mengunggah catatan jaringan komputer. Generator mengidentifikasi topik alamat IP, DNS, DHCP, dan routing. Dunia belajar berisi pelajaran singkat, menjodohkan, pertanyaan cepat, dan tantangan akhir. Jika soal DNS banyak salah, sistem merekomendasikan misi DNS dua menit, lalu memberi soal baru. Peta dunia berubah secara visual untuk menampilkan progres dan saran tinjau ulang, dan tidak pernah mengarang nilai rapor akhir hanya berdasarkan XP.
+Seorang siswa mengunggah catatan IPA tentang ekosistem dan rantai makanan. Generator mengidentifikasi topik komponen ekosistem, produsen dan fotosintesis, rantai makanan, serta pengurai. Peta petualangan berisi pelajaran singkat, menjodohkan, pertanyaan cepat, dan tantangan akhir. Jika soal rantai makanan banyak salah, sistem merekomendasikan misi dua menit tentang rantai makanan, lalu memberi soal baru. Peta petualangan berubah secara visual untuk menampilkan progres dan saran tinjau ulang, dan tidak pernah mengarang nilai rapor akhir hanya berdasarkan XP.
 
-Guru dapat menerbitkan dunia yang sama ke kelas XII A. Siswa belajar mandiri sesuai ritme masing-masing, sementara guru melihat jumlah penyelesaian dan ketepatan teramati per topik tanpa mengonfigurasi mesin aturan apa pun. Tinjauan guru berlaku pada konten kelas bersama; hasil latihan pribadi siswa tetap terisolasi.
+Guru dapat menerbitkan petualangan yang sama ke kelas VIII A. Siswa belajar mandiri sesuai ritme masing-masing, sementara guru melihat jumlah penyelesaian dan ketepatan teramati per topik tanpa mengonfigurasi mesin aturan apa pun. Tinjauan guru berlaku pada konten kelas bersama; hasil latihan pribadi siswa tetap terisolasi.
 
 ## Mengapa Tidak Membangun LMS Besar?
 

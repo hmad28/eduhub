@@ -90,11 +90,13 @@ export interface RewardsSummaryDTO {
 
 // ============ PETUALANGAN & GENERATE JOB (Z3 / D3) ============
 
+// Palet warna aksen peta petualangan universal ala Duolingo (ramah semua mapel SD/SMP/SMA, tidak menjerumus ke tema IT/cyber).
 export type AdventureThemeId =
-  | "cyber-city"
-  | "chemistry-lab"
-  | "math-kingdom"
-  | "bio-wilderness";
+  | "indigo"
+  | "emerald"
+  | "amber"
+  | "sky"
+  | "rose";
 
 export type EducationLevel = "SD" | "SMP" | "SMA" | "UMUM";
 

@@ -103,7 +103,7 @@ Gunakan kebijakan dan logika deterministik di dokumen 07, bukan LLM yang menentu
 
 - Mulai: “Ubah catatanmu jadi petualangan belajar.” / “Mulai petualangan”.
 - Salah: “Hampir! Yuk, lihat kenapa.” Jangan pernah mengejek pelajar.
-- Pemulihan: “Kamu masih sering keliru di DNS. Coba misi singkat ini.” Jika bukti masih sedikit: “Kita butuh beberapa latihan lagi untuk mengenali topikmu.”
+- Pemulihan: “Kamu masih sering keliru di Rantai Makanan. Coba misi singkat ini.” Jika bukti masih sedikit: “Kita butuh beberapa latihan lagi untuk mengenali topikmu.”
 - Gagal generate: “Materi belum berhasil diproses. Coba lagi atau pilih materi lain.”
 - Guru: “Tinjau 8 aktivitas sebelum dibagikan.” Tampilkan angka sisa nyata dari data.
 - Kelas kosong: “Belum ada siswa yang bergabung. Bagikan kode kelas.”

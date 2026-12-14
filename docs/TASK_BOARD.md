@@ -39,8 +39,8 @@ flowchart TD
 | Tahap | Hammad (Leader) | Ziyad (Fitur / Backend / AI) | Dzaki (Tampilan / UI / UX) |
 |---|---|---|---|
 | **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
-| **Tahap 1: Persiapan Inti** | *(Review & ACC `Z1` + `D1`)* | **`Z1`** `🟡 SIAP DIKERJAKAN` — Perbaiki ekstraksi materi & API materi | **`D1`** `🟡 SIAP DIKERJAKAN` — Perbaiki layout/font, token warna EduHub & maskot Pip SVG |
-| **Tahap 2: Fondasi & Dunia Demo** | **`H1`** `🔒 TERKUNCI` — Migrasi DB `0006–0008`, `lib/authz`, `proxy.ts` | **`Z2`** `🔒 TERKUNCI` — API preferensi, hadiah XP, & seed demo Cyber City | **`D2`** `🔒 TERKUNCI` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
+| **Tahap 1: Persiapan Inti** | *(Review & ACC `Z1` + `D1`)* | **`Z1`** `🟡 SIAP DIKERJAKAN` — Perbaiki ekstraksi materi & API materi | **`D1`** `🟡 SIAP DIKERJAKAN` — Perbaiki layout/font, token warna EduHub & aset SVG original |
+| **Tahap 2: Fondasi & Data Demo** | **`H1`** `🔒 TERKUNCI` — Migrasi DB `0006–0008`, `lib/authz`, `proxy.ts` | **`Z2`** `🔒 TERKUNCI` — API preferensi, hadiah XP, & seed contoh petualangan demo | **`D2`** `🔒 TERKUNCI` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
 | **Tahap 3: Petualangan AI & Peta** | **`H2`** `🔒 TERKUNCI` — Review keamanan job runner & flag kuota | **`Z3`** `🔒 TERKUNCI` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🔒 TERKUNCI` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
 | **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
 | **Tahap 5: Kelas & Guru** | **`H4`** `🔒 TERKUNCI` — Audit IDOR lintas kelas & keamanan undangan | **`Z5`** `🔒 TERKUNCI` — API Kelas, Kode Undangan, Publikasi Guru, Progres & Hapus | **`D5`** `🔒 TERKUNCI` — Teacher Studio, Gabung Kelas, Editor Draft & Dashboard Kelas |
@@ -126,15 +126,15 @@ flowchart TD
   - [ ] Validasi UUID & kepemilikan `GET`/`DELETE /api/materials` lolos
   - [ ] `tsc`, `lint`, `test`, `build` lulus
 
-### Tugas `Z2` — API Profil/Preferensi, Hadiah XP & Seed Dunia Demo Cyber City
+### Tugas `Z2` — API Profil/Preferensi, Hadiah XP & Seed Contoh Petualangan Demo
 - **Status:** `🔒 TERKUNCI` *(menunggu `Z1` & `H1` disetujui Hammad)*
 - **Branch:** `feat/ziyad-z2-seed-dan-profil`
-- **Tujuan:** Menyediakan API preferensi pengguna, endpoint total XP/streak, dan skrip seed dunia demo Cyber City agar Dzaki bisa menyambungkan UI ke data nyata.
+- **Tujuan:** Menyediakan API preferensi pengguna, endpoint total XP/streak, dan skrip seed petualangan demo agar Dzaki bisa menyambungkan UI ke data nyata.
 - **File yang dikerjakan:** `app/api/me/preferences/route.ts`, `app/api/me/rewards/route.ts`, `lib/progression/rewards.ts`, `scripts/seed-eduhub.ts`, `hooks/eduhub/useMe.ts`, `tests/rewards.test.ts`
 - **Langkah kerja konkret:**
   1. Buat `GET` & `PATCH /api/me/preferences` (validasi Zod untuk `locale`, zona waktu IANA valid, `reducedMotion`, `soundEnabled`).
   2. Buat `GET /api/me/rewards` yang menghitung total XP dari `xp_ledger` dan streak lokal dari `learning_days` (default `Asia/Jakarta`).
-  3. Buat skrip seed idempoten `scripts/seed-eduhub.ts` berisi data sintetis sesuai `docs/14_CONTENT_DEMO.md`: Guru Rina (punya kapabilitas guru), Siswa Nara, Siswa Bima, Outsider, kelas demo, dan 1 dunia **Cyber City** lengkap (4 topik `S1`–`S4`, pelajaran, latihan, soal cadangan, tantangan akhir). Password ambil dari env lokal, jangan hardcode password produksi.
+  3. Buat skrip seed idempoten `scripts/seed-eduhub.ts` berisi data sintetis sesuai `docs/14_CONTENT_DEMO.md`: Guru Rina (punya kapabilitas guru), Siswa Nara, Siswa Bima, Outsider, kelas demo, dan 1 contoh petualangan belajar lengkap (4 unit `S1`–`S4`, pelajaran, latihan, soal cadangan, tantangan akhir). Password ambil dari env lokal, jangan hardcode password produksi.
   4. Buat hook klien bertipe `hooks/eduhub/useMe.ts` agar siap dipakai Dzaki.
   5. Tulis unit test perhitungan streak & deduplikasi kunci XP di `tests/rewards.test.ts`.
 - **Bukti setor ke Hammad:** Hasil `npm test`, tes menjalankan seed dua kali (idempoten tanpa duplikat), dan bukti `GET /api/me/rewards` + `PATCH /api/me/preferences`.
@@ -211,16 +211,16 @@ flowchart TD
 
 > **Catatan untuk Dzaki & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh rute API Ziyad (`app/api/**`, `lib/ai/**`, `lib/assessment/**`) atau file inti Hammad (`lib/db/**`, `lib/auth.ts`, `package.json`). Selalu sertakan **alasan 1 baris** di PR untuk pilihan warna, layout, dan animasi utama (`anti-slop`).
 
-### Tugas `D1` — Perbaiki Fondasi Layout, Token Desain EduHub & Aset Original Pip
+### Tugas `D1` — Perbaiki Fondasi Layout, Token Desain EduHub & Aset SVG Original
 - **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `H0` lulus)*
-- **Branch:** `feat/dzaki-d1-design-system-dan-pip`
-- **Tujuan:** Menyiapkan identitas visual original EduHub yang bersih, aksesibel, dan siap dipakai di seluruh halaman tanpa merusak tampilan UjianKu klasik.
-- **File yang dikerjakan:** `app/layout.tsx`, `app/globals.css`, `public/eduhub/**`, `components/eduhub/MascotPip.tsx`, `components/eduhub/AdventureButton.tsx`, `components/eduhub/StateCards.tsx`
+- **Branch:** `feat/dzaki-d1-design-system`
+- **Tujuan:** Menyiapkan identitas visual original EduHub yang ceria, bernuansa petualangan/fantasi ringan bergaya jalur belajar Duolingo, dan bersifat umum untuk semua mapel SD/SMP/SMA sesuai UjianKu (tidak menjerumus ke tema cyber/IT) tanpa merusak tampilan UjianKu klasik.
+- **File yang dikerjakan:** `app/layout.tsx`, `app/globals.css`, `public/eduhub/**`, `components/eduhub/EduMascot.tsx`, `components/eduhub/AdventureButton.tsx`, `components/eduhub/StateCards.tsx`
 - **Langkah kerja konkret:**
   1. Perbaiki `app/layout.tsx`: hapus `maximumScale: 1` dan `userScalable: false` agar pinch-zoom berfungsi (WCAG 1.4.4), dan rapikan pemuatan font (`Plus Jakarta Sans` & `Inter`) agar tidak memblokir render.
-  2. Tambahkan token warna semantik EduHub (`docs/05_DESIGN_SYSTEM.md`) dan aturan `@media (prefers-reduced-motion: reduce)` di `app/globals.css` tanpa menghapus kelas CSS lama yang masih dipakai `/exam/*` & `/dashboard`.
-  3. Buat aset SVG original statis di `public/eduhub/`: maskot drone penjelajah **Pip** (5 ekspresi: `idle`, `thinking`, `encourage`, `celebrate`, `resting`) dan elemen latar **Cyber City** (dilarang menyalin aset Duolingo).
-  4. Buat 3 komponen inti pertama di `components/eduhub/`: `MascotPip.tsx`, `AdventureButton.tsx` (taktil, target sentuh `>=44px`, fokus keyboard jelas), dan `StateCards.tsx` (template kartu Loading, Kosong, Error + tombol Coba Lagi).
+  2. Tambahkan token warna semantik EduHub (`docs/05_DESIGN_SYSTEM.md`, termasuk aksen unit `indigo`, `emerald`, `amber`, `sky`, `rose`) dan aturan `@media (prefers-reduced-motion: reduce)` di `app/globals.css` tanpa menghapus kelas CSS lama yang masih dipakai `/exam/*` & `/dashboard`.
+  3. Buat aset SVG original statis di `public/eduhub/`: karakter pendamping belajar original yang simpel & ramah pelajar Indonesia (5 ekspresi: `idle`, `thinking`, `encourage`, `celebrate`, `resting`) dan elemen jalur belajar bersih (dilarang menjiplak maskot/aset Duolingo).
+  4. Buat 3 komponen inti pertama di `components/eduhub/`: `EduMascot.tsx`, `AdventureButton.tsx` (taktil, target sentuh `>=44px`, fokus keyboard jelas), dan `StateCards.tsx` (template kartu Loading, Kosong, Error + tombol Coba Lagi).
 - **Larangan anti-slop:** Jangan pakai gradasi ungu-pink neon generik, jangan buat tombol mati, cek kontras minimal 4.5:1.
 - **Bukti setor ke Hammad:** Screenshot komponen di layar `360px` dan `1440px`, alasan desain 1 baris, dan hasil `npx tsc --noEmit` + `npm run lint` + `npm run build` lulus.
 - **Checklist ACC Hammad:**
@@ -235,7 +235,7 @@ flowchart TD
 - **Tujuan:** Membangun wajah utama EduHub yang jujur, ceria, dan langsung terhubung ke data nyata (memakai hook `useMe` dari `Z2`).
 - **File yang dikerjakan:** `app/page.tsx`, `app/learn/layout.tsx`, `app/learn/page.tsx`, `app/settings/page.tsx`, `components/eduhub/AppShell.tsx`, `components/eduhub/WorldCard.tsx`, `components/eduhub/RewardPill.tsx`, `components/eduhub/ProgressBar.tsx`
 - **Langkah kerja konkret:**
-  1. Bangun Landing Page baru di `app/page.tsx` dengan identitas EduHub (hero + ilustrasi peta Cyber City + maskot Pip + penjelasan alur singkat + CTA mulai belajar + pintu masuk guru + tautan jelas ke UjianKu klasik). **Hapus klaim palsu `"< 5s Generate AI"` dan deskripsi terpotong `"..."`.**
+  1. Bangun Landing Page baru di `app/page.tsx` dengan identitas EduHub (hero + pratinjau jalur belajar universal ala Duolingo + karakter pendamping original + penjelasan alur singkat + CTA mulai belajar + pintu masuk guru + tautan jelas ke UjianKu klasik). **Hapus klaim palsu `"< 5s Generate AI"` dan deskripsi terpotong `"..."`.**
   2. Bangun `AppShell.tsx` responsif (sidebar ringkas di desktop, bottom nav 4 menu di mobile: Petualangan, Pustaka, Kelas, Profil — tidak merender keduanya sekaligus di urutan Tab).
   3. Bangun `/learn` (kartu Lanjutkan Petualangan, XP & streak ringkas, daftar dunia pribadi/kelas, tombol cepat latihan klasik, dan state kosong pelajar baru).
   4. Bangun `/settings` (toggle pengurangan gerak & suara, zona waktu, pemberitahuan privasi & AI yang jujur, daftar materi pribadi + tombol hapus).
@@ -254,7 +254,7 @@ flowchart TD
 - **File yang dikerjakan:** `app/learn/new/page.tsx`, `app/learn/generations/[id]/page.tsx`, `app/learn/adventures/[id]/page.tsx`, `components/eduhub/GenerationStatus.tsx`, `components/eduhub/JourneyMap.tsx`, `components/eduhub/JourneyNode.tsx`
 - **Langkah kerja konkret:**
   1. Bangun `/learn/new`: pilih sumber (topik atau unggah PDF/DOCX/PPTX <=10MB atau pilih materi lama), pilih jenjang/bahasa, tampilkan info jujur jika teks terpotong >40rb karakter, dan cegah klik ganda.
-  2. Bangun `/learn/generations/[id]`: maskot Pip + tahapan status nyata dari polling server (`queued` → `running` → `validating` → `ready`/`failed`), tombol Batal & Coba Lagi, bisa ditinggal lalu dibuka lagi.
+  2. Bangun `/learn/generations/[id]`: karakter pendamping + tahapan status nyata dari polling server (`queued` → `running` → `validating` → `ready`/`failed`), tombol Batal & Coba Lagi, bisa ditinggal lalu dibuka lagi.
   3. Bangun tampilan Pratinjau Draft (label konten AI, kartu 3–5 topik, referensi segmen sumber, tombol Aktifkan Petualangan).
   4. Bangun Peta Dunia Interaktif di `/learn/adventures/[id]`: jalur SVG dekoratif + tombol `<button>` HTML asli untuk tiap node (`LESSON`, `PRACTICE`, `CHALLENGE`, side mission `RECOVERY`) + tombol pindah ke **Tampilan Daftar Aksesibel** untuk keyboard/screen reader + CTA bawah stabil di mobile.
 - **Bukti setor ke Hammad:** Demo dari upload/topik → status job → pratinjau → peta dunia di mobile `360px` dan desktop `1440px`, termasuk uji keyboard `Tab`/`Enter`.

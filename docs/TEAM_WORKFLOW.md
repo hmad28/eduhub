@@ -11,7 +11,7 @@ Untuk melihat **tugas mana yang sedang aktif dikerjakan hari ini dan status ACC 
 |---|---|---|---|
 | **Hammad** | **Team Leader & Arsitek** | Arsitektur, kontrak TypeScript bersama, skema DB & migrasi, auth/keamanan, stabilitas UjianKu klasik, **review & ACC setiap tugas sebelum lanjut**, merge ke `main`, deploy & demo IDN Fest. | `H0`–`H5` |
 | **Ziyad** | **Engineer Fitur, Backend & AI** | Ekstraksi materi, pipeline Generate Petualangan AI, job persisten, penilaian & Tantangan Akhir, mesin pemulihan adaptif & XP/streak, seluruh API EduHub & Kelas, hooks klien, tes otomatis & seed demo. | `Z1`–`Z6` |
-| **Dzaki** | **Engineer Frontend & UI/UX** | Token desain & layout aksesibel, aset SVG original maskot **Pip** & **Cyber City**, komponen UI, Landing Page, Peta Dunia, Player Aktivitas (PG/B-S/Menjodohkan), Teacher Studio yang tenang, responsivitas mobile & motion. | `D1`–`D6` |
+| **Dzaki** | **Engineer Frontend & UI/UX** | Token desain & layout aksesibel, aset SVG original jalur belajar universal & karakter pendamping, komponen UI, Landing Page, Peta Jalur Belajar, Player Aktivitas (PG/B-S/Menjodohkan), Teacher Studio yang tenang, responsivitas mobile & motion. | `D1`–`D6` |
 
 ---
 
@@ -86,7 +86,7 @@ Setiap anggota tim dan setiap AI agent di EduHub WAJIB mengikuti standar dari 8 
 - **Hard Gates (PR Langsung Ditolak Jika Melanggar):**
   1. **Nol kontrol mati:** Setiap tombol, tab, filter, tautan, dan modal wajib berfungsi nyata atau dihapus.
   2. **Nol data rekayasa & buzzword:** Dilarang angka palsu (`"< 5s Generate AI"`, `"10K+ siswa"`), testimoni fiktif, buzzword (`"AI Powered / Revolusioner / Seamless / Next-Gen"`), atau gaya em-dash (`—`) berlebihan di teks UI.
-  3. **Identitas original:** Hanya SVG original maskot **Pip** dan **Cyber City**. Dilarang menjiplak Duolingo, bento-grid SaaS generik, atau gradasi ungu-pink neon berlebihan.
+  3. **Identitas original & umum:** Jalur petualangan ceria/fantasi ringan bergaya Duolingo yang cocok untuk semua mapel SD/SMP/SMA + aset SVG original EduHub. Dilarang menjiplak aset Duolingo, menjerumus ke tema cyber/IT, bento-grid SaaS generik, atau gradasi ungu-pink neon berlebihan.
   4. **Semua state UI wajib ada:** Setiap layar data punya state **Loading**, **Kosong (Empty)**, dan **Error + Coba Lagi**.
   5. **Aksesibilitas sejak awal:** Kontras WCAG AA (`4.5:1` teks normal, `3:1` besar/kontrol), target sentuh mobile `>=44px`, fokus keyboard jelas, `Escape` tutup modal, Menjodohkan jalan via tap & keyboard (bukan drag-only), `aria-live`, hormati `prefers-reduced-motion`, nol scroll horizontal di `360px`–`1440px`, pinch-zoom aktif.
   6. **Alasan desain 1 baris:** Di laporan PR, Dzaki menuliskan alasan 1 baris untuk pilihan warna, layout, animasi, dan ilustrasi utama.
@@ -123,5 +123,5 @@ Gunakan kode tugas dari `docs/TASK_BOARD.md`:
 
 ### Konvensi Commit
 - `feat(material): tambah ekstraksi bersegmen dan api daftar materi (Z1)`
-- `feat(ui): pasang token desain eduhub dan maskot pip svg (D1)`
+- `feat(ui): pasang token desain eduhub dan aset svg original (D1)`
 - `chore(foundation): gabung codebase ujianku, patch cve, dan pasang dbTx (H0)`

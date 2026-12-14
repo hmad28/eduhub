@@ -15,7 +15,7 @@ Bangun satu slice vertikal yang ramping namun sangat poles. Cerita produk: mater
 | 4 — Slice guru | Buat/gabung kelas, tinjau/terbitkan draft, progres kelas terisolasi | G3 |
 | 5 — Poles & validasi | Aset SVG original, mobile/aksesibilitas, pengujian penuh, uji coba kecil, demo & dokumentasi | G4 |
 
-Usulan alokasi waktu: 10% audit/fondasi, 30% generate/player, 20% penilaian/adaptasi, 15% kelas guru, 25% poles/pengujian/pitch. Jika waktu sangat mepet: fokus pada satu dunia visual (**Cyber City**), 2 tipe aktivitas (PG + Benar/Salah), studio guru minimal, tanpa dashboard tambahan — catat setiap pemangkasan secara transparan.
+Usulan alokasi waktu: 10% audit/fondasi, 30% generate/player, 20% penilaian/adaptasi, 15% kelas guru, 25% poles/pengujian/pitch. Jika waktu sangat mepet: fokus pada satu tampilan jalur belajar universal yang sangat rapi, 2 tipe aktivitas (PG + Benar/Salah), studio guru minimal, tanpa dashboard tambahan — catat setiap pemangkasan secara transparan.
 
 ## Naskah Demo (3–5 Menit, Usulan)
 
