@@ -8,9 +8,11 @@ import type { MaterialListItem } from "@/types/eduhub";
 
 export const dynamic = "force-dynamic";
 
-const querySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-});
+const querySchema = z
+  .object({
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .strict();
 
 function fieldErrorsFrom(error: z.ZodError): Record<string, string[]> {
   const fieldErrors: Record<string, string[]> = {};

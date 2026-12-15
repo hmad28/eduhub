@@ -54,8 +54,8 @@ function safeCodePoint(code: number): string {
 function cleanText(value: string): string {
   return value
     .replace(/\r\n?/g, "\n")
-    // Keep tab (0x09) and newline (0x0A); drop the rest of the C0/C1 control range.
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    // Keep tab (0x09) and newline (0x0A); drop the rest of the C0 and C1 control ranges.
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -67,7 +67,10 @@ function xmlParagraphs(xml: string, run: string, paragraph: string): string[] {
   const blocks = xml.split(new RegExp(`</${paragraph}>`, "g"));
   const paragraphs: string[] = [];
   for (const block of blocks) {
-    const normalized = block.replace(/<(?:w:br|a:br)\s*\/>/g, "\n").replace(/<w:tab\s*\/>/g, "\t");
+    // Turn breaks/tabs into their own run nodes so the runsPattern below keeps them.
+    const normalized = block
+      .replace(/<(?:w:br|a:br)\s*\/>/g, `<${run}>\n</${run}>`)
+      .replace(/<w:tab\s*\/>/g, `<${run}>\t</${run}>`);
     const joined = [...normalized.matchAll(runsPattern)].map((m) => decodeXml(m[1] ?? "")).join("");
     const cleaned = cleanText(joined);
     if (cleaned) paragraphs.push(cleaned);
@@ -102,12 +105,56 @@ async function readZipEntry(entry: JSZip.JSZipObject, budget: ZipBudget): Promis
   if (declared > MAX_UNZIPPED_BYTES || budget.used + declared > MAX_UNZIPPED_BYTES) {
     throw new MaterialError("File terlalu besar setelah dibuka.");
   }
-  const data = await entry.async("uint8array");
-  budget.used += data.byteLength;
-  if (budget.used > MAX_UNZIPPED_BYTES) {
-    throw new MaterialError("File terlalu besar setelah dibuka.");
-  }
-  return new TextDecoder("utf-8").decode(data);
+
+  return await new Promise<string>((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    let settled = false;
+    const stream = entry.nodeStream("nodebuffer") as NodeJS.ReadableStream & {
+      destroy?: (error?: Error) => void;
+    };
+
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      fn();
+    };
+    const failSize = () => {
+      const error = new MaterialError("File terlalu besar setelah dibuka.");
+      finish(() => {
+        if (typeof stream.destroy === "function") stream.destroy();
+        else (stream as unknown as { pause?: () => void }).pause?.();
+        reject(error);
+      });
+    };
+
+    stream.on("data", (chunk: Buffer | Uint8Array) => {
+      if (settled) return;
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += buffer.byteLength;
+      if (budget.used + total > MAX_UNZIPPED_BYTES) {
+        failSize();
+        return;
+      }
+      chunks.push(buffer);
+    });
+    stream.on("error", (error: unknown) => {
+      finish(() => {
+        if (error instanceof MaterialError) reject(error);
+        else reject(new MaterialError("File tidak bisa dibaca. Pastikan file tidak rusak atau diproteksi password."));
+      });
+    });
+    stream.on("end", () => {
+      finish(() => {
+        budget.used += total;
+        if (budget.used > MAX_UNZIPPED_BYTES) {
+          reject(new MaterialError("File terlalu besar setelah dibuka."));
+          return;
+        }
+        resolve(Buffer.concat(chunks, total).toString("utf-8"));
+      });
+    });
+  });
 }
 
 interface RawSegment {

@@ -10,9 +10,12 @@ import {
 
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+const DOCX_XML_NS =
+  'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 const DOCX_PREFIX =
-  '<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>';
+  `<?xml version="1.0" encoding="UTF-8"?><w:document ${DOCX_XML_NS}><w:body>`;
 const DOCX_SUFFIX = "</w:body></w:document>";
+const MAX_UNZIPPED_BYTES = 30 * 1024 * 1024;
 
 function fileFromBytes(bytes: Uint8Array, name: string, type: string): File {
   // Copy into a plain ArrayBuffer so the value is a valid BlobPart under strict TS lib types.
@@ -41,6 +44,14 @@ function makeDocx(paragraphs: string[]): Promise<File> {
 
 function slideXml(text: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>`;
+}
+
+async function makeOversizedDocx(): Promise<File> {
+  const zip = new JSZip();
+  // Store without compression so the actual decompressed byte count crosses the limit.
+  zip.file("word/document.xml", "A".repeat(MAX_UNZIPPED_BYTES + 1024), { compression: "STORE" });
+  const bytes = await zip.generateAsync({ type: "uint8array", compression: "STORE" });
+  return fileFromBytes(bytes, "bom.docx", DOCX_MIME);
 }
 
 const longParagraph = (index: number) =>
@@ -77,12 +88,25 @@ test("keeps text from runs carrying an xml:space attribute", async () => {
   assert.equal(result.segments.length, 12);
 });
 
-test("removes control characters from extracted text", async () => {
-  const dirty = `Bersih\u0000\u0007 teks ${"z".repeat(220)}`;
+test("keeps line breaks and tabs from WordprocessingML markers", async () => {
+  const filler = " materi fotosintesis untuk pengujian pemisah baris dan tab";
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><w:document ${DOCX_XML_NS}><w:body><w:p><w:r><w:t>Baris pertama${filler}</w:t></w:r><w:br/><w:r><w:t>Baris kedua${filler}</w:t></w:r><w:r><w:tab/></w:r><w:r><w:t>setelah-tab${filler}</w:t></w:r></w:p></w:body></w:document>`;
+  const file = await makeZipFile({ "word/document.xml": xml }, "break.docx", DOCX_MIME);
+
+  const result = await extractMaterialSegments(file);
+  const text = result.segments[0]?.text ?? "";
+  assert.ok(text.includes(`Baris pertama${filler}\nBaris kedua${filler}`));
+  assert.ok(text.includes(`Baris kedua${filler} setelah-tab${filler}`));
+  assert.ok(!text.includes("pertamaBaris"));
+  assert.ok(!text.includes("keduasetelah-tab"));
+});
+
+test("removes C0 and C1 control characters from extracted text", async () => {
+  const dirty = `Bersih\u0000\u0007\u0085 teks ${"z".repeat(220)}`;
   const file = await makeDocx([dirty]);
   const result = await extractMaterialSegments(file);
 
-  assert.ok(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(result.text));
+  assert.ok(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/.test(result.text));
   assert.ok(result.text.includes("Bersih teks"));
 });
 
@@ -133,6 +157,14 @@ test("rejects a DOCX without word/document.xml", async () => {
   await assert.rejects(
     () => extractMaterialSegments(file),
     (error: unknown) => error instanceof MaterialError && /tidak valid/.test(error.message)
+  );
+});
+
+test("rejects an archive whose decompressed content exceeds the limit", async () => {
+  const file = await makeOversizedDocx();
+  await assert.rejects(
+    () => extractMaterialSegments(file),
+    (error: unknown) => error instanceof MaterialError && /terlalu besar setelah dibuka/.test(error.message)
   );
 });
 
