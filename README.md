@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini:** Audit Fase 0 & Tugas Fondasi **`H0`** selesai ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Codebase `rainox28/ujianku` sudah terintegrasi, 0 CVE produksi, seluruh verifikasi (`tsc`, `lint`, `test`, `build`) lulus. Tugas aktif sekarang di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z1` (Ziyad)** dan **`D1` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
+> **Status Saat Ini:** Audit Fase 0 & Tugas Fondasi **`H0`** selesai ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Codebase `rainox28/ujianku` sudah terintegrasi, 0 CVE produksi, seluruh verifikasi (`tsc`, `lint`, `test`, `build`) lulus. Status aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z1` (Ziyad)** `🔴 REVISI` (PR #1) dan **`D1` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
 
 ---
 
@@ -31,7 +31,7 @@ flowchart LR
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
 | **Hammad (Leader)** | **`H0`** `✅ SELESAI` *(siap review `Z1`/`D1`)* | Fondasi repo, patch CVE produksi, `zod`, `dbTx`, header keamanan & kontrak tipe selesai. Berikutnya review & ACC `Z1` + `D1`, lalu buka `H1`. |
-| **Ziyad (Fitur / Backend / AI)** | **`Z1`** `🟡 SIAP DIKERJAKAN` | Perbaiki bug ekstraksi materi (`lib/exam/material.ts`) & buat API daftar/hapus materi, lalu setor ke Hammad untuk ACC sebelum lanjut `Z2`. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z1`** `🔴 REVISI` *(PR #1)* | Selesaikan 3 catatan revisi Hammad di PR #1 (`readZipEntry` streaming, `<w:br/>`/C1, `.strict()`) lalu setor ulang untuk ACC sebelum lanjut `Z2`. |
 | **Dzaki (Tampilan / UI / UX)** | **`D1`** `🟡 SIAP DIKERJAKAN` | Perbaiki layout/zoom/font, pasang token desain EduHub & buat aset SVG original jalur belajar + maskot, lalu setor ke Hammad untuk ACC sebelum lanjut `D2`. |
 
 ---
