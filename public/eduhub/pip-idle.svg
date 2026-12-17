@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" fill="none" role="img" aria-label="Pip menyapa ramah">
+  <!-- Cincin melayang tipis di bawah -->
+  <ellipse cx="80" cy="164" rx="34" ry="6" fill="#EEE9FF" stroke="#6346D9" stroke-width="2" stroke-opacity="0.35" />
+  <ellipse cx="80" cy="164" rx="20" ry="3" fill="#DADBEA" fill-opacity="0.6" />
+
+  <!-- Antena bintang emas -->
+  <path d="M80 34V22" stroke="#24243A" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M80 8L83.4 15L91 16.1L85.5 21.4L86.8 29L80 25.4L73.2 29L74.5 21.4L69 16.1L76.6 15L80 8Z" fill="#F8B83E" stroke="#24243A" stroke-width="2.5" stroke-linejoin="round" />
+
+  <!-- Tangan kiri santai -->
+  <path d="M40 96C30 98 25 107 28 115C30 120 37 121 42 117" fill="#DCD6FF" stroke="#24243A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Tangan kanan melambai -->
+  <path d="M120 94C131 85 139 74 134 65C130 59 122 61 119 69" fill="#DCD6FF" stroke="#24243A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M140 58C143 62 144 67 142 72" stroke="#6346D9" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Bodi kapsul lavender-putih membulat -->
+  <rect x="38" y="34" width="84" height="114" rx="42" fill="#DCD6FF" stroke="#24243A" stroke-width="3.5" />
+  <path d="M52 50C57 42 66 39 76 39" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-opacity="0.85" />
+
+  <!-- Wajah visor indigo tua -->
+  <rect x="49" y="50" width="62" height="40" rx="20" fill="#1E1B4B" stroke="#24243A" stroke-width="2.5" />
+
+  <!-- Mata kanan terbuka berbinar + mata kiri kedip ramah -->
+  <ellipse cx="67" cy="69" rx="5.5" ry="7" fill="#FFFFFF" />
+  <circle cx="68.5" cy="67" r="2" fill="#1E1B4B" />
+  <circle cx="65.5" cy="65.5" r="1.4" fill="#FFFFFF" />
+  <path d="M87 70C90 65 96 65 99 70" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Senyum tipis ramah -->
+  <path d="M75 79C78 82 82 82 85 79" stroke="#A99AFF" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Syal teal dengan aksen bintang putih kecil -->
+  <path d="M40 99C54 108 106 108 120 99C121 106 119 113 113 116C98 123 62 123 47 116C41 113 39 106 40 99Z" fill="#0D9488" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
+  <path d="M86 113L98 112L103 134C103.6 136.5 101.8 139 99.2 139H89.5C87.2 139 85.4 137 85.8 134.7L86 113Z" fill="#0D9488" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
+  <path d="M94 121L95.3 123.8L98.3 124.2L96.1 126.3L96.6 129.3L94 127.9L91.4 129.3L91.9 126.3L89.7 124.2L92.7 123.8L94 121Z" fill="#FFFFFF" />
+</svg>

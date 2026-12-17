@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" fill="none" role="img" aria-label="Pip beristirahat tenang">
+  <!-- Cincin melayang tipis di bawah -->
+  <ellipse cx="80" cy="164" rx="34" ry="6" fill="#EEE9FF" stroke="#6346D9" stroke-width="2" stroke-opacity="0.3" />
+  <ellipse cx="80" cy="164" rx="20" ry="3" fill="#DADBEA" fill-opacity="0.55" />
+
+  <!-- Antena bintang emas -->
+  <path d="M80 36V24" stroke="#24243A" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M80 10L83.4 17L91 18.1L85.5 23.4L86.8 31L80 27.4L73.2 31L74.5 23.4L69 18.1L76.6 17L80 10Z" fill="#F8B83E" stroke="#24243A" stroke-width="2.5" stroke-linejoin="round" />
+
+  <!-- Huruf Zzz tenang -->
+  <path d="M122 38H132L122 48H132" stroke="#6346D9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M134 26H142L134 34H142" stroke="#6346D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.75" />
+
+  <!-- Kedua tangan rileks -->
+  <path d="M40 98C31 102 27 110 30 116C33 121 38 121 42 117" fill="#DCD6FF" stroke="#24243A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M120 98C129 102 133 110 130 116C127 121 122 121 118 117" fill="#DCD6FF" stroke="#24243A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Bodi kapsul lavender-putih membulat -->
+  <rect x="38" y="36" width="84" height="114" rx="42" fill="#DCD6FF" stroke="#24243A" stroke-width="3.5" />
+  <path d="M52 52C57 44 66 41 76 41" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-opacity="0.85" />
+
+  <!-- Wajah visor indigo tua -->
+  <rect x="49" y="52" width="62" height="40" rx="20" fill="#1E1B4B" stroke="#24243A" stroke-width="2.5" />
+
+  <!-- Mata terpejam tenang -->
+  <path d="M61 70C64 75 71 75 74 70" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M86 70C89 75 96 75 99 70" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Syal teal dengan aksen bintang putih kecil -->
+  <path d="M40 101C54 110 106 110 120 101C121 108 119 115 113 118C98 125 62 125 47 118C41 115 39 108 40 101Z" fill="#0D9488" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
+  <path d="M86 115L98 114L103 136C103.6 138.5 101.8 141 99.2 141H89.5C87.2 141 85.4 139 85.8 136.7L86 115Z" fill="#0D9488" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
+  <path d="M94 123L95.3 125.8L98.3 126.2L96.1 128.3L96.6 131.3L94 129.9L91.4 131.3L91.9 128.3L89.7 126.2L92.7 125.8L94 123Z" fill="#FFFFFF" />
+</svg>

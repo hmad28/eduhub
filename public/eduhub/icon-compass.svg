@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Kompas penjelajah">
+  <circle cx="32" cy="32" r="24" fill="#EEE9FF" stroke="#24243A" stroke-width="3" />
+  <circle cx="32" cy="32" r="18" fill="#FFFFFF" stroke="#6346D9" stroke-width="2" />
+  <path d="M32 10V14M32 50V54M10 32H14M50 32H54" stroke="#24243A" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M38 26L28 28L26 38L36 36L38 26Z" fill="#F8B83E" stroke="#24243A" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M38 26L28 28L36 36L38 26Z" fill="#6346D9" />
+  <circle cx="32" cy="32" r="2.5" fill="#24243A" />
+</svg>
