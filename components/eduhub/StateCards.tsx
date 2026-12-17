@@ -75,7 +75,7 @@ export interface EmptyStateCardProps {
 }
 
 /**
- * Honest empty-state card featuring Pip and an optional actionable CTA.
+ * Honest empty-state card featuring the EduHub learning companion and an optional actionable CTA.
  */
 export function EmptyStateCard({
   title,

@@ -19,19 +19,19 @@ export interface EduMascotProps {
 }
 
 const MOOD_ASSET_MAP: Record<EduMascotMood, string> = {
-  idle: "/eduhub/pip-idle.svg",
-  thinking: "/eduhub/pip-thinking.svg",
-  encourage: "/eduhub/pip-encourage.svg",
-  celebrate: "/eduhub/pip-celebrate.svg",
-  resting: "/eduhub/pip-resting.svg",
+  idle: "/eduhub/mascot-idle.svg",
+  thinking: "/eduhub/mascot-thinking.svg",
+  encourage: "/eduhub/mascot-encourage.svg",
+  celebrate: "/eduhub/mascot-celebrate.svg",
+  resting: "/eduhub/mascot-resting.svg",
 };
 
 const MOOD_ALT_MAP: Record<EduMascotMood, string> = {
-  idle: "Pip, maskot belajar EduHub, sedang menyapa ramah",
-  thinking: "Pip, maskot belajar EduHub, sedang berpikir",
-  encourage: "Pip, maskot belajar EduHub, sedang menyemangati",
-  celebrate: "Pip, maskot belajar EduHub, sedang merayakan pencapaian",
-  resting: "Pip, maskot belajar EduHub, sedang beristirahat tenang",
+  idle: "Rubah penjelajah EduHub sedang menyapa ramah",
+  thinking: "Rubah penjelajah EduHub sedang berpikir",
+  encourage: "Rubah penjelajah EduHub sedang tersenyum menyemangati",
+  celebrate: "Rubah penjelajah EduHub sedang merayakan pencapaian",
+  resting: "Rubah penjelajah EduHub sedang beristirahat tenang",
 };
 
 const SIZE_CONFIG: Record<
@@ -44,7 +44,7 @@ const SIZE_CONFIG: Record<
 };
 
 /**
- * Displays the original Pip learning companion illustration across five moods.
+ * Displays the original EduHub explorer fox companion illustration across five moods.
  */
 export function EduMascot({
   mood = "idle",

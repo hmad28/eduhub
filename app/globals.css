@@ -101,6 +101,7 @@
   --color-eduhub-primary-pressed: var(--eduhub-primary-pressed);
   --color-eduhub-primary-soft: var(--eduhub-primary-soft);
   --color-eduhub-border: var(--eduhub-border);
+  --color-eduhub-border-strong: var(--eduhub-border-strong);
   --color-eduhub-reward-gold: var(--eduhub-reward-gold);
   --color-eduhub-success: var(--eduhub-success);
   --color-eduhub-success-soft: var(--eduhub-success-soft);
@@ -127,8 +128,8 @@
     --foreground: 222.2 84% 4.9%;
 
     /* EduHub Design Tokens (WCAG AA audited) */
-    --eduhub-background: #F7F7FF;
     --eduhub-bg: #F7F7FF;
+    --eduhub-background: var(--eduhub-bg);
     --eduhub-surface: #FFFFFF;
     --eduhub-text: #24243A;
     --eduhub-muted: #5A5D75;
@@ -136,6 +137,7 @@
     --eduhub-primary-pressed: #4830A9;
     --eduhub-primary-soft: #EEE9FF;
     --eduhub-border: #DADBEA;
+    --eduhub-border-strong: #8E90AA;
     --eduhub-reward-gold: #F8B83E;
     --eduhub-reward-gold-text: #24243A;
 
@@ -643,6 +645,7 @@
 
   .eduhub-tactile-press:active {
     transform: none !important;
+    translate: none !important;
   }
 }
 
@@ -658,4 +661,5 @@
 
 [data-reduced-motion="true"] .eduhub-tactile-press:active {
   transform: none !important;
+  translate: none !important;
 }

@@ -33,11 +33,11 @@ const VARIANT_CLASSES: Record<AdventureButtonVariant, string> = {
     "disabled:opacity-60 disabled:shadow-[0_2px_0_var(--eduhub-primary-pressed)] disabled:translate-y-0 disabled:hover:bg-[var(--eduhub-primary)]",
   ].join(" "),
   secondary: [
-    "bg-[var(--eduhub-surface)] text-[var(--eduhub-text)] border-2 border-[var(--eduhub-border)]",
+    "bg-[var(--eduhub-surface)] text-[var(--eduhub-text)] border-2 border-[var(--eduhub-border-strong)]",
     "hover:border-[var(--eduhub-primary)] hover:bg-[var(--eduhub-primary-soft)]/50",
     "active:bg-[var(--eduhub-primary-soft)]",
     "focus-visible:ring-[var(--eduhub-primary)]",
-    "disabled:opacity-55 disabled:hover:border-[var(--eduhub-border)] disabled:hover:bg-[var(--eduhub-surface)]",
+    "disabled:opacity-55 disabled:hover:border-[var(--eduhub-border-strong)] disabled:hover:bg-[var(--eduhub-surface)]",
   ].join(" "),
   ghost: [
     "bg-transparent text-[var(--eduhub-text)] border border-transparent",
@@ -93,7 +93,7 @@ export const AdventureButton = forwardRef<
       aria-busy={loading || undefined}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold leading-snug",
-        "transition-[background-color,border-color,box-shadow,transform,opacity] duration-150 ease-out",
+        "transition-[background-color,border-color,box-shadow,transform,translate,opacity] duration-150 ease-out",
         "select-none cursor-pointer disabled:cursor-not-allowed",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--eduhub-bg)]",
         VARIANT_CLASSES[variant],
