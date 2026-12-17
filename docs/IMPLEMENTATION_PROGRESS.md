@@ -46,5 +46,39 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - Belum terhubung ke database staging live pada `H0`; migrasi aditif `0006`–`0008` dan tes DB transaksi dimulai pada `H1`–`Z2`.
 
 ### Tugas Terbuka Berikutnya
-- **Ziyad:** `Z1` (`🟡 SIAP DIKERJAKAN`) — perbaiki `lib/exam/material.ts` + buat `GET/DELETE /api/materials` + `tests/material.test.ts`.
 - **Dzaki:** `D1` (`🟡 SIAP DIKERJAKAN`) — perbaiki `app/layout.tsx` + pasang token EduHub di `app/globals.css` + buat aset SVG original karakter pendamping & komponen inti di `components/eduhub/`.
+- **Hammad:** siap lanjut ke `H1` setelah `D1` selesai & di-ACC (atau lebih awal bila disepakati).
+
+---
+
+## Tugas `Z1` — Ekstraksi Materi Bersegmen & API Daftar/Hapus Materi (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-17
+- **Pemilik:** Ziyad (Fitur / Backend / AI)
+- **PR / Commit:** PR #1 (`e0fff24`, revisi `fb7a572`, merge ke `main` di `4c9b11f`)
+- **Kebutuhan / Gate terkait:** `FR-03`, `FR-18` (parsial), `T04`
+
+### Perubahan yang Diterapkan
+1. **`lib/exam/material.ts`:**
+   - Memperbaiki bug escape regex `\s` → `\\s` pada `xmlParagraphs()` sehingga teks dengan atribut `<w:t xml:space="preserve">` tidak lagi terbuang.
+   - Menambahkan ekstraksi bersegmen `extractMaterialSegments(file)` (`ExtractedMaterialResult`) untuk halaman PDF (`mergePages: false`), slide PPTX, dan paragraf DOCX beserta offset `charStart`/`charEnd` dan metadata pemotongan jujur (`totalChars`, `usedChars`, `truncated`), sembari menjaga `extractMaterialText(file)` backward-compatible untuk `/api/upload` klasik.
+   - Menambahkan `readZipEntry` berbasis streaming `entry.nodeStream("nodebuffer")` dengan batas ukuran dekompresi aktual anti-OOM (`MAX_UNZIPPED_BYTES`), pembersihan karakter kontrol C0 + C1 (`\u007F-\u009F`), serta konversi `<w:br/>`/`<a:br/>`/`<w:tab/>` menjadi run node agar tidak menempel.
+2. **`app/api/materials/route.ts`:**
+   - Menambahkan `GET /api/materials` wajib login (`401`), validasi `querySchema.strict()` (`limit` `1..100`), sortir deterministik, dan isolasi ketat `eq(materials.userId, userId)` memakai `apiOk`/`apiError` (`Cache-Control: private, no-store`).
+3. **`app/api/materials/[id]/route.ts`:**
+   - Menambahkan `DELETE /api/materials/[id]` wajib login (`401`), validasi UUID (`400`), dan penghapusan anti-IDOR `and(eq(materials.id, id), eq(materials.userId, userId))` (`404` bila tidak ada/bukan milik sendiri).
+4. **`tests/material.test.ts`:**
+   - Menambahkan 12 unit test (paragraf & offset, `xml:space="preserve"`, `<w:br/>`/`<w:tab/>`, karakter kontrol C0 & C1, slide PPTX, pemotongan `MAX_MATERIAL_CHARS`, file terlalu pendek, DOCX tanpa `word/document.xml`, arsip oversize, arsip korup, mismatch signature & format tak didukung, deteksi MIME+signature).
+
+### Hasil Verifikasi Nyata (`Z1` — Commit `fb7a572` di Node `v24.11.1`)
+
+| Perintah | Status | Ringkasan Output |
+|---|---|---|
+| `npm run typecheck` | **LULUS (exit 0)** | `tsc --noEmit` nol error |
+| `npm run lint` | **LULUS (exit 0)** | `eslint` nol error, nol warning |
+| `npm test` | **LULUS (exit 0)** | `24/24` tes lulus (`12` `material.test.ts` + `12` `select.test.ts`) |
+| `npm run build` | **LULUS (exit 0)** | Next.js `16.5.1` kompilasi sukses; `ƒ /api/materials` & `ƒ /api/materials/[id]` terkompilasi |
+
+### Catatan Lanjutan
+- Rate limiting khusus `GET`/`DELETE /api/materials` ditambahkan Hammad pada `H1` (`lib/rate-limit.ts`).
+- `Z2` tetap `🔒 TERKUNCI` sampai `D1` & `H1` disetujui Hammad.

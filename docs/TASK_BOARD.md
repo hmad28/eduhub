@@ -39,7 +39,7 @@ flowchart TD
 | Tahap | Hammad (Leader) | Ziyad (Fitur / Backend / AI) | Dzaki (Tampilan / UI / UX) |
 |---|---|---|---|
 | **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
-| **Tahap 1: Persiapan Inti** | *(Review & ACC `Z1` + `D1`)* | **`Z1`** `🔴 REVISI` — Perbaiki ekstraksi materi & API materi (PR #1: streaming zip cap, `<w:br/>`/C1, `.strict()`) | **`D1`** `🟡 SIAP DIKERJAKAN` — Perbaiki layout/font, token warna EduHub & aset SVG original |
+| **Tahap 1: Persiapan Inti** | *(Review & ACC `D1`, lalu buka `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `🟡 SIAP DIKERJAKAN` — Perbaiki layout/font, token warna EduHub & aset SVG original |
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `🔒 TERKUNCI` — Migrasi DB `0006–0008`, `lib/authz`, `proxy.ts` | **`Z2`** `🔒 TERKUNCI` — API preferensi, hadiah XP, & seed contoh petualangan demo | **`D2`** `🔒 TERKUNCI` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
 | **Tahap 3: Petualangan AI & Peta** | **`H2`** `🔒 TERKUNCI` — Review keamanan job runner & flag kuota | **`Z3`** `🔒 TERKUNCI` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🔒 TERKUNCI` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
 | **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
@@ -107,12 +107,8 @@ flowchart TD
 
 > **Catatan untuk Ziyad & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh file tampilan Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`) atau file inti Hammad (`lib/db/schema.ts`, `lib/auth.ts`, `package.json`).
 
-### Tugas `Z1` — Perbaiki Ekstraksi Materi & Buat API Materi
-- **Status:** `🔴 REVISI` *(review Hammad atas PR #1 `e0fff24` — 2026-12-15)*
-- **Catatan Revisi dari Hammad (kerjakan di branch PR #1 yang sama lalu setor ulang):**
-  1. `lib/exam/material.ts` (`readZipEntry`): ganti `entry.async("uint8array")` ke streaming `entry.nodeStream("nodebuffer")`, hitung byte per chunk, dan langsung `stream.destroy()` + tolak `MaterialError` saat melewati `MAX_UNZIPPED_BYTES - budget.used` + tambah 1 unit test batas dekompresi ZIP.
-  2. `lib/exam/material.ts` (`xmlParagraphs` & `cleanText`): ganti `<w:br/>`/`<a:br/>` dan `<w:tab/>` ke `<${run}>\n</${run}>` / `<${run}>\t</${run}>` sebelum `matchAll` (plus unit test), dan perluas regex karakter kontrol ke `\u007F-\u009F` (rentang C1).
-  3. `app/api/materials/route.ts`: tambahkan `.strict()` pada `querySchema` agar parameter query asing ditolak `400 INVALID_INPUT`.
+### Tugas `Z1` — Perbaiki Ekstraksi Materi & Buat API Materi *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #1 merge `4c9b11f` — 2026-12-17; menunggu `D1` & `H1` sebelum `Z2` dibuka)*
 - **Branch:** `feat/ziyad-z1-materi`
 - **Tujuan:** Memperbaiki bug pembacaan DOCX/PPTX, menyimpan nomor halaman/slide untuk sitasi sumber, dan memberi API daftar/hapus materi milik sendiri.
 - **File yang dikerjakan:** `lib/exam/material.ts`, `app/api/materials/route.ts`, `app/api/materials/[id]/route.ts`, `tests/material.test.ts`
@@ -125,10 +121,10 @@ flowchart TD
 - **Larangan anti-slop:** Jangan pakai `as any`, jangan bocorkan materi user lain, jangan simpan file mentah.
 - **Bukti setor ke Hammad:** Output `npm test`, `npx tsc --noEmit`, `npm run lint`, dan `npm run build` semuanya lulus.
 - **Checklist ACC Hammad:**
-  - [ ] Hanya menyentuh file milik Ziyad
-  - [ ] Bug XML `\s` teruji lewat unit test nyata
-  - [ ] Validasi UUID & kepemilikan `GET`/`DELETE /api/materials` lolos
-  - [ ] `tsc`, `lint`, `test`, `build` lulus
+  - [x] Hanya menyentuh file milik Ziyad
+  - [x] Bug XML `\s` teruji lewat unit test nyata (plus streaming ZIP anti-OOM, `<w:br/>`/`<w:tab/>`, C1 `\u007F-\u009F`)
+  - [x] Validasi UUID, `.strict()`, & kepemilikan `GET`/`DELETE /api/materials` lolos
+  - [x] `tsc`, `lint`, `test` (`24/24`), `build` lulus
 
 ### Tugas `Z2` — API Profil/Preferensi, Hadiah XP & Seed Contoh Petualangan Demo
 - **Status:** `🔒 TERKUNCI` *(menunggu `Z1` & `H1` disetujui Hammad)*
