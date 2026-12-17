@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Buku pelajaran">
+  <path d="M10 18C10 15.8 11.8 14 14 14H28C30.2 14 32 15.8 32 18V49C30 47.4 27.5 46.5 24.5 46.5H14C11.8 46.5 10 44.7 10 42.5V18Z" fill="#EEE9FF" stroke="#24243A" stroke-width="2.8" stroke-linejoin="round" />
+  <path d="M54 18C54 15.8 52.2 14 50 14H36C33.8 14 32 15.8 32 18V49C34 47.4 36.5 46.5 39.5 46.5H50C52.2 46.5 54 44.7 54 42.5V18Z" fill="#FFFFFF" stroke="#24243A" stroke-width="2.8" stroke-linejoin="round" />
+  <path d="M16 23H26M16 30H26M38 23H48M38 30H45" stroke="#6346D9" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M40 37H48" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M18 14V25L21 22.5L24 25V14" fill="#F8B83E" stroke="#24243A" stroke-width="2" stroke-linejoin="round" />
+</svg>

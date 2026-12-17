@@ -1,19 +1,16 @@
 /* app/globals.css */
 
-/* 1. FONT IMPORTS (WAJIB PALING ATAS) */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
-/* 2. TAILWIND IMPORT */
+/* 1. TAILWIND IMPORT */
 @import "tailwindcss";
 
-/* 3. THEME CONFIGURATION */
+/* 2. THEME CONFIGURATION */
 @theme {
-  /* Font Family */
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-heading: "Outfit", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
+  /* Font Family (next/font variables + legacy fallbacks) */
+  --font-display: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-heading: var(--font-plus-jakarta-sans), "Outfit", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "DM Sans", system-ui, sans-serif;
   --font-serif: "Crimson Pro", Georgia, serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Colors: Primary - Modern Indigo */
   --color-primary-50: #eef2ff;
@@ -94,11 +91,75 @@
   }
 }
 
+/* 3. EDUHUB SEMANTIC TOKENS (Tailwind CSS 4) */
+@theme inline {
+  --color-eduhub-bg: var(--eduhub-bg);
+  --color-eduhub-surface: var(--eduhub-surface);
+  --color-eduhub-text: var(--eduhub-text);
+  --color-eduhub-muted: var(--eduhub-muted);
+  --color-eduhub-primary: var(--eduhub-primary);
+  --color-eduhub-primary-pressed: var(--eduhub-primary-pressed);
+  --color-eduhub-primary-soft: var(--eduhub-primary-soft);
+  --color-eduhub-border: var(--eduhub-border);
+  --color-eduhub-border-strong: var(--eduhub-border-strong);
+  --color-eduhub-reward-gold: var(--eduhub-reward-gold);
+  --color-eduhub-success: var(--eduhub-success);
+  --color-eduhub-success-soft: var(--eduhub-success-soft);
+  --color-eduhub-warning: var(--eduhub-warning);
+  --color-eduhub-warning-soft: var(--eduhub-warning-soft);
+  --color-eduhub-danger: var(--eduhub-danger);
+  --color-eduhub-danger-soft: var(--eduhub-danger-soft);
+  --color-eduhub-unit-indigo: var(--eduhub-unit-indigo);
+  --color-eduhub-unit-indigo-soft: var(--eduhub-unit-indigo-soft);
+  --color-eduhub-unit-emerald: var(--eduhub-unit-emerald);
+  --color-eduhub-unit-emerald-soft: var(--eduhub-unit-emerald-soft);
+  --color-eduhub-unit-amber: var(--eduhub-unit-amber);
+  --color-eduhub-unit-amber-soft: var(--eduhub-unit-amber-soft);
+  --color-eduhub-unit-sky: var(--eduhub-unit-sky);
+  --color-eduhub-unit-sky-soft: var(--eduhub-unit-sky-soft);
+  --color-eduhub-unit-rose: var(--eduhub-unit-rose);
+  --color-eduhub-unit-rose-soft: var(--eduhub-unit-rose-soft);
+}
+
 /* 4. BASE STYLES */
 @layer base {
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
+
+    /* EduHub Design Tokens (WCAG AA audited) */
+    --eduhub-bg: #F7F7FF;
+    --eduhub-background: var(--eduhub-bg);
+    --eduhub-surface: #FFFFFF;
+    --eduhub-text: #24243A;
+    --eduhub-muted: #5A5D75;
+    --eduhub-primary: #6346D9;
+    --eduhub-primary-pressed: #4830A9;
+    --eduhub-primary-soft: #EEE9FF;
+    --eduhub-border: #DADBEA;
+    --eduhub-border-strong: #8E90AA;
+    --eduhub-reward-gold: #F8B83E;
+    --eduhub-reward-gold-text: #24243A;
+
+    /* Status Tokens */
+    --eduhub-success: #167A4B;
+    --eduhub-success-soft: #E5F8EB;
+    --eduhub-warning: #8B530C;
+    --eduhub-warning-soft: #FFF1D8;
+    --eduhub-danger: #B52E47;
+    --eduhub-danger-soft: #FFE8EC;
+
+    /* 5 Unit Accents (WCAG AA >= 4.5:1) */
+    --eduhub-unit-indigo: #6346D9;
+    --eduhub-unit-indigo-soft: #EEE9FF;
+    --eduhub-unit-emerald: #167A4B;
+    --eduhub-unit-emerald-soft: #E5F8EB;
+    --eduhub-unit-amber: #8B530C;
+    --eduhub-unit-amber-soft: #FFF1D8;
+    --eduhub-unit-sky: #0369A1;
+    --eduhub-unit-sky-soft: #E0F2FE;
+    --eduhub-unit-rose: #B52E47;
+    --eduhub-unit-rose-soft: #FFE8EC;
   }
 
   * {
@@ -565,4 +626,40 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* ===== REDUCED MOTION SUPPORT ===== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .eduhub-tactile-press:active {
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
+[data-reduced-motion="true"],
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reduced-motion="true"] .eduhub-tactile-press:active {
+  transform: none !important;
+  translate: none !important;
 }
