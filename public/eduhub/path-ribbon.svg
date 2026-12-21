@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" fill="none" role="img" aria-label="Pita jalur petualangan belajar">
+  <path d="M18 92C68 92 78 28 134 28C190 28 192 92 246 92C278 92 292 66 304 44" stroke="#EEE9FF" stroke-width="24" stroke-linecap="round" />
+  <path d="M18 92C68 92 78 28 134 28C190 28 192 92 246 92C278 92 292 66 304 44" stroke="#6346D9" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10" />
+  <circle cx="24" cy="92" r="9" fill="#0D9488" stroke="#24243A" stroke-width="2.5" />
+  <circle cx="134" cy="28" r="9" fill="#F8B83E" stroke="#24243A" stroke-width="2.5" />
+  <circle cx="246" cy="92" r="9" fill="#6346D9" stroke="#24243A" stroke-width="2.5" />
+  <path d="M304 30L306.8 35.8L313.2 36.7L308.6 41.2L309.7 47.6L304 44.6L298.3 47.6L299.4 41.2L294.8 36.7L301.2 35.8L304 30Z" fill="#F8B83E" stroke="#24243A" stroke-width="2" stroke-linejoin="round" />
+</svg>

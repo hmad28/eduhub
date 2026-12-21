@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Medali capaian">
+  <path d="M22 10H30L33 24H25L22 10Z" fill="#6346D9" stroke="#24243A" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M42 10H34L31 24H39L42 10Z" fill="#0D9488" stroke="#24243A" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="32" cy="39" r="16" fill="#F8B83E" stroke="#24243A" stroke-width="3" />
+  <circle cx="32" cy="39" r="11.5" fill="#FFF1D8" stroke="#8B530C" stroke-width="1.6" />
+  <path d="M32 31L34.4 35.9L39.8 36.7L35.9 40.5L36.8 45.9L32 43.3L27.2 45.9L28.1 40.5L24.2 36.7L29.6 35.9L32 31Z" fill="#F8B83E" stroke="#24243A" stroke-width="1.8" stroke-linejoin="round" />
+</svg>
