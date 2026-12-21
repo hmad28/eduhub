@@ -39,8 +39,8 @@ flowchart TD
 | Tahap | Hammad (Leader) | Ziyad (Fitur / Backend / AI) | Dzaki (Tampilan / UI / UX) |
 |---|---|---|---|
 | **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
-| **Tahap 1: Persiapan Inti** | *(Review & ACC `D1`, lalu buka `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `🟡 SIAP DIKERJAKAN` — Perbaiki layout/font, token warna EduHub & aset SVG original |
-| **Tahap 2: Fondasi & Data Demo** | **`H1`** `🔒 TERKUNCI` — Migrasi DB `0006–0008`, `lib/authz`, `proxy.ts` | **`Z2`** `🔒 TERKUNCI` — API preferensi, hadiah XP, & seed contoh petualangan demo | **`D2`** `🔒 TERKUNCI` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
+| **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
+| **Tahap 2: Fondasi & Data Demo** | **`H1`** `🟡 SIAP DIKERJAKAN` — Migrasi DB `0006–0008`, `lib/authz`, `proxy.ts` | **`Z2`** `🔒 TERKUNCI` — API preferensi, hadiah XP, & seed contoh petualangan demo | **`D2`** `🔒 TERKUNCI` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
 | **Tahap 3: Petualangan AI & Peta** | **`H2`** `🔒 TERKUNCI` — Review keamanan job runner & flag kuota | **`Z3`** `🔒 TERKUNCI` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🔒 TERKUNCI` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
 | **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
 | **Tahap 5: Kelas & Guru** | **`H4`** `🔒 TERKUNCI` — Audit IDOR lintas kelas & keamanan undangan | **`Z5`** `🔒 TERKUNCI` — API Kelas, Kode Undangan, Publikasi Guru, Progres & Hapus | **`D5`** `🔒 TERKUNCI` — Teacher Studio, Gabung Kelas, Editor Draft & Dashboard Kelas |
@@ -64,7 +64,7 @@ flowchart TD
   7. Pastikan `npx tsc --noEmit`, `npm run lint`, `npm test`, dan `npm run build` semuanya **LULUS**, merge ke `main`, lalu ubah status `H0` jadi `✅ DISETUJUI HAMMAD` dan buka kunci `Z1` & `D1`.
 
 ### Tugas `H1` — Migrasi Database Aditif, Otorisasi Guru & Proxy Rute
-- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z1` & `D1` disetujui)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(terbuka setelah `Z1` & `D1` disetujui)*
 - **Membuka kunci:** `Z2` (Ziyad) dan `D2` (Dzaki)
 - **Langkah kerja konkret:**
   1. Buat migrasi aditif `0006`–`0008` di `lib/db/schema.ts` & `lib/db/migrations/` sesuai `docs/09_DATABASE.md` (nol perubahan destruktif ke tabel UjianKu lama).
@@ -108,7 +108,7 @@ flowchart TD
 > **Catatan untuk Ziyad & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh file tampilan Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`) atau file inti Hammad (`lib/db/schema.ts`, `lib/auth.ts`, `package.json`).
 
 ### Tugas `Z1` — Perbaiki Ekstraksi Materi & Buat API Materi *(Selesai)*
-- **Status:** `✅ DISETUJUI HAMMAD` *(PR #1 merge `4c9b11f` — 2026-12-17; menunggu `D1` & `H1` sebelum `Z2` dibuka)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #1 merge `4c9b11f` — 2026-12-17; menunggu `H1` sebelum `Z2` dibuka)*
 - **Branch:** `feat/ziyad-z1-materi`
 - **Tujuan:** Memperbaiki bug pembacaan DOCX/PPTX, menyimpan nomor halaman/slide untuk sitasi sumber, dan memberi API daftar/hapus materi milik sendiri.
 - **File yang dikerjakan:** `lib/exam/material.ts`, `app/api/materials/route.ts`, `app/api/materials/[id]/route.ts`, `tests/material.test.ts`
@@ -211,8 +211,8 @@ flowchart TD
 
 > **Catatan untuk Dzaki & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh rute API Ziyad (`app/api/**`, `lib/ai/**`, `lib/assessment/**`) atau file inti Hammad (`lib/db/**`, `lib/auth.ts`, `package.json`). Selalu sertakan **alasan 1 baris** di PR untuk pilihan warna, layout, dan animasi utama (`anti-slop`).
 
-### Tugas `D1` — Perbaiki Fondasi Layout, Token Desain EduHub & Aset SVG Original
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `H0` lulus)*
+### Tugas `D1` — Perbaiki Fondasi Layout, Token Desain EduHub & Aset SVG Original *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #2 merge `fa183bb` — 2026-12-21; menunggu `H1` sebelum `D2` dibuka)*
 - **Branch:** `feat/dzaki-d1-design-system`
 - **Tujuan:** Menyiapkan identitas visual original EduHub yang ceria, bernuansa petualangan/fantasi ringan bergaya jalur belajar Duolingo, dan bersifat umum untuk semua mapel SD/SMP/SMA sesuai UjianKu (tidak menjerumus ke tema cyber/IT) tanpa merusak tampilan UjianKu klasik.
 - **File yang dikerjakan:** `app/layout.tsx`, `app/globals.css`, `public/eduhub/**`, `components/eduhub/EduMascot.tsx`, `components/eduhub/AdventureButton.tsx`, `components/eduhub/StateCards.tsx`
@@ -224,13 +224,13 @@ flowchart TD
 - **Larangan anti-slop:** Jangan pakai gradasi ungu-pink neon generik, jangan buat tombol mati, cek kontras minimal 4.5:1.
 - **Bukti setor ke Hammad:** Screenshot komponen di layar `360px` dan `1440px`, alasan desain 1 baris, dan hasil `npx tsc --noEmit` + `npm run lint` + `npm run build` lulus.
 - **Checklist ACC Hammad:**
-  - [ ] Hanya menyentuh file milik Dzaki
-  - [ ] Halaman UjianKu lama (`/exam/setup`, `/dashboard`) tampilannya tidak rusak
-  - [ ] Maskot & aset 100% SVG original ringan
-  - [ ] Kontras, zoom mobile, & `prefers-reduced-motion` lulus
+  - [x] Hanya menyentuh file milik Dzaki (15 file: `app/layout.tsx`, `app/globals.css`, `components/eduhub/**`, `public/eduhub/**`)
+  - [x] Halaman UjianKu lama (`/exam/setup`, `/dashboard`) aman (kelas CSS lama utuh & build lulus; cek visual dev server disarankan saat `D2`)
+  - [x] Maskot & aset 100% SVG original ringan (Rubah Penjelajah non-robot + 5 ikon/pita jalur)
+  - [x] Kontras WCAG AA, zoom mobile, & `prefers-reduced-motion` lulus hingga CSS produksi (`.next/static/chunks/0s7-1es0370i9.css`)
 
 ### Tugas `D2` — Landing Page EduHub, Shell Belajar `/learn` & Halaman `/settings`
-- **Status:** `🔒 TERKUNCI` *(menunggu `D1` & `H1` disetujui Hammad)*
+- **Status:** `🔒 TERKUNCI` *(menunggu `H1` disetujui Hammad)*
 - **Branch:** `feat/dzaki-d2-landing-dan-learn-home`
 - **Tujuan:** Membangun wajah utama EduHub yang jujur, ceria, dan langsung terhubung ke data nyata (memakai hook `useMe` dari `Z2`).
 - **File yang dikerjakan:** `app/page.tsx`, `app/learn/layout.tsx`, `app/learn/page.tsx`, `app/settings/page.tsx`, `components/eduhub/AppShell.tsx`, `components/eduhub/WorldCard.tsx`, `components/eduhub/RewardPill.tsx`, `components/eduhub/ProgressBar.tsx`

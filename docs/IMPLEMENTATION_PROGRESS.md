@@ -81,4 +81,46 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 
 ### Catatan Lanjutan
 - Rate limiting khusus `GET`/`DELETE /api/materials` ditambahkan Hammad pada `H1` (`lib/rate-limit.ts`).
-- `Z2` tetap `🔒 TERKUNCI` sampai `D1` & `H1` disetujui Hammad.
+- `Z2` tetap `🔒 TERKUNCI` sampai `H1` disetujui Hammad.
+
+---
+
+## Tugas `D1` — Fondasi Layout, Token Desain EduHub & Aset SVG Original (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-21
+- **Pemilik:** Dzaki (Tampilan / UI / UX)
+- **PR / Commit:** PR #2 (`e7fd757`, revisi `6ba4148`, `05013bd`, merge ke `main` di `fa183bb`)
+- **Kebutuhan / Gate terkait:** Identitas visual universal (`Q06`), aksesibilitas dasar (WCAG 1.4.4, 1.4.11, `prefers-reduced-motion`)
+
+### Perubahan yang Diterapkan
+1. **`app/layout.tsx`:**
+   - Menghapus `maximumScale: 1` dan `userScalable: false` agar pinch-zoom aktif (WCAG 1.4.4).
+   - Memuat `Plus_Jakarta_Sans` & `Inter` via `next/font/google` (`display: "swap"`) dan memperbarui `themeColor` ke `#6346D9`.
+2. **`app/globals.css`:**
+   - Menghapus `@import url('https://fonts.googleapis.com/...')` yang memblokir render.
+   - Menambahkan token semantik EduHub (`@theme inline` + `:root`), 5 aksen unit (`indigo`, `emerald`, `amber`, `sky`, `rose`), alias `--eduhub-background: var(--eduhub-bg)`, dan `--eduhub-border-strong: #8587A1` (`3.51:1` di `#FFFFFF`, `3.30:1` di `#F7F7FF`).
+   - Mempertahankan seluruh kelas CSS UjianKu lama (`/exam/*`, `/dashboard`).
+   - Menambahkan blok `@media (prefers-reduced-motion: reduce)` dan `[data-reduced-motion="true"]` dengan `--tw-translate-x: 0px !important; --tw-translate-y: 0px !important; transform: none !important;` agar lolos minifikasi LightningCSS di build produksi Tailwind v4.
+3. **`public/eduhub/**`:**
+   - Mengganti drone/robot cyber `pip-*.svg` (revisi `Q06`) dengan 5 SVG original karakter Rubah Penjelajah universal bersyal (`mascot-idle.svg`, `mascot-thinking.svg`, `mascot-encourage.svg`, `mascot-celebrate.svg`, `mascot-resting.svg`) — warna syal konsisten indigo `#6346D9`, garis `#167A4B`, pin bintang emas `#F8B83E`.
+   - Menambahkan 5 SVG petualangan statis original (`icon-book.svg`, `icon-compass.svg`, `icon-flag.svg`, `icon-medal.svg`, `path-ribbon.svg`) bebas `<script>`/`foreignObject`/URL luar.
+4. **`components/eduhub/**`:**
+   - `AdventureButton.tsx`: tombol taktil `primary`/`secondary`/`ghost`/`destructive`, target sentuh `>=44px`, fokus keyboard jelas, `aria-busy`, transisi termasuk `translate`, dan border `secondary` memakai `--eduhub-border-strong`.
+   - `EduMascot.tsx`: komponen `next/image` `unoptimized` untuk 5 ekspresi rubah penjelajah + opsi `decorative`.
+   - `StateCards.tsx`: kartu `LoadingStateCard` (`role="status"`), `EmptyStateCard`, dan `ErrorStateCard` (`role="alert"` + tombol Coba Lagi).
+
+### Hasil Verifikasi Nyata (`D1` — Commit `05013bd` di Node `v24.11.1`)
+
+| Perintah / Cek | Status | Ringkasan Output |
+|---|---|---|
+| `npm run typecheck` | **LULUS (exit 0)** | `tsc --noEmit` nol error |
+| `npm run lint` | **LULUS (exit 0)** | `eslint` nol error, nol warning |
+| `npm test` | **LULUS (exit 0)** | `24/24` tes lulus (`12` `material.test.ts` + `12` `select.test.ts`) |
+| `npm run build` | **LULUS (exit 0)** | Next.js `16.5.1` (Turbopack) kompilasi sukses, `13/13` halaman statis dibangun |
+| Cek CSS produksi (`.next/static/chunks/0s7-1es0370i9.css`) | **LULUS** | Kedua blok `.eduhub-tactile-press:active` memuat `--tw-translate-x:0px!important;--tw-translate-y:0px!important;transform:none!important` dan `--eduhub-border-strong:#8587a1` |
+| Audit kontras WCAG | **LULUS** | Pasangan teks `4.84:1`–`15.12:1` (AA); `--eduhub-border-strong` `3.51:1` (`#FFFFFF`) & `3.30:1` (`#F7F7FF`) (1.4.11) |
+
+### Keterbatasan yang Diketahui
+- Audit screenshot visual langsung (`360px` & `1440px`) serta regresi visual `/exam/setup` & `/dashboard` tidak dijalankan otomatis di lingkungan CLI; cek visual penuh dilanjutkan pada `D2` & `D6`.
+- `metadata.title` & `metadata.description` di `app/layout.tsx` masih menyebut `"UjianKu"` dan diperbarui saat `D2`.
+- `Z2` dan `D2` tetap `🔒 TERKUNCI` sampai **`H1`** (`🟡 SIAP DIKERJAKAN`) disetujui Hammad.
