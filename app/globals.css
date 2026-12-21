@@ -137,7 +137,7 @@
     --eduhub-primary-pressed: #4830A9;
     --eduhub-primary-soft: #EEE9FF;
     --eduhub-border: #DADBEA;
-    --eduhub-border-strong: #8E90AA;
+    --eduhub-border-strong: #8587A1;
     --eduhub-reward-gold: #F8B83E;
     --eduhub-reward-gold-text: #24243A;
 
@@ -644,8 +644,9 @@
   }
 
   .eduhub-tactile-press:active {
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
     transform: none !important;
-    translate: none !important;
   }
 }
 
@@ -660,6 +661,7 @@
 }
 
 [data-reduced-motion="true"] .eduhub-tactile-press:active {
+  --tw-translate-x: 0px !important;
+  --tw-translate-y: 0px !important;
   transform: none !important;
-  translate: none !important;
 }

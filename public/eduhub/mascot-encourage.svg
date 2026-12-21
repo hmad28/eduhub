@@ -48,9 +48,9 @@
   <ellipse cx="80" cy="75" rx="4.5" ry="3.2" fill="#24243A" />
   <path d="M71 83C75 89 85 89 89 83" stroke="#24243A" stroke-width="2.6" stroke-linecap="round" />
 
-  <!-- Syal penjelajah teal-indigo dengan pin bintang emas -->
-  <path d="M46 95C60 104 100 104 114 95C116 102 113 109 107 112C93 118 67 118 53 112C47 109 44 102 46 95Z" fill="#167A4B" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
-  <path d="M84 109L97 108L102 132C102.5 134.5 100.6 137 98 137H88C85.6 137 83.8 134.9 84.1 132.5L84 109Z" fill="#167A4B" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
-  <path d="M84.3 128H101.2" stroke="#6346D9" stroke-width="4" stroke-linecap="round" />
+  <!-- Syal penjelajah indigo dengan aksen teal dan pin bintang emas -->
+  <path d="M46 95C60 104 100 104 114 95C116 102 113 109 107 112C93 118 67 118 53 112C47 109 44 102 46 95Z" fill="#6346D9" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
+  <path d="M84 109L97 108L102 132C102.5 134.5 100.6 137 98 137H88C85.6 137 83.8 134.9 84.1 132.5L84 109Z" fill="#6346D9" stroke="#24243A" stroke-width="3" stroke-linejoin="round" />
+  <path d="M84.3 128H101.2" stroke="#167A4B" stroke-width="4" stroke-linecap="round" />
   <path d="M92 114L93.4 117L96.7 117.5L94.3 119.8L94.9 123L92 121.5L89.1 123L89.7 119.8L87.3 117.5L90.6 117L92 114Z" fill="#F8B83E" stroke="#24243A" stroke-width="1.4" stroke-linejoin="round" />
 </svg>
