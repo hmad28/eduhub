@@ -124,3 +124,47 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - Audit screenshot visual langsung (`360px` & `1440px`) serta regresi visual `/exam/setup` & `/dashboard` tidak dijalankan otomatis di lingkungan CLI; cek visual penuh dilanjutkan pada `D2` & `D6`.
 - `metadata.title` & `metadata.description` di `app/layout.tsx` masih menyebut `"UjianKu"` dan diperbarui saat `D2`.
 - `Z2` dan `D2` tetap `🔒 TERKUNCI` sampai **`H1`** (`🟡 SIAP DIKERJAKAN`) disetujui Hammad.
+
+---
+
+## Tugas `H1` — Migrasi Database Aditif `0006`–`0008`, Otorisasi DB & Proxy Rute (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-21
+- **Pemilik:** Hammad (Leader)
+- **Kebutuhan / Gate terkait:** `09_DATABASE.md`, `11_SECURITY_PRIVACY.md`, prasyarat `Z2` & `D2`
+
+### Perubahan yang Diterapkan
+1. **Migrasi aditif Drizzle `0006`–`0008` (`lib/db/schema.ts`, `lib/db/migrations/`):**
+   - `0006_eduhub_foundation.sql`: `user_capabilities`, `user_preferences`, `source_snapshots`, `generation_jobs`, `audit_events`.
+   - `0007_eduhub_adventures.sql`: `adventures`, `adventure_versions`, `topics`, `topic_edges`, `nodes`, `items`, `node_items`, `issue_reports`, serta FK `generation_jobs.adventure_id` & `generation_jobs.result_version_id`.
+   - `0008_eduhub_learning_classrooms.sql`: `classrooms`, `class_invites` (unik digest + 1 kode aktif per kelas), `class_memberships`, `class_publications`, `learning_contexts` (CHECK mode + partial unique index + composite FK `(version_id, publication_id)`), `recovery_missions`, `activity_sessions` (CHECK XOR target + unik `(context_id, request_key)` + partial unique `legacy_exam_id`), `activity_item_results`, `node_progress`, `topic_evidence`, `xp_ledger`, `learning_days`.
+   - Nol perubahan destruktif terhadap 9 tabel UjianKu lama; seluruh tabel baru memakai `timestamptz`, `date` (streak lokal), `jsonb`, `CHECK`, dan composite FK lintas versi.
+   - `issue_reports_version_item_fk` diset `ON DELETE CASCADE` (bukan `SET NULL` karena `version_id` `NOT NULL`).
+2. **Guard otorisasi DB (`lib/authz/`):**
+   - `lib/authz/errors.ts`: `AuthzError`, `isValidUuid`, `safeInternalRedirectPath` (anti open-redirect).
+   - `lib/authz/policy.ts`: evaluator kebijakan murni (tanpa I/O DB) untuk kapabilitas guru, keanggotaan kelas aktif/cabut/arsip, pemilik kelas, dan konteks belajar pribadi vs kelas.
+   - `lib/authz/index.ts`: guard langsung ke DB (`hasCapability`, `requireTeacherCapability`, `getActiveClassroomMembership`, `requireClassroomMember`, `requireClassroomOwner`, `requireLearningContextAccess`, `authzErrorResponse`) yang kompatibel dengan `db` maupun `tx` (`DbTx`).
+3. **Rate limit & proteksi rute (`lib/rate-limit.ts`, `lib/auth.ts`, `proxy.ts`):**
+   - `lib/rate-limit.ts`: menambah `extractClientIpFromHeaders(headers)` dan batas `loginPerIp` (`30/15m`), `materialsRead` (`60/m`), `materialsWrite` (`20/j`), `adventureGenerate` (`10/j`), `classJoin` (`10/15m`), `activitySubmit` (`120/j`), `issueReport` (`20/j`).
+   - `lib/auth.ts`: memasang rate limit IP `login-ip:${ip}` sebelum kueri DB pada `Credentials.authorize`.
+   - `proxy.ts`: melindungi `/dashboard`, `/learn`, `/teacher`, `/settings` (dengan redirect `/login?next=<path-aman>`). Redirect default pasca-login tetap `/dashboard` sampai rute `/learn` dibuat di `D2`.
+4. **Unit test (`tests/authz.test.ts`):**
+   - Menambah 6 unit test (validasi UUID, anti open-redirect, kapabilitas guru, anggota dicabut/arsip, pemilik kelas, dan isolasi konteks belajar pribadi vs kelas).
+
+### Hasil Verifikasi Nyata (`H1`)
+
+| Perintah / Cek | Status | Ringkasan Output |
+|---|---|---|
+| `drizzle-kit migrate` (Neon PostgreSQL `18.7`) | **LULUS (exit 0)** | `9` migrasi (`0000`–`0008`) terpasang pada DB kosong; `34` tabel `public` terbentuk |
+| Smoke transaksi `neon-serverless` `Pool` (rollback) | **LULUS** | `capCheckFailed: true`, `skipLockedOk: true`, `ctxCheckFailed: true`, `dupPersonalFailed: true`, `crossVerFailed: true`, `LEFTOVER_SMOKE_ROWS: 0` |
+| `npm run typecheck` | **LULUS (exit 0)** | `tsc --noEmit` nol error |
+| `npm run lint` | **LULUS (exit 0)** | `eslint` nol error, nol warning |
+| `npm test` | **LULUS (exit 0)** | `30/30` tes lulus (`6` `authz` + `12` `material` + `12` `select`) |
+| `npm run build` | **LULUS (exit 0)** | Next.js `16.5.1` (Turbopack) sukses, `13/13` halaman statis, `ƒ Proxy (Middleware)` |
+
+### Permintaan Serah Terima Antarmuka (Interface Handoff Request) & Catatan
+- **Ziyad (`Z2`, pemilik `app/api/materials/**`):** sambungkan `limitCaller(request, "materialsRead", userId)` pada `GET /api/materials` dan `limitCaller(request, "materialsWrite", userId)` pada `DELETE /api/materials/[id]`.
+- **Dzaki (`D2`, pemilik login/register UI):** arahkan redirect default pasca-login ke `/learn` setelah halaman `/learn` tersedia; selaraskan dengan `proxy.ts`.
+- **Keterbatasan jujur:** smoke klik browser `/exam/*` & `/dashboard` terhadap server hidup belum dijalankan di CLI; `.env.local` tidak dibuat otomatis oleh agent agar kredensial tetap terkelola di luar disk repo.
+- **Keputusan UploadThing (`Q13` diperbarui 2026-12-21):** Hammad menyetujui pemakaian UploadThing untuk **seluruh** media/avatar & file materi unggahan (PDF/DOCX/PPTX `<=10MB`) dengan kontrol keamanan penuh (akses privat/signed URL, middleware auth, MIME+magic-bytes, sinkron hapus `UTApi.deleteFiles`). Pemasangan dependensi `uploadthing`, migrasi aditif `0009` (`storage_key` nullable), dan route `/api/uploadthing` dikerjakan terpisah setelah `H1` & rotasi kredensial.
+- **Tugas terbuka berikutnya:** **`Z2`** (Ziyad) dan **`D2`** (Dzaki) dibuka (`🟡 SIAP DIKERJAKAN`).

@@ -19,13 +19,26 @@ export const LIMITS = {
   register: { guest: { max: 5, windowSec: 3600 } },
   // Password guesses per account, counted whether or not they succeed.
   loginPerEmail: { max: 10, windowSec: 900 },
+  // Password guesses per client IP to slow spraying across multiple accounts.
+  loginPerIp: { max: 30, windowSec: 900 },
+  // EduHub action quotas (wired in Z2–Z5 routes).
+  materialsRead: { user: { max: 60, windowSec: 60 } },
+  materialsWrite: { user: { max: 20, windowSec: 3600 } },
+  adventureGenerate: { user: { max: 10, windowSec: 3600 } },
+  classJoin: { user: { max: 10, windowSec: 900 } },
+  activitySubmit: { user: { max: 120, windowSec: 3600 } },
+  issueReport: { user: { max: 20, windowSec: 3600 } },
 } as const;
 
-export function clientIp(request: NextRequest): string {
+export function extractClientIpFromHeaders(headers: Headers): string {
   // On Vercel the first x-forwarded-for hop is set by the platform; self-hosted setups must
   // put a proxy in front that overwrites this header, or the IP limit can be spoofed.
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip") || "unknown";
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+export function clientIp(request: NextRequest): string {
+  return extractClientIpFromHeaders(request.headers);
 }
 
 export function callerKey(request: NextRequest, userId: string | null | undefined) {

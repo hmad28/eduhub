@@ -1,27 +1,50 @@
-// middleware.ts
+// proxy.ts
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { safeInternalRedirectPath } from "@/lib/authz/errors";
+
+const PROTECTED_PREFIXES = ["/dashboard", "/learn", "/teacher", "/settings"] as const;
+
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
 
 export default auth((req) => {
   const isLoggedIn = !!req.auth;
-  const isAuthPage =
-    req.nextUrl.pathname.startsWith("/login") ||
-    req.nextUrl.pathname.startsWith("/register");
-  const isDashboard = req.nextUrl.pathname.startsWith("/dashboard");
+  const { pathname, search } = req.nextUrl;
+  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register");
 
-  // Redirect logged-in users away from auth pages
+  // Redirect logged-in users away from auth pages (/learn replaces /dashboard once D2 lands).
   if (isAuthPage && isLoggedIn) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
-  // Protect dashboard routes
-  if (isDashboard && !isLoggedIn) {
-    return NextResponse.redirect(new URL("/login", req.url));
+  // Protect authenticated EduHub & classic dashboard routes.
+  if (isProtectedPath(pathname) && !isLoggedIn) {
+    const loginUrl = new URL("/login", req.url);
+    const nextPath = safeInternalRedirectPath(`${pathname}${search}`, "");
+    if (nextPath) {
+      loginUrl.searchParams.set("next", nextPath);
+    }
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: [
+    "/dashboard",
+    "/dashboard/:path*",
+    "/learn",
+    "/learn/:path*",
+    "/teacher",
+    "/teacher/:path*",
+    "/settings",
+    "/settings/:path*",
+    "/login",
+    "/register",
+  ],
 };

@@ -10,7 +10,7 @@ Pengunjung melihat halaman landing dan latihan tamu yang sudah didukung. Pelajar
 |---|---|---|
 | FR-01 | Sebagai pengunjung saya memahami produk dan bisa mulai | Landing menjelaskan petualangan belajar AI, demo/CTA, navigasi mobile, nol klaim palsu; pintu masuk latihan klasik mudah dijangkau |
 | FR-02 | Sebagai pengguna saya login dan berpindah workspace | Login lama tetap berjalan; tampilan belajar default; guru berwenang bisa berpindah; peran diverifikasi di server, bukan cuma UI |
-| FR-03 | Sebagai siswa/guru saya memberi sumber belajar | Pilih topik atau unggah PDF/DOCX/PPTX <=10MB lewat pipeline ada; validasi di server; tampilkan sukses/gagal ekstraksi; tidak simpan file mentah di MVP |
+| FR-03 | Sebagai siswa/guru saya memberi sumber belajar | Pilih topik atau unggah PDF/DOCX/PPTX <=10MB lewat pipeline ada; validasi di server; tampilkan sukses/gagal ekstraksi; file disimpan privat di UploadThing (`Q13`) dengan hapus sinkron |
 | FR-04 | Saya membuat perjalanan belajar | Buat job generate persisten; tampilkan status queued/generating/validating/ready/failed; klik ulang tidak menggandakan dunia; sumber/topik terlacak |
 | FR-05 | Saya memeriksa draft | 3–5 topik koheren, pelajaran singkat, minimal 1 latihan interaktif per topik, tantangan akhir; label output AI; pratinjau referensi sumber & lapor/edit kesalahan; nol HTML mentah model |
 | FR-06 | Saya memulai perjalanan pribadi | Pemilik mengaktifkan draft valid tanpa publikasi kelas; versi asli permanen; peta dan progres bertahan saat halaman di-refresh |
@@ -39,7 +39,7 @@ Pengunjung melihat halaman landing dan latihan tamu yang sudah didukung. Pelajar
 
 - Tata letak mobile `360px` dan desktop `1440px`, tanpa scroll horizontal di rute inti. Fokus keyboard jelas dan kontras terbaca. Preferensi *reduced motion* dihormati.
 - Target baca normal ter-cache p95 < 1,5 detik pada staging beban ringan (di luar variasi jaringan/penyedia); pekerjaan AI asinkron dan dapat dibatalkan bila memungkinkan. Laporkan angka terukur nyata, bukan asumsi.
-- Tidak menyimpan file mentah pada P0; batasi panjang teks ekstraksi dan akses pemilik. Penyedia AI hanya menerima teks sumber minimal dan ID anonim bila perlu. Jangan kirim detail pribadi siswa tanpa alasan.
+- Batasi panjang teks ekstraksi dan akses pemilik; file unggahan mentah dikelola privat lewat UploadThing (`Q13`, wajib hapus sinkron saat materi/akun dihapus). Penyedia AI hanya menerima teks sumber minimal dan ID anonim bila perlu. Jangan kirim detail pribadi siswa tanpa alasan.
 - Semua operasi tulis wajib terautentikasi kecuali jalur tamu lama yang diaudit eksplisit; skema ketat, otorisasi, idempotensi, dan transaksi DB. Dilarang melakukan panggilan jaringan eksternal di dalam transaksi DB yang terbuka.
 - Kuota generate dan batas percobaan ulang; tanpa biaya tersembunyi; kegagalan aman diulang. Integritas data dan rollback diverifikasi.
 

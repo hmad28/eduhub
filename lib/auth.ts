@@ -5,7 +5,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
-import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { extractClientIpFromHeaders, LIMITS, rateLimit } from "@/lib/rate-limit";
 import { users } from "@/lib/db/schema";
 import { sql } from "drizzle-orm";
 
@@ -27,10 +27,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
+
+        const ip = request?.headers
+          ? extractClientIpFromHeaders(request.headers)
+          : "unknown";
+        // Slows down password spraying from a single IP before querying the database.
+        if (await rateLimit(`login-ip:${ip}`, LIMITS.loginPerIp)) return null;
 
         const email = String(credentials.email).trim().toLowerCase();
 

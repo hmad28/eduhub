@@ -6,7 +6,7 @@ Gemini menghasilkan konten pendidikan terstruktur; kode server deterministik mem
 
 ## Kontrak Input
 
-`source`: ID materi hasil ekstraksi milik sendiri **atau** string topik pengguna (1–200 karakter); tepat satu yang diisi. `educationLevel`: `SD`/`SMP`/`SMA` atau umum; `grade` opsional dan divalidasi sesuai jenjang; `language`: `id` (P0), `en` opsional; `difficulty`: `beginner`/`intermediate`; `theme`: ID template yang diizinkan. Pengguna boleh memberi judul; default diturunkan dari sumber. Batasi teks sumber hingga usulan 40.000 karakter; **jangan memotong diam-diam**: tampilkan bagian mana yang dipakai, atau pecah dan izinkan memilih bab. File mentah tidak disimpan. Sumber kosong, tidak terbaca, atau kurang memadai harus gagal dengan penjelasan jelas dan langkah lanjut. Jangan mengklaim semua jenis file/mata pelajaran pasti berhasil.
+`source`: ID materi hasil ekstraksi milik sendiri **atau** string topik pengguna (1–200 karakter); tepat satu yang diisi. `educationLevel`: `SD`/`SMP`/`SMA` atau umum; `grade` opsional dan divalidasi sesuai jenjang; `language`: `id` (P0), `en` opsional; `difficulty`: `beginner`/`intermediate`; `theme`: ID template yang diizinkan. Pengguna boleh memberi judul; default diturunkan dari sumber. Batasi teks sumber hingga usulan 40.000 karakter; **jangan memotong diam-diam**: tampilkan bagian mana yang dipakai, atau pecah dan izinkan memilih bab. File unggahan mentah disimpan privat di UploadThing (`Q13`, tidak pernah dikirim ke AI selain teks hasil ekstraksi). Sumber kosong, tidak terbaca, atau kurang memadai harus gagal dengan penjelasan jelas dan langkah lanjut. Jangan mengklaim semua jenis file/mata pelajaran pasti berhasil.
 
 ## Pipeline Generate
 

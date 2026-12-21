@@ -43,6 +43,27 @@
       "when": 1795339877113,
       "tag": "0005_question_bank_quality",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797831839578,
+      "tag": "0006_eduhub_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797831870365,
+      "tag": "0007_eduhub_adventures",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797831889063,
+      "tag": "0008_eduhub_learning_classrooms",
+      "breakpoints": true
     }
   ]
 }

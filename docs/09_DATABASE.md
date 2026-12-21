@@ -37,7 +37,7 @@ erDiagram
 | `users` (lama) | `id (uuid)`, kolom auth lama | pakai ulang; jangan pernah bocorkan hash password |
 | `user_capabilities` | `user_id`, `capability`, `granted_at`, `granted_by nullable` | `PK(user_id, capability)`; kebijakan pemberian hak guru |
 | `user_preferences` | `user_id`, `locale`, `timezone`, `reduced_motion`, `sound_enabled` | `PK(user_id)`; timezone valid (`Asia/Jakarta`), suara default `false` |
-| `materials` (lama) | `id (uuid)`, `user_id`, `text_content`, `char_count` | kepemilikan ketat; file mentah tidak disimpan |
+| `materials` (lama) | `id (uuid)`, `user_id`, `text_content`, `char_count` | kepemilikan ketat; file mentah dikelola via UploadThing privat (`Q13`, kolom `storage_key` pada migrasi `0009`) |
 | `source_snapshots` | `id`, `owner_id`, `material_id nullable`, `kind`, `title`, `text nullable`, `segments JSONB`, `hash`, `created_at` | snapshot ekstraksi permanen bersegmen atau metadata topik; batas panjang jelas |
 | `classrooms` | `id`, `owner_id`, `name`, `description`, `archived_at`, `created_at` | indeks `owner_id`; satu guru pemilik di P0 |
 | `class_invites` | `id`, `classroom_id`, `code_digest`, `expires_at`, `revoked_at` | digest unik; satu kode aktif per kelas via transaksi/partial constraint |
