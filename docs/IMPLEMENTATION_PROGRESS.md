@@ -248,3 +248,62 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 ### Catatan Lanjutan
 - `H2` dan `D3` tetap `🔒 TERKUNCI` sambil menunggu **`Z2`** (Ziyad) disetujui Hammad.
 - Setelah `Z2` merge (`hooks/eduhub/useMe.ts`, `/api/me/preferences`, `/api/me/rewards`), `LearnHomeClient.tsx` & `SettingsClient.tsx` otomatis aktif sinkron ke server (sudah memakai endpoint kontrak resmi).
+
+---
+
+## Tugas `Z2` — API Profil/Preferensi, Hadiah XP, Seed Demo & Wiring Materi (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-23
+- **Pemilik:** Ziyad (Fitur / Backend / AI)
+- **PR / Commit:** PR #4 (`e4fdf97`, revisi `ca75a2b`, `d60e06c`, merge ke `main` di `2033b26`)
+- **Kebutuhan / Gate terkait:** `FR-16`, `FR-18`, `14_CONTENT_DEMO.md`, serah terima `H1` + UploadThing `Q13`
+
+### Perubahan yang Diterapkan
+1. **`app/api/me/preferences/route.ts` & `app/api/me/rewards/route.ts`:**
+   - `GET/PATCH /api/me/preferences`: wajib login (`401`), validasi Zod `.strict()` (`locale`, timezone IANA valid, `reducedMotion`, `soundEnabled`), menolak body kosong, upsert idempoten.
+   - `GET /api/me/rewards`: menghitung total XP dari `xp_ledger`, streak hari lokal dari `learning_days` sesuai zona waktu preferensi (default `Asia/Jakarta`), dan 20 entri terbaru.
+2. **`lib/progression/rewards.ts` & `hooks/eduhub/useMe.ts`:**
+   - Helper murni validasi IANA timezone, perhitungan hari lokal/streak, `buildXpEventKey`, `xpAwardForEvent` (dedupe key & `DAILY_XP_CAP = 300`), serta hook `useMe` dengan `try/catch` + `AbortSignal`.
+3. **`scripts/seed-eduhub.ts`:**
+   - Seed idempoten (fixed UUID, `bcrypt` cost 12 dari `SEED_DEMO_PASSWORD`, `CLASS_INVITE_SECRET` fail-fast min 16 + HMAC-SHA256, `class_invites` tidak menduplikasi kode aktif kecuali `--rotate-invite`, `learning_days` sinkron ke baris `xp_ledger`, kunci PG seimbang `a`/`b`/`c`/`d`, `naraSession1` konsisten `optionId: "c"`).
+4. **Serah terima `H1` + `Q13` (`app/api/materials/**`):**
+   - Memasang `limitCaller(..., "materialsRead"/"materialsWrite", userId)`, `hasRawFile: Boolean(row.storageKey)` tanpa membocorkan `storageKey`, serta `deleteStoredFiles([deleted.storageKey])` saat hapus materi.
+5. **`tests/rewards.test.ts`:**
+   - 11 unit test timezone, streak, dedupe hari, `buildRewardsSummary`, `buildXpEventKey`, dan `xpAwardForEvent`.
+
+### Hasil Verifikasi Nyata (`Z2` — Commit `d60e06c`)
+- Live seed `node scripts/seed-eduhub.ts` dijalankan 2x pada Neon PG `18.7`: jumlah baris identik 100% di 22 tabel (`users: 4`, `items: 18`, `class_invites: 1` aktif, `xp_ledger: 1`, `learning_days: 1`, hash `$2b$12$`, `naraSession1` `optionId: "c"`).
+- `lint` (`0`), `test` (`46/46`), `build` (`0`), `typecheck` (`0`).
+
+---
+
+## Tugas `H2` — Kontrak Draft/Job/Peta, Feature Flags, Kuota Harian & Keamanan Job Runner (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-23
+- **Pemilik:** Hammad (Leader)
+- **Membuka kunci:** `Z3` (Ziyad) dan `D3` (Dzaki)
+
+### Perubahan yang Diterapkan
+1. **Finalisasi kontrak bersama (`types/eduhub.ts`):**
+   - Menambahkan DTO lengkap untuk `Z3` & `D3`: `GenerateAdventureSource`, `GenerateAdventureRequestDTO`, `GenerateAdventureAcceptedDTO`, `ItemVerificationStatus`, `ItemPoolKind`, `DraftTopicDTO`, `DraftNodeDTO`, `DraftItemDTO` (khusus pemilik draft), `AdventureDraftDTO`, `PatchAdventureDraftRequestDTO`, `ActivateAdventureRequestDTO`/`ResponseDTO`, `JobRunnerBatchSummaryDTO`, serta `JourneyMapNodeDTO` & `JourneyMapDTO` (publik tanpa kunci jawaban).
+2. **Feature flags & konfigurasi runner (`lib/feature-flags.ts`):**
+   - Helper murni env-injectable: `isGenerationEnabled`, `isTeacherModeEnabled`, `getGenerationQuotas` (`EDUHUB_GEN_MAX_PER_USER_DAY` 1..100 default 5, `EDUHUB_GEN_MAX_GLOBAL_DAY` 1..10.000 default 100), dan `getJobRunnerConfig` (`maxBatchSize`, `leaseDurationSec`, `maxAttempts`).
+3. **Autentikasi constant-time Job Runner (`lib/authz/job-runner.ts`, diekspor via `lib/authz/index.ts`):**
+   - `extractJobRunnerToken`, `verifyJobRunnerSecret` (SHA-256 + `crypto.timingSafeEqual`, fail-closed bila secret `< 16` karakter atau kosong), dan `requireJobRunnerRequest` (mendukung `x-job-runner-secret` atau `Authorization: Bearer`).
+4. **Kuota harian generate AI (`lib/rate-limit.ts`):**
+   - Menambahkan `checkGenerationDailyQuotas(userId)` berbasis `rate_limits` (cek kuota harian per-user dulu agar satu akun tidak membakar kuota global, lalu cek kuota global; mengembalikan amplop `apiError(429, "RATE_LIMITED", ...)` dengan `Retry-After`).
+5. **Unit test (`tests/h2-security.test.ts`):**
+   - 4 unit test feature flag, batas kuota/runner config, fail-closed `verifyJobRunnerSecret`, dan `requireJobRunnerRequest`.
+
+### Hasil Verifikasi Nyata (`D2 + Z2 + H2` di `main`)
+
+| Perintah | Status | Ringkasan Output |
+|---|---|---|
+| `npm run typecheck` | **LULUS (exit 0)** | `tsc --noEmit` nol error |
+| `npm run lint` | **LULUS (exit 0)** | `eslint` nol error, nol warning |
+| `npm test` | **LULUS (exit 0)** | `50/50` tes lulus (`6` `authz` + `4` `h2-security` + `12` `material` + `11` `rewards` + `12` `select` + `5` `storage`) |
+| `npm run build` | **LULUS (exit 0)** | Next.js `16.5.1` (Turbopack) sukses, `16/16` halaman statis, seluruh rute `D2`/`Z2`/`UploadThing` aktif |
+
+### Catatan & Tugas Terbuka Berikutnya
+- **Pengingat operasional:** Pastikan rotasi password Neon dan token/secret UploadThing sebelum staging/produksi, serta set `UPLOADTHING_PRIVATE_ACL=true` bila memakai paket UploadThing berbayar.
+- **`Z3` (Ziyad)** dan **`D3` (Dzaki)** kini **`🟡 SIAP DIKERJAKAN`**.

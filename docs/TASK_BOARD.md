@@ -40,8 +40,8 @@ flowchart TD
 |---|---|---|---|
 | **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
 | **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
-| **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `🟡 SIAP DIKERJAKAN` — API preferensi, hadiah XP, seed demo & sinkron hapus UploadThing | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
-| **Tahap 3: Petualangan AI & Peta** | **`H2`** `🔒 TERKUNCI` — Review keamanan job runner & flag kuota | **`Z3`** `🔒 TERKUNCI` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🔒 TERKUNCI` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
+| **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
+| **Tahap 3: Petualangan AI & Peta** | **`H2`** `✅ DISETUJUI HAMMAD` — Kontrak draft/job/peta, feature flags, kuota harian & guard job runner | **`Z3`** `🟡 SIAP DIKERJAKAN` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🟡 SIAP DIKERJAKAN` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
 | **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
 | **Tahap 5: Kelas & Guru** | **`H4`** `🔒 TERKUNCI` — Audit IDOR lintas kelas & keamanan undangan | **`Z5`** `🔒 TERKUNCI` — API Kelas, Kode Undangan, Publikasi Guru, Progres & Hapus | **`D5`** `🔒 TERKUNCI` — Teacher Studio, Gabung Kelas, Editor Draft & Dashboard Kelas |
 | **Tahap 6: Poles & Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis penuh, smoke Gemini live & naskah demo | **`Z6`** `🔒 TERKUNCI` — Uji konkurensi, 10 fixture evaluasi AI & fix bug backend | **`D6`** `🔒 TERKUNCI` — Audit anti-slop `360–1440px`, kontras, keyboard & screenshot asli |
@@ -72,9 +72,9 @@ flowchart TD
   3. Perbarui `proxy.ts` agar melindungi `/learn/:path*`, `/teacher/:path*`, `/settings`, `/dashboard/:path*`, dan tambahkan rate limit IP pada login password di `lib/auth.ts`.
   4. Uji migrasi di DB uji kosong + cek UjianKu klasik (`/exam/*`, `/dashboard`) tetap normal.
 
-### Tugas `H2` — Review Keamanan Job Runner & Kuota AI
-- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z2` & `D2` disetujui)*
-- **Membuka kunci:** `Z3` (Ziyad) dan `D3` (Dzaki)
+### Tugas `H2` — Review Keamanan Job Runner & Kuota AI *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(2026-12-23 — kontrak `types/eduhub.ts`, `lib/feature-flags.ts`, `lib/authz/job-runner.ts`, `checkGenerationDailyQuotas`, `tests/h2-security.test.ts`)*
+- **Membuka kunci:** `Z3` (Ziyad) dan `D3` (Dzaki) -> **Sudah dibuka!**
 - **Langkah kerja konkret:**
   1. Finalisasi kontrak tipe draft petualangan & job status di `types/eduhub.ts` bersama Ziyad & Dzaki.
   2. Pasang helper feature flag (`EDUHUB_GENERATION_ENABLED`, `EDUHUB_TEACHER_MODE_ENABLED`) dan konfigurasi batas kuota di `lib/rate-limit.ts`.
@@ -127,8 +127,8 @@ flowchart TD
   - [x] Validasi UUID, `.strict()`, & kepemilikan `GET`/`DELETE /api/materials` lolos
   - [x] `tsc`, `lint`, `test` (`24/24`), `build` lulus
 
-### Tugas `Z2` — API Profil/Preferensi, Hadiah XP & Seed Contoh Petualangan Demo
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `H1` disetujui)*
+### Tugas `Z2` — API Profil/Preferensi, Hadiah XP & Seed Contoh Petualangan Demo *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #4 merge `2033b26` — 2026-12-23; `H2` lulus, `Z3` sudah dibuka!)*
 - **Branch:** `feat/ziyad-z2-seed-dan-profil`
 - **Tujuan:** Menyediakan API preferensi pengguna, endpoint total XP/streak, dan skrip seed petualangan demo agar Dzaki bisa menyambungkan UI ke data nyata.
 - **File yang dikerjakan:** `app/api/me/preferences/route.ts`, `app/api/me/rewards/route.ts`, `lib/progression/rewards.ts`, `scripts/seed-eduhub.ts`, `hooks/eduhub/useMe.ts`, `tests/rewards.test.ts`, plus wiring rate limit di `app/api/materials/**`
@@ -141,20 +141,20 @@ flowchart TD
   6. Tulis unit test perhitungan streak & deduplikasi kunci XP di `tests/rewards.test.ts`.
 - **Bukti setor ke Hammad:** Hasil `npm test`, tes menjalankan seed dua kali (idempoten tanpa duplikat), dan bukti `GET /api/me/rewards` + `PATCH /api/me/preferences`.
 - **Checklist ACC Hammad:**
-  - [ ] Tidak ada email/password asli atau secret di kode
-  - [ ] Seed aman dijalankan ulang (idempoten)
-  - [ ] Validasi Zod menolak field asing & timezone palsu
-  - [ ] `tsc`, `lint`, `test`, `build` lulus
+  - [x] Tidak ada email/password asli atau secret di kode (`SEED_DEMO_PASSWORD`, `CLASS_INVITE_SECRET` fail-fast, `bcrypt` cost 12, HMAC-SHA256)
+  - [x] Seed aman dijalankan ulang (teruji live 2x di Neon PG `18.7`, jumlah baris identik di 22 tabel, `naraSession1` `optionId: "c"` konsisten)
+  - [x] Validasi Zod `.strict()` menolak field asing & timezone palsu
+  - [x] `tsc`, `lint`, `test` (`46/46` -> `50/50`), `build` (`16/16`) lulus
 
 ### Tugas `Z3` — Pipeline Generate Petualangan AI & Job Persisten
-- **Status:** `🔒 TERKUNCI` *(menunggu `Z2` & `H2` disetujui Hammad)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `Z2` & `H2` disetujui)*
 - **Branch:** `feat/ziyad-z3-pipeline-ai`
 - **Tujuan:** Membangun mesin utama EduHub: ubah topik/materi menjadi draft petualangan tervalidasi lewat job persisten di DB.
 - **File yang dikerjakan:** `lib/jobs/**`, `lib/ai/**`, `lib/adventure/**`, `app/api/adventures/**`, `app/api/generations/**`, `app/api/internal/jobs/run/route.ts`, `hooks/eduhub/useAdventure.ts`, `tests/adventure-pipeline.test.ts`
 - **Langkah kerja konkret:**
-  1. Bangun state machine `generation_jobs` dengan lease token, idempotensi `requestId`, retry backoff terbatas, pembatalan kooperatif, dan `POST /api/internal/jobs/run` (dilindungi `JOB_RUNNER_SECRET`) + stage runner aman (nol *fire-and-forget*).
+  1. Bangun state machine `generation_jobs` dengan lease token, idempotensi `requestId`, retry backoff terbatas, pembatalan kooperatif, dan `POST /api/internal/jobs/run` memakai **`requireJobRunnerRequest(request)`** dari `@/lib/authz`, **`getJobRunnerConfig()`** & **`isGenerationEnabled()`** dari `@/lib/feature-flags`, serta **`checkGenerationDailyQuotas(userId)`** dari `@/lib/rate-limit` (nol *fire-and-forget*).
   2. Bangun pipeline Gemini terstruktur (`outline` 3–5 topik DAG → `lessons` → `practiceItems` PG/B-S/Menjodohkan + `challengeItems` + `recoveryItems`) dengan validasi Zod ketat, cek DAG asiklik, cek `sourceRefs`, dan verifikasi kunci jawaban buta.
-  3. Buat API: `POST /api/adventures/generate` (`202`), `GET /api/generations/:id`, `POST /api/generations/:id/retry`, `POST /api/generations/:id/cancel`, `GET/PATCH /api/adventures/:id/draft`, `POST /api/adventures/:id/activate`, `GET /api/learning-contexts`, `GET /api/learning-contexts/:id/map`.
+  3. Buat API sesuai kontrak final di `types/eduhub.ts`: `POST /api/adventures/generate` (`202`), `GET /api/generations/:id`, `POST /api/generations/:id/retry`, `POST /api/generations/:id/cancel`, `GET/PATCH /api/adventures/:id/draft`, `POST /api/adventures/:id/activate`, `GET /api/learning-contexts`, `GET /api/learning-contexts/:id/map`.
   4. Buat adapter Gemini palsu deterministik untuk CI dan tulis tes `T05`–`T08` + `T22` (uji prompt injection & JSON rusak).
 - **Bukti setor ke Hammad:** Tes `T05`–`T08` lulus penuh, nol kunci jawaban bocor di endpoint `/map`, dan kontrak hook `useAdventure.ts` siap dipakai Dzaki di `D3`.
 - **Checklist ACC Hammad:**
@@ -251,10 +251,10 @@ flowchart TD
   - [x] `tsc`, `lint`, `test` (`35/35`), `build` (`16/16`) lulus
 
 ### Tugas `D3` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia
-- **Status:** `🔒 TERKUNCI` *(menunggu `D2` & `H2` disetujui Hammad)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `D2` & `H2` disetujui)*
 - **Branch:** `feat/dzaki-d3-buat-dan-peta-dunia`
-- **Tujuan:** Menyambungkan UI kreasi petualangan dan Peta Dunia interaktif ke API & hook Ziyad (`Z3`).
-- **File yang dikerjakan:** `app/learn/new/page.tsx`, `app/learn/generations/[id]/page.tsx`, `app/learn/adventures/[id]/page.tsx`, `components/eduhub/GenerationStatus.tsx`, `components/eduhub/JourneyMap.tsx`, `components/eduhub/JourneyNode.tsx`
+- **Tujuan:** Menyambungkan UI kreasi petualangan dan Peta Dunia interaktif ke kontrak final `types/eduhub.ts` (sehingga paralel dengan `Z3`, lalu otomatis tersambung ke API & hook Ziyad).
+- **File yang dikerjakan:** `app/learn/new/page.tsx`, `app/learn/generations/[id]/page.tsx`, `app/learn/adventures/[id]/page.tsx`, `components/eduhub/GenerationStatus.tsx`, `components/eduhub/JourneyMap.tsx`, `components/eduhub/JourneyNode.tsx` (serta link/integrasi kartu dunia di `components/eduhub/LearnHomeClient.tsx`)
 - **Langkah kerja konkret:**
   1. Bangun `/learn/new`: pilih sumber (topik atau unggah PDF/DOCX/PPTX <=10MB atau pilih materi lama), pilih jenjang/bahasa, tampilkan info jujur jika teks terpotong >40rb karakter, dan cegah klik ganda.
   2. Bangun `/learn/generations/[id]`: karakter pendamping + tahapan status nyata dari polling server (`queued` → `running` → `validating` → `ready`/`failed`), tombol Batal & Coba Lagi, bisa ditinggal lalu dibuka lagi.

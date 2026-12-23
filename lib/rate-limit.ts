@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lt, sql } from "drizzle-orm";
 import { db, rateLimits } from "@/lib/db";
+import { apiError } from "@/lib/api-response";
+import { getGenerationQuotas } from "@/lib/feature-flags";
 
 interface Limit {
   /** Requests allowed per window. */
@@ -92,4 +94,46 @@ export async function limitCaller(
     return NextResponse.json({ error: "Silakan login terlebih dahulu" }, { status: 401 });
   }
   return rateLimit(`${action}:${callerKey(request, userId)}`, limit);
+}
+
+/**
+ * Enforces daily per-user and global AI adventure generation quotas configured via env
+ * (`EDUHUB_GEN_MAX_PER_USER_DAY`, `EDUHUB_GEN_MAX_GLOBAL_DAY`), returning a standard EduHub 429 envelope.
+ */
+export async function checkGenerationDailyQuotas(
+  userId: string,
+  env: Record<string, string | undefined> = process.env
+): Promise<NextResponse | null> {
+  const quotas = getGenerationQuotas(env);
+  const windowSec = 86_400;
+
+  const userHit = await rateLimit(`adv-gen-day:user:${userId}`, {
+    max: quotas.maxPerUserDay,
+    windowSec,
+  });
+  if (userHit) {
+    const retryAfter = userHit.headers.get("Retry-After") ?? String(windowSec);
+    return apiError(
+      429,
+      "RATE_LIMITED",
+      "Kuota harian pembuatan petualangan untuk akunmu sudah penuh. Coba lagi besok.",
+      { headers: { "Retry-After": retryAfter } }
+    );
+  }
+
+  const globalHit = await rateLimit("adv-gen-day:global", {
+    max: quotas.maxGlobalDay,
+    windowSec,
+  });
+  if (globalHit) {
+    const retryAfter = globalHit.headers.get("Retry-After") ?? String(windowSec);
+    return apiError(
+      429,
+      "RATE_LIMITED",
+      "Kuota harian layanan pembuatan petualangan sedang penuh. Coba lagi nanti.",
+      { headers: { "Retry-After": retryAfter } }
+    );
+  }
+
+  return null;
 }

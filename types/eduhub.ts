@@ -143,6 +143,173 @@ export interface GenerationJobStatusDTO {
   updatedAt: string;
 }
 
+export type GenerateAdventureSource =
+  | { kind: "material"; materialId: string }
+  | { kind: "topic"; topic: string };
+
+export interface GenerateAdventureRequestDTO {
+  source: GenerateAdventureSource;
+  title?: string;
+  educationLevel: EducationLevel;
+  grade?: number | null;
+  language: SupportedLocale;
+  difficulty: DifficultyLevel;
+  theme: AdventureThemeId;
+  requestId: string;
+}
+
+export interface GenerateAdventureAcceptedDTO {
+  jobId: string;
+  state: GenerationJobState;
+  stage: GenerationJobStage;
+  sourceTruncated: boolean;
+  sourceTotalChars: number;
+  sourceUsedChars: number;
+}
+
+export type ItemVerificationStatus =
+  | "pending"
+  | "verified"
+  | "flagged"
+  | "rejected";
+
+export type ItemPoolKind = "practice" | "challenge" | "recovery";
+
+export interface DraftTopicDTO {
+  id: string;
+  key: string;
+  title: string;
+  objective: string;
+  prerequisiteKeys: string[];
+  sourceRefs: string[];
+  sortOrder: number;
+}
+
+export interface DraftNodeDTO {
+  id: string;
+  topicId: string | null;
+  kind: NodeKind;
+  title: string;
+  sortOrder: number;
+  lessonBlocks: LessonBlockDTO[];
+  required: boolean;
+  itemIds: string[];
+}
+
+interface DraftItemBaseDTO {
+  id: string;
+  topicId: string;
+  prompt: string;
+  explanation: string;
+  sourceRefs: string[];
+  verificationStatus: ItemVerificationStatus;
+  difficulty: DifficultyLevel;
+  poolKind: ItemPoolKind;
+}
+
+// Khusus pemilik draft / editor guru (GET/PATCH /api/adventures/:id/draft); dilarang dikirim ke siswa publik.
+export type DraftItemDTO =
+  | (DraftItemBaseDTO & {
+      kind: "mcq";
+      options: { id: string; text: string }[];
+      correctOptionId: string;
+    })
+  | (DraftItemBaseDTO & {
+      kind: "true_false";
+      correct: boolean;
+    })
+  | (DraftItemBaseDTO & {
+      kind: "matching";
+      left: { id: string; text: string }[];
+      right: { id: string; text: string }[];
+      pairs: { leftId: string; rightId: string }[];
+    });
+
+export interface AdventureDraftDTO {
+  adventureId: string;
+  versionId: string;
+  versionNo: number;
+  revisionNo: number;
+  state: AdventureVersionState;
+  title: string;
+  language: SupportedLocale;
+  educationLevel: EducationLevel;
+  grade: number | null;
+  theme: AdventureThemeId;
+  sourceKind: SourceKind;
+  sourceTitle: string;
+  sourceTruncated: boolean;
+  sourceTotalChars: number;
+  sourceUsedChars: number;
+  sourceSegments: MaterialSegment[];
+  aiGenerated: boolean;
+  reviewedAt: string | null;
+  reviewedRevision: number | null;
+  topics: DraftTopicDTO[];
+  nodes: DraftNodeDTO[];
+  items: DraftItemDTO[];
+  invalidItemCount: number;
+}
+
+export interface PatchAdventureDraftRequestDTO {
+  versionId: string;
+  expectedRevision: number;
+  title?: string;
+  theme?: AdventureThemeId;
+  topics?: Array<{
+    id: string;
+    title: string;
+    objective: string;
+  }>;
+  items?: Array<
+    | {
+        id: string;
+        kind: "mcq";
+        prompt: string;
+        options: { id: string; text: string }[];
+        correctOptionId: string;
+        explanation: string;
+      }
+    | {
+        id: string;
+        kind: "true_false";
+        prompt: string;
+        correct: boolean;
+        explanation: string;
+      }
+    | {
+        id: string;
+        kind: "matching";
+        prompt: string;
+        left: { id: string; text: string }[];
+        right: { id: string; text: string }[];
+        pairs: { leftId: string; rightId: string }[];
+        explanation: string;
+      }
+  >;
+}
+
+export interface ActivateAdventureRequestDTO {
+  versionId: string;
+  expectedRevision: number;
+  requestId: string;
+}
+
+export interface ActivateAdventureResponseDTO {
+  contextId: string;
+  adventureId: string;
+  versionId: string;
+}
+
+export interface JobRunnerBatchSummaryDTO {
+  claimed: number;
+  advanced: number;
+  completed: number;
+  failed: number;
+  cancelled: number;
+  skipped: number;
+}
+
 // ============ NODE, AKTIVITAS & ADAPTASI (Z3 / Z4 / D3 / D4) ============
 
 export type NodeKind = "LESSON" | "PRACTICE" | "CHALLENGE" | "RECOVERY";
@@ -235,6 +402,41 @@ export interface LearningContextSummaryDTO {
   totalRequiredNodes: number;
   needsReviewCount: number;
   completedAt: string | null;
+}
+
+// Proyeksi Peta Dunia publik untuk siswa: bebas kunci jawaban & bebas pembahasan soal.
+export interface JourneyMapNodeDTO {
+  nodeId: string;
+  topicId: string | null;
+  topicKey: string | null;
+  kind: NodeKind;
+  title: string;
+  sortOrder: number;
+  required: boolean;
+  visualState: NodeVisualState;
+  attemptCount: number;
+  completedAt: string | null;
+  itemCount: number;
+  lessonBlockCount: number;
+}
+
+export interface JourneyMapDTO {
+  contextId: string;
+  adventureId: string;
+  versionId: string;
+  title: string;
+  theme: AdventureThemeId;
+  mode: "personal" | "classroom";
+  classroomName: string | null;
+  aiGenerated: boolean;
+  reviewedByTeacher: boolean;
+  completedNodes: number;
+  totalRequiredNodes: number;
+  completedAt: string | null;
+  topics: TopicObservationDTO[];
+  nodes: JourneyMapNodeDTO[];
+  recommendedNodeId: string | null;
+  recoveryRecommendations: RecoveryRecommendationDTO[];
 }
 
 // ============ KELAS & TEACHER STUDIO (Z5 / D5) ============

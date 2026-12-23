@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini:** Tugas **`H0`**, **`Z1`** (PR #1 `4c9b11f`), **`D1`** (PR #2 `fa183bb`), **`H1`** (`590bc39`), integrasi **UploadThing (`Q13`, `1bb8e59`)**, dan **`D2`** (PR #3 `638f862`) selesai dan lolos verifikasi penuh ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Status aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z2` (Ziyad)** `🟡 SIAP DIKERJAKAN` (menunggu `Z2` ACC untuk membuka `H2` → `Z3` & `D3`).
+> **Status Saat Ini:** Tahap 0–2 (`H0`, `Z1`, `D1`, `H1` + UploadThing `Q13`, `D2`, `Z2`) dan **`H2`** (kontrak draft/job/peta, feature flags, kuota harian AI, guard job runner) selesai dan lolos verifikasi penuh ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Status aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z3` (Ziyad)** & **`D3` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
 
 ---
 
@@ -30,9 +30,9 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H1` + UploadThing** `✅ DISETUJUI HAMMAD` *(menunggu `Z2`)* | Fondasi DB Neon (`0000`–`0009`), `lib/authz/`, `proxy.ts` (redirect pasca-login ke `/learn`), & UploadThing selesai; `D2` sudah di-ACC (`638f862`). Berikutnya review `Z2`, lalu buka `H2`. |
-| **Ziyad (Fitur / Backend / AI)** | **`Z2`** `🟡 SIAP DIKERJAKAN` | Buat API preferensi (`/api/me/preferences`), hadiah XP (`/api/me/rewards`), seed demo (`scripts/seed-eduhub.ts`), hook `useMe.ts`, serta sambungkan rate limit + `deleteStoredFiles` UploadThing di `app/api/materials/**`. |
-| **Dzaki (Tampilan / UI / UX)** | **`D2`** `✅ DISETUJUI HAMMAD` *(PR #3)* | `D2` sudah merge ke `main` (`638f862`). Tunggu `Z2` & `H2` ACC untuk membuka kunci **`D3`**. |
+| **Hammad (Leader)** | **`H2`** `✅ DISETUJUI HAMMAD` *(siap review `Z3`/`D3`)* | `Z2` (`2033b26`) di-ACC + `H2` selesai (kontrak `types/eduhub.ts`, `lib/feature-flags.ts`, `requireJobRunnerRequest`, `checkGenerationDailyQuotas`). Berikutnya review `Z3`/`D3`, lalu `H3`. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z3`** `🟡 SIAP DIKERJAKAN` | Bangun job persisten `generation_jobs`, pipeline Gemini terstruktur + validator DAG/buta, `POST /api/internal/jobs/run` (`requireJobRunnerRequest`), endpoint generate/draft/activate/map, & tes `T05`–`T08` + `T22`. |
+| **Dzaki (Tampilan / UI / UX)** | **`D3`** `🟡 SIAP DIKERJAKAN` | Bangun `/learn/new`, `/learn/generations/[id]`, Pratinjau Draft, dan Peta Dunia interaktif `/learn/adventures/[id]` (SVG + `<button>` + tampilan daftar aksesibel) sesuai kontrak `types/eduhub.ts`. |
 
 ---
 

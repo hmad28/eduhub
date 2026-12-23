@@ -16,6 +16,11 @@ import {
 import type { ApiErrorResponse, UserCapability } from "@/types/eduhub";
 import { AuthzError, isValidUuid, safeInternalRedirectPath } from "./errors";
 import {
+  extractJobRunnerToken,
+  requireJobRunnerRequest,
+  verifyJobRunnerSecret,
+} from "./job-runner";
+import {
   assertClassroomMemberAccess,
   assertClassroomOwnerAccess,
   assertLearningContextAccess,
@@ -24,7 +29,14 @@ import {
   type LearningContextAccessRecord,
 } from "./policy";
 
-export { AuthzError, isValidUuid, safeInternalRedirectPath };
+export {
+  AuthzError,
+  extractJobRunnerToken,
+  isValidUuid,
+  requireJobRunnerRequest,
+  safeInternalRedirectPath,
+  verifyJobRunnerSecret,
+};
 export type { ClassroomMembershipRecord, LearningContextAccessRecord };
 
 // Mendukung klien HTTP `db` maupun transaksi interaktif `tx` dari withTransaction().
