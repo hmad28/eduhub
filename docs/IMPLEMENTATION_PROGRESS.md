@@ -212,3 +212,39 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Ziyad (`Z2` — `🟡 SIAP DIKERJAKAN`):** sambungkan `deleteStoredFiles([deleted.storageKey])` + `materialsWrite` pada `DELETE /api/materials/[id]`, dan `materialsRead` + `hasRawFile: Boolean(row.storageKey)` pada `GET /api/materials`.
 - **Dzaki (`D2` — `🟡 SIAP DIKERJAKAN`):** `useUploadThing` dari `@/lib/storage/client` siap dipakai pada `/settings` (avatar opsional) dan tampilkan peringatan privasi jujur untuk dokumen unggahan.
 - **Keterbatasan paket gratis UploadThing:** `acl: "private"` hanya tersedia di paket berbayar UploadThing; aktifkan `UPLOADTHING_PRIVATE_ACL=true` setelah upgrade paket. Pastikan rotasi password Neon dan token UploadThing sebelum staging/produksi.
+
+---
+
+## Tugas `D2` — Landing Page EduHub, Shell Belajar `/learn` & Halaman `/settings` (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-23
+- **Pemilik:** Dzaki (Tampilan / UI / UX) + serah terima redirect pasca-login oleh Hammad
+- **PR / Commit:** PR #3 (`75d8a7c`, revisi `e15098a`, merge ke `main` di `638f862`)
+- **Kebutuhan / Gate terkait:** `FR-01`, `FR-02`, `FR-16`, `FR-18` (parsial)
+
+### Perubahan yang Diterapkan
+1. **Landing Page & Metadata (`app/page.tsx`, `app/layout.tsx`):**
+   - Membangun Landing Page EduHub universal non-IT dengan `EduMascot`, pratinjau jalur belajar, 4 langkah jujur, pilihan mode belajar (Mandiri, UjianKu Klasik, Guru/Kelas), dan catatan transparansi AI & privasi (menghapus klaim palsu `"< 5s Generate AI"` & deskripsi terpotong `"..."`).
+   - Memperbarui `metadata` utama ke EduHub; seluruh link mengarah ke rute valid.
+2. **Shell & Komponen Dasar (`components/eduhub/AppShell.tsx`, `WorldCard.tsx`, `RewardPill.tsx`, `ProgressBar.tsx`, `client-api.ts`):**
+   - `AppShell.tsx` responsif (`hidden md:flex` sidebar desktop vs `flex md:hidden` bottom nav 4 menu mobile) sehingga hanya satu navigasi masuk urutan Tab keyboard.
+   - `ProgressBar.tsx` (ARIA progressbar, 5 aksen unit), `RewardPill.tsx` (kontras WCAG AA), dan `WorldCard.tsx` tanpa nested button.
+3. **Halaman `/learn` & `/settings` (`app/learn/*`, `app/settings/page.tsx`, `LearnHomeClient.tsx`, `SettingsClient.tsx`):**
+   - `/learn`: state Loading, Kosong, Error + Coba Lagi, ringkasan XP/streak dengan fallback jujur sebelum `Z2`, jumlah materi dari `GET /api/materials`, dan akses cepat UjianKu klasik.
+   - `/settings`: unggah avatar opsional via `useUploadThing("avatarUploader")`, switch aksesibel `Kurangi Gerakan` (`data-reduced-motion`) & `Efek Suara`, pemilih Zona Waktu IANA (+ fallback `<option>` kustom), pemberitahuan privasi/PII, daftar materi pribadi & dialog konfirmasi hapus dengan manajemen fokus keyboard penuh (`Escape`, kembali ke pemicu atau `#heading-pustaka`).
+4. **Serah terima lintas file Hammad:**
+   - `proxy.ts`, `app/login/page.tsx`, `components/auth/LoginForm.tsx`, `components/auth/RegisterForm.tsx`: mengalihkan redirect default pasca-login/register ke `/learn` sambil menghormati parameter `?next=` yang tervalidasi `safeInternalRedirectPath`.
+   - `lib/metadata.ts`: menyelaraskan `siteConfig` global ke identitas EduHub.
+
+### Hasil Verifikasi Nyata (`D2` + Handoff Hammad)
+
+| Perintah | Status | Ringkasan Output |
+|---|---|---|
+| `npm run typecheck` | **LULUS (exit 0)** | `tsc --noEmit` nol error |
+| `npm run lint` | **LULUS (exit 0)** | `eslint` nol error, nol warning |
+| `npm test` | **LULUS (exit 0)** | `35/35` tes lulus |
+| `npm run build` | **LULUS (exit 0)** | Next.js `16.5.1` (Turbopack) sukses, `16/16` halaman statis termasuk `/`, `/learn`, `/settings` |
+
+### Catatan Lanjutan
+- `H2` dan `D3` tetap `🔒 TERKUNCI` sambil menunggu **`Z2`** (Ziyad) disetujui Hammad.
+- Setelah `Z2` merge (`hooks/eduhub/useMe.ts`, `/api/me/preferences`, `/api/me/rewards`), `LearnHomeClient.tsx` & `SettingsClient.tsx` otomatis aktif sinkron ke server (sudah memakai endpoint kontrak resmi).

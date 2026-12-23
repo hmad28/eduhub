@@ -2,25 +2,23 @@
 import { Metadata } from "next";
 
 const siteConfig = {
-  name: "UjianKu",
+  name: "EduHub",
   description:
-    "Platform ujian otomatis berbasis AI untuk siswa SD, SMP, dan SMA. Buat, kerjakan, dan dapatkan pembahasan instan!",
-  url: "https://ujianku.vercel.app",
-  ogImage: "https://ujianku.vercel.app/og.png",
-  creator: "UjianKu Team",
+    "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan mode latihan UjianKu klasik.",
+  url: "https://eduhub.vercel.app",
+  ogImage: "https://eduhub.vercel.app/og.png",
+  creator: "EduHub Team",
   keywords: [
+    "EduHub",
+    "UjianKu",
+    "belajar interaktif",
     "ujian online",
-    "AI",
     "pendidikan",
     "SD",
     "SMP",
     "SMA",
     "latihan soal",
-    "try out",
-    "belajar online",
-    "kuis",
     "pembahasan soal",
-    "ujian gratis",
   ],
 };
 

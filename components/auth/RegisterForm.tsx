@@ -43,7 +43,7 @@ export function RegisterForm() {
         router.replace("/login");
         return;
       }
-      router.replace("/dashboard");
+      router.replace("/learn");
       router.refresh();
     } catch {
       setError("Tidak bisa terhubung ke server. Coba lagi.");
@@ -67,7 +67,7 @@ export function RegisterForm() {
     >
       <button
         type="button"
-        onClick={() => signIn("google", { redirectTo: "/dashboard" })}
+        onClick={() => signIn("google", { redirectTo: "/learn" })}
         className="btn-secondary w-full flex items-center justify-center gap-3"
       >
         <GoogleIcon />

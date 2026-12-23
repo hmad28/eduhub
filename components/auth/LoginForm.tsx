@@ -13,7 +13,13 @@ const URL_ERRORS: Record<string, string> = {
   AccessDenied: "Akses ditolak.",
 };
 
-export function LoginForm({ urlError }: { urlError?: string }) {
+export function LoginForm({
+  urlError,
+  nextPath = "/learn",
+}: {
+  urlError?: string;
+  nextPath?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,7 +38,7 @@ export function LoginForm({ urlError }: { urlError?: string }) {
         setError("Email atau password salah, atau terlalu banyak percobaan. Coba lagi nanti.");
         return;
       }
-      router.replace("/dashboard");
+      router.replace(nextPath);
       router.refresh();
     } catch {
       setError("Tidak bisa terhubung ke server. Coba lagi.");
@@ -56,7 +62,7 @@ export function LoginForm({ urlError }: { urlError?: string }) {
     >
       <button
         type="button"
-        onClick={() => signIn("google", { redirectTo: "/dashboard" })}
+        onClick={() => signIn("google", { redirectTo: nextPath })}
         className="btn-secondary w-full flex items-center justify-center gap-3"
       >
         <GoogleIcon />

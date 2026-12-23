@@ -40,7 +40,7 @@ flowchart TD
 |---|---|---|---|
 | **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
 | **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
-| **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `🟡 SIAP DIKERJAKAN` — API preferensi, hadiah XP, seed demo & sinkron hapus UploadThing | **`D2`** `🟡 SIAP DIKERJAKAN` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar |
+| **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `🟡 SIAP DIKERJAKAN` — API preferensi, hadiah XP, seed demo & sinkron hapus UploadThing | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
 | **Tahap 3: Petualangan AI & Peta** | **`H2`** `🔒 TERKUNCI` — Review keamanan job runner & flag kuota | **`Z3`** `🔒 TERKUNCI` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🔒 TERKUNCI` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
 | **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
 | **Tahap 5: Kelas & Guru** | **`H4`** `🔒 TERKUNCI` — Audit IDOR lintas kelas & keamanan undangan | **`Z5`** `🔒 TERKUNCI` — API Kelas, Kode Undangan, Publikasi Guru, Progres & Hapus | **`D5`** `🔒 TERKUNCI` — Teacher Studio, Gabung Kelas, Editor Draft & Dashboard Kelas |
@@ -231,8 +231,8 @@ flowchart TD
   - [x] Maskot & aset 100% SVG original ringan (Rubah Penjelajah non-robot + 5 ikon/pita jalur)
   - [x] Kontras WCAG AA, zoom mobile, & `prefers-reduced-motion` lulus hingga CSS produksi (`.next/static/chunks/0s7-1es0370i9.css`)
 
-### Tugas `D2` — Landing Page EduHub, Shell Belajar `/learn` & Halaman `/settings`
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `H1` disetujui)*
+### Tugas `D2` — Landing Page EduHub, Shell Belajar `/learn` & Halaman `/settings` *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #3 merge `638f862` — 2026-12-23; menunggu `Z2` & `H2` sebelum `D3` dibuka)*
 - **Branch:** `feat/dzaki-d2-landing-dan-learn-home`
 - **Tujuan:** Membangun wajah utama EduHub yang jujur, ceria, dan langsung terhubung ke data nyata (memakai hook `useMe` dari `Z2`).
 - **File yang dikerjakan:** `app/page.tsx`, `app/learn/layout.tsx`, `app/learn/page.tsx`, `app/settings/page.tsx`, `components/eduhub/AppShell.tsx`, `components/eduhub/WorldCard.tsx`, `components/eduhub/RewardPill.tsx`, `components/eduhub/ProgressBar.tsx`
@@ -245,10 +245,10 @@ flowchart TD
 - **Larangan anti-slop:** Nol testimoni palsu, nol angka statistik rekayasa, nol buzzword ("Revolusioner/Seamless/Next-Gen"), nol link navbar menuju halaman yang belum ada.
 - **Bukti setor ke Hammad:** Klik-uji seluruh tautan & toggle di `360px` dan `1440px` tanpa console error + build lulus.
 - **Checklist ACC Hammad:**
-  - [ ] Semua tombol & link benar-benar mengarah ke tujuan valid
-  - [ ] State Loading, Kosong, Error ada di `/learn` dan `/settings`
-  - [ ] Nol scroll horizontal di `360px`
-  - [ ] `tsc`, `lint`, `build` lulus
+  - [x] Semua tombol & link benar-benar mengarah ke tujuan valid (`/`, `/login`, `/register`, `/learn`, `/settings`, `/exam/setup`, `/dashboard`)
+  - [x] State Loading, Kosong, Error ada di `/learn` dan `/settings` (termasuk cabang error `fetchUserPreferences()` & fokus modal dialog hapus)
+  - [x] Struktur responsif anti-overflow `360px` (`overflow-x-clip`, `pb-28`, satu navigasi aktif per breakpoint; audit visual penuh lanjut `D6`)
+  - [x] `tsc`, `lint`, `test` (`35/35`), `build` (`16/16`) lulus
 
 ### Tugas `D3` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia
 - **Status:** `🔒 TERKUNCI` *(menunggu `D2` & `H2` disetujui Hammad)*

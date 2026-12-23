@@ -16,9 +16,10 @@ export default auth((req) => {
   const { pathname, search } = req.nextUrl;
   const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register");
 
-  // Redirect logged-in users away from auth pages (/learn replaces /dashboard once D2 lands).
+  // Redirect logged-in users away from auth pages to /learn (or validated internal ?next=).
   if (isAuthPage && isLoggedIn) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+    const target = safeInternalRedirectPath(req.nextUrl.searchParams.get("next"), "/learn");
+    return NextResponse.redirect(new URL(target, req.url));
   }
 
   // Protect authenticated EduHub & classic dashboard routes.
