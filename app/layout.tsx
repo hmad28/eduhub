@@ -20,10 +20,18 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "UjianKu - Platform Ujian Cerdas Berbasis AI",
+  title: "EduHub — Petualangan Belajar & UjianKu untuk SD, SMP, SMA",
   description:
-    "Platform ujian otomatis berbasis AI untuk siswa SD, SMP, dan SMA.",
-  keywords: ["ujian online", "AI", "pendidikan", "SD", "SMP", "SMA"],
+    "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan mode latihan UjianKu klasik.",
+  keywords: [
+    "EduHub",
+    "UjianKu",
+    "belajar interaktif",
+    "latihan soal",
+    "SD",
+    "SMP",
+    "SMA",
+  ],
 };
 
 export const viewport: Viewport = {
