@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db, materials } from "@/lib/db";
 import { apiError, apiOk } from "@/lib/api-response";
+import { limitCaller } from "@/lib/rate-limit";
 import type { MaterialListItem } from "@/types/eduhub";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,9 @@ export async function GET(request: NextRequest) {
     return apiError(401, "UNAUTHORIZED", "Silakan login untuk melihat materi.");
   }
 
+  const limited = await limitCaller(request, "materialsRead", userId);
+  if (limited) return limited;
+
   const parsed = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) {
     return apiError(400, "INVALID_INPUT", "Parameter daftar materi tidak valid.", {
@@ -44,6 +48,7 @@ export async function GET(request: NextRequest) {
         id: materials.id,
         fileName: materials.fileName,
         charCount: materials.charCount,
+        storageKey: materials.storageKey,
         createdAt: materials.createdAt,
       })
       .from(materials)
@@ -55,6 +60,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       fileName: row.fileName,
       charCount: row.charCount,
+      hasRawFile: Boolean(row.storageKey),
       createdAt: row.createdAt.toISOString(),
     }));
 
