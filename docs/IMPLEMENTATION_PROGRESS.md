@@ -168,3 +168,47 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Keterbatasan jujur:** smoke klik browser `/exam/*` & `/dashboard` terhadap server hidup belum dijalankan di CLI; `.env.local` tidak dibuat otomatis oleh agent agar kredensial tetap terkelola di luar disk repo.
 - **Keputusan UploadThing (`Q13` diperbarui 2026-12-21):** Hammad menyetujui pemakaian UploadThing untuk **seluruh** media/avatar & file materi unggahan (PDF/DOCX/PPTX `<=10MB`) dengan kontrol keamanan penuh (akses privat/signed URL, middleware auth, MIME+magic-bytes, sinkron hapus `UTApi.deleteFiles`). Pemasangan dependensi `uploadthing`, migrasi aditif `0009` (`storage_key` nullable), dan route `/api/uploadthing` dikerjakan terpisah setelah `H1` & rotasi kredensial.
 - **Tugas terbuka berikutnya:** **`Z2`** (Ziyad) dan **`D2`** (Dzaki) dibuka (`🟡 SIAP DIKERJAKAN`).
+
+---
+
+## Integrasi Storage UploadThing (`Q13` + Migrasi `0009`) (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-23
+- **Pemilik:** Hammad (Leader)
+- **Kebutuhan / Gate terkait:** Keputusan `Q13`, `09_DATABASE.md`, `11_SECURITY_PRIVACY.md`
+
+### Perubahan yang Diterapkan
+1. **Dependensi & Patch CVE (`package.json`, `package-lock.json`):**
+   - Memasang `uploadthing@^7.7.4` dan `@uploadthing/react@^7.3.3`.
+   - Menambahkan npm `overrides` (`effect: ^3.22.6`, `@effect/platform: ^0.97.2`) untuk menutup 5 CVE transitif (4 high, 1 moderate) sehingga `npm audit --omit=dev` tetap **`0 vulnerabilities`**.
+2. **Migrasi aditif `0009_eduhub_storage_keys.sql` (`lib/db/schema.ts`, `lib/db/migrations/`):**
+   - Menambahkan kolom nullable `users.image_key`, `materials.storage_key`, `materials.mime_type`, `materials.byte_size` (`CHECK >= 0`), dan `source_snapshots.storage_key`.
+   - Diterapkan ke Neon PostgreSQL `18.7` (`10` migrasi `0000`–`0009` aktif).
+3. **Layanan storage & endpoint (`lib/storage/*`, `app/api/uploadthing/*`, `app/api/upload/route.ts`):**
+   - `lib/storage/config.ts`: validator murni `isValidStorageKey`, `normalizeStorageKeys`, `sanitizeUploadFileName`, `clampSignedUrlTtl`, `isUploadThingConfigured`.
+   - `lib/storage/uploadthing.ts`: `uploadStudyMaterialFile` (`contentDisposition: "attachment"`, opt-in `UPLOADTHING_PRIVATE_ACL=true`), `deleteStoredFiles`, `createSignedFileAccessUrl`.
+   - `lib/storage/client.ts`: helper React bertipe `useUploadThing` & `uploadFiles` untuk frontend (`D2`–`D5`).
+   - `app/api/uploadthing/core.ts` & `route.ts`: FileRouter dengan `avatarUploader` (PNG/JPEG/WEBP `<=2MB`, otomatis update `users.image`/`imageKey` & hapus avatar lama + rollback jika DB gagal), `generalMediaUploader` (`<=4MB`), dan `studyMaterialUploader` (PDF/DOCX/PPTX `<=10MB` diverifikasi di middleware), semuanya wajib login (`auth()`) dan rate limit (`limitCaller`).
+   - `app/api/upload/route.ts`: validasi magic-bytes & ekstraksi teks dulu via `extractMaterialText(file)` sebelum upload ke UploadThing; rollback hapus file UploadThing jika insert DB gagal; respons legacy `{ success, data }` tetap kompatibel mundur.
+4. **CSP, Rate Limit & Kontrak (`next.config.ts`, `lib/rate-limit.ts`, `types/eduhub.ts`, `.env.example`):**
+   - Memperluas CSP `img-src`/`connect-src` dan `images.remotePatterns` untuk domain UploadThing (`utfs.io`, `*.ufs.sh`, `*.ingest.uploadthing.com`).
+   - Menambahkan kuota `mediaUpload` (`20/jam`) di `lib/rate-limit.ts`, `hasRawFile?: boolean` & `StoredFileSummary` di `types/eduhub.ts`, serta `UPLOADTHING_PRIVATE_ACL=false` di `.env.example`.
+5. **Unit test (`tests/storage.test.ts`):**
+   - Menambahkan 5 unit test validator kunci storage, deduplikasi, sanitasi nama file, batas TTL signed URL, dan deteksi konfigurasi.
+
+### Hasil Verifikasi Nyata (`Q13` UploadThing)
+
+| Perintah / Cek | Status | Ringkasan Output |
+|---|---|---|
+| `npm audit --omit=dev` | **LULUS (exit 0)** | `found 0 vulnerabilities` (termasuk `uploadthing@7.7.4` + override `effect`) |
+| `drizzle-kit migrate` (Neon PG `18.7`) | **LULUS (exit 0)** | `0009_eduhub_storage_keys.sql` terpasang (`10` migrasi `0000`–`0009`) |
+| Smoke live UploadThing (`UTApi`) | **LULUS** | `getUsageInfo`, `uploadFiles` (`20B`), `generateSignedURL`, & `deleteFiles` (`deletedCount: 1`) berhasil; free tier menolak `acl=private` (`400`, ditangani via `UPLOADTHING_PRIVATE_ACL=false`) |
+| `npm run typecheck` | **LULUS (exit 0)** | `tsc --noEmit` nol error |
+| `npm run lint` | **LULUS (exit 0)** | `eslint` nol error, nol warning |
+| `npm test` | **LULUS (exit 0)** | `35/35` tes lulus (`5` `storage` + `6` `authz` + `12` `material` + `12` `select`) |
+| `npm run build` | **LULUS (exit 0)** | Next.js `16.5.1` (Turbopack) sukses, `14/14` halaman statis, `ƒ /api/upload` & `ƒ /api/uploadthing` |
+
+### Serah Terima & Keterbatasan Jujur
+- **Ziyad (`Z2` — `🟡 SIAP DIKERJAKAN`):** sambungkan `deleteStoredFiles([deleted.storageKey])` + `materialsWrite` pada `DELETE /api/materials/[id]`, dan `materialsRead` + `hasRawFile: Boolean(row.storageKey)` pada `GET /api/materials`.
+- **Dzaki (`D2` — `🟡 SIAP DIKERJAKAN`):** `useUploadThing` dari `@/lib/storage/client` siap dipakai pada `/settings` (avatar opsional) dan tampilkan peringatan privasi jujur untuk dokumen unggahan.
+- **Keterbatasan paket gratis UploadThing:** `acl: "private"` hanya tersedia di paket berbayar UploadThing; aktifkan `UPLOADTHING_PRIVATE_ACL=true` setelah upgrade paket. Pastikan rotasi password Neon dan token UploadThing sebelum staging/produksi.

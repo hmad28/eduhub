@@ -24,6 +24,7 @@ export const LIMITS = {
   // EduHub action quotas (wired in Z2–Z5 routes).
   materialsRead: { user: { max: 60, windowSec: 60 } },
   materialsWrite: { user: { max: 20, windowSec: 3600 } },
+  mediaUpload: { user: { max: 20, windowSec: 3600 } },
   adventureGenerate: { user: { max: 10, windowSec: 3600 } },
   classJoin: { user: { max: 10, windowSec: 900 } },
   activitySubmit: { user: { max: 120, windowSec: 3600 } },

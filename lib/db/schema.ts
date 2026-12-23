@@ -27,6 +27,7 @@ export const users = pgTable("users", {
   email: text("email").unique().notNull(),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
+  imageKey: text("image_key"),
   password: text("password"), // For credentials login
   role: text("role").default("user"), // user, admin
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -184,17 +185,29 @@ export const rateLimits = pgTable(
   })
 );
 
-// Text extracted from a student's uploaded study material; the original file is not kept.
-export const materials = pgTable("materials", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  fileName: text("file_name").notNull(),
-  textContent: text("text_content").notNull(),
-  charCount: integer("char_count").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+// Study material extracted text + private UploadThing storage reference (Q13).
+export const materials = pgTable(
+  "materials",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    textContent: text("text_content").notNull(),
+    charCount: integer("char_count").notNull(),
+    storageKey: text("storage_key"),
+    mimeType: text("mime_type"),
+    byteSize: integer("byte_size"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "materials_byte_size_check",
+      sql`${t.byteSize} IS NULL OR ${t.byteSize} >= 0`
+    ),
+  ]
+);
 
 // Verified questions kept for reuse, so most exams are assembled without calling the model.
 export const questionBank = pgTable(
@@ -269,6 +282,7 @@ export const sourceSnapshots = pgTable(
     materialId: uuid("material_id").references(() => materials.id, {
       onDelete: "set null",
     }),
+    storageKey: text("storage_key"),
     kind: text("kind").notNull(),
     title: text("title").notNull(),
     text: text("text"),

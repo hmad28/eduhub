@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini:** Tugas **`H0`**, **`Z1`** (PR #1 `4c9b11f`), **`D1`** (PR #2 `fa183bb`), dan **`H1`** (migrasi Neon `0006`–`0008`, `lib/authz/`, `proxy.ts`) selesai dan lolos verifikasi penuh ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Status aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z2` (Ziyad)** & **`D2` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
+> **Status Saat Ini:** Tugas **`H0`**, **`Z1`** (PR #1 `4c9b11f`), **`D1`** (PR #2 `fa183bb`), **`H1`** (`590bc39`), dan integrasi **UploadThing (`Q13`, migrasi `0009`)** selesai dan lolos verifikasi penuh ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Status aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z2` (Ziyad)** & **`D2` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
 
 ---
 
@@ -30,9 +30,9 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H1`** `✅ DISETUJUI HAMMAD` *(siap review `Z2`/`D2`)* | Fondasi DB Neon PG `18.7` (`34` tabel, `0000`–`0008`), `lib/authz/`, `proxy.ts`, & rate limit IP selesai. Berikutnya review `Z2`/`D2` dan integrasi UploadThing (`Q13`) pada `H2`. |
-| **Ziyad (Fitur / Backend / AI)** | **`Z2`** `🟡 SIAP DIKERJAKAN` | Buat API preferensi (`/api/me/preferences`), hadiah XP (`/api/me/rewards`), seed demo (`scripts/seed-eduhub.ts`), hook `useMe.ts`, serta sambungkan rate limit `materialsRead`/`materialsWrite` di `app/api/materials/**`. |
-| **Dzaki (Tampilan / UI / UX)** | **`D2`** `🟡 SIAP DIKERJAKAN` | Bangun Landing Page EduHub (`app/page.tsx`), shell responsif `/learn`, halaman `/settings`, perbarui `metadata` & redirect pasca-login default ke `/learn`. |
+| **Hammad (Leader)** | **`H1` + UploadThing** `✅ DISETUJUI HAMMAD` *(siap review `Z2`/`D2`)* | Fondasi DB Neon PG `18.7` (`34` tabel, `0000`–`0009`), `lib/authz/`, `proxy.ts`, rate limit IP, & storage UploadThing (`lib/storage/`, `/api/uploadthing`, `/api/upload`) selesai. Berikutnya review & ACC `Z2`/`D2`, lalu `H2`. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z2`** `🟡 SIAP DIKERJAKAN` | Buat API preferensi (`/api/me/preferences`), hadiah XP (`/api/me/rewards`), seed demo (`scripts/seed-eduhub.ts`), hook `useMe.ts`, serta sambungkan rate limit + `deleteStoredFiles` UploadThing di `app/api/materials/**`. |
+| **Dzaki (Tampilan / UI / UX)** | **`D2`** `🟡 SIAP DIKERJAKAN` | Bangun Landing Page EduHub (`app/page.tsx`), shell responsif `/learn`, halaman `/settings` (siap pakai `useUploadThing` dari `@/lib/storage/client`), perbarui `metadata` & koordinasikan redirect pasca-login ke `/learn`. |
 
 ---
 

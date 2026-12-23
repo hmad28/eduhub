@@ -56,6 +56,13 @@ export interface MaterialListItem {
   fileName: string;
   charCount: number;
   createdAt: string;
+  hasRawFile?: boolean;
+}
+
+export interface StoredFileSummary {
+  key: string;
+  size: number;
+  mimeType: string;
 }
 
 // ============ PREFERENSI & HADIAH PENGGUNA (Z2 / D2) ============

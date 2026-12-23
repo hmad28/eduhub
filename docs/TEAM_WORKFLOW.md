@@ -42,7 +42,7 @@ Setiap anggota tim (dan setiap AI coding agent yang dipakai) WAJIB mematuhi bata
 | Area / Path | Pemilik (Hak Tulis) | Anggota Lain | Aturan Lintas Batas |
 |---|---|---|---|
 | `lib/db/**`, `drizzle.config.ts` | **Hammad** | Hanya baca (*Read-only*) | Ziyad/Dzaki usulkan kebutuhan kolom/tabel lewat catatan PR; Hammad menulis migrasi aditif. |
-| `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts` | **Hammad** | Hanya baca | Keamanan dan isolasi data antar kelas/pengguna terpusat di bawah kontrol Leader. |
+| `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `lib/storage/**`, `app/api/uploadthing/**` | **Hammad** | Hanya baca | Keamanan, isolasi data antar kelas/pengguna, dan penyimpanan UploadThing terpusat di bawah kontrol Leader. |
 | `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example` | **Hammad** | Hanya baca | Penambahan dependensi (`zod`, dll.) dan header keamanan wajib izin Leader. |
 | `types/**` (kontrak bersama API/DTO/domain) | **Hammad** (bersama Ziyad & Dzaki) | Ajukan lewat PR | Kontrak tipe disepakati bersama sebelum backend dan frontend menggunakannya. |
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**` | **Hammad** | Lapor progres lewat PR | Hanya Hammad yang boleh mengubah status ACC & membuka kunci tugas di `docs/TASK_BOARD.md`. |
