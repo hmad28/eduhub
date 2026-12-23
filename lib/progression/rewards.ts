@@ -1,4 +1,4 @@
-﻿import type { RewardEntryDTO, RewardsSummaryDTO } from "@/types/eduhub";
+import type { RewardEntryDTO, RewardsSummaryDTO } from "@/types/eduhub";
 
 export const DEFAULT_TIMEZONE = "Asia/Jakarta";
 export const DAILY_XP_CAP = 300;

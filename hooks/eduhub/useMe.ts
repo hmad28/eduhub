@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import type { MaterialListItem, RewardsSummaryDTO, UserPreferencesDTO } from "@/types/eduhub";

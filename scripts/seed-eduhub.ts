@@ -225,10 +225,10 @@ async function main() {
     on conflict (id) do update set completed_at=null`;
 
   await sql`insert into activity_sessions (id, context_id, node_id, recovery_id, state, created_at, submitted_at, answer_payload, score_num, score_den, request_key)
-    values (${IDS.naraSession1}::uuid, ${IDS.naraContext}::uuid, ${IDS.node3}::uuid, null, 'finalized', now() - interval '2 days', now() - interval '2 days', ${JSON.stringify({ answers: [{ itemId: "10000003-0000-4000-8000-000000000001", optionId: "a" }] })}::jsonb, 1, 1, 'seed-nara-rantai-1')
-    on conflict (id) do update set state='finalized', score_num=1, score_den=1, submitted_at=excluded.submitted_at`;
+    values (${IDS.naraSession1}::uuid, ${IDS.naraContext}::uuid, ${IDS.node3}::uuid, null, 'finalized', now() - interval '2 days', now() - interval '2 days', ${JSON.stringify({ answers: [{ itemId: "10000003-0000-4000-8000-000000000001", optionId: "c" }] })}::jsonb, 1, 1, 'seed-nara-rantai-1')
+    on conflict (id) do update set state='finalized', score_num=1, score_den=1, submitted_at=excluded.submitted_at, answer_payload=excluded.answer_payload`;
   await sql`insert into activity_item_results (session_id, item_id, submitted_answer, score_fraction, submitted_at)
-    values (${IDS.naraSession1}::uuid, '10000003-0000-4000-8000-000000000001'::uuid, ${JSON.stringify({ optionId: "a" })}::jsonb, 1.0, now() - interval '2 days')
+    values (${IDS.naraSession1}::uuid, '10000003-0000-4000-8000-000000000001'::uuid, ${JSON.stringify({ optionId: "c" })}::jsonb, 1.0, now() - interval '2 days')
     on conflict (session_id, item_id) do update set score_fraction=excluded.score_fraction, submitted_answer=excluded.submitted_answer`;
   await sql`insert into activity_sessions (id, context_id, node_id, recovery_id, state, created_at, submitted_at, answer_payload, score_num, score_den, request_key)
     values (${IDS.naraSession2}::uuid, ${IDS.naraContext}::uuid, ${IDS.node3}::uuid, null, 'finalized', now() - interval '1 day', now() - interval '1 day', ${JSON.stringify({ answers: [{ itemId: "10000003-0000-4000-8000-000000000002", value: false }] })}::jsonb, 0, 1, 'seed-nara-rantai-2')
@@ -251,10 +251,8 @@ async function main() {
     values (${randomUUID()}::uuid, ${naraId}::uuid, ${IDS.naraContext}::uuid, ${`seed:${naraId}:node:${IDS.node2}:first_completion`}, 10, ${yesterdayJakarta}::date, now() - interval '1 day')
     on conflict (user_id, event_key) do nothing`;
   await sql`insert into learning_days (user_id, local_date, first_event_at)
-    select ${naraId}::uuid, ${yesterdayJakarta}::date, now() - interval '1 day'
-    where exists (
-      select 1 from xp_ledger where user_id = ${naraId}::uuid and event_key = ${`seed:${naraId}:node:${IDS.node2}:first_completion`}
-    )
+    select user_id, local_day, created_at from xp_ledger
+    where user_id = ${naraId}::uuid and event_key = ${`seed:${naraId}:node:${IDS.node2}:first_completion`}
     on conflict (user_id, local_date) do nothing`;
 
   console.log("Seed selesai (idempoten).");
