@@ -1,4 +1,4 @@
-import type { RewardEntryDTO, RewardsSummaryDTO } from "@/types/eduhub";
+﻿import type { RewardEntryDTO, RewardsSummaryDTO } from "@/types/eduhub";
 
 export const DEFAULT_TIMEZONE = "Asia/Jakarta";
 export const DAILY_XP_CAP = 300;
@@ -85,7 +85,6 @@ export function computeStreak(
   let longestStreakDays = 0;
   let run = 0;
   let prev: string | null = null;
-  // iterate ascending for longest calculation
   const asc = [...unique].sort((a, b) => a.localeCompare(b));
   for (const day of asc) {
     if (prev && diffIsoDays(day, prev) === 1) {
@@ -146,4 +145,38 @@ export function normalizeTimezone(value: unknown): string {
   if (typeof value !== "string") return DEFAULT_TIMEZONE;
   const trimmed = value.trim();
   return isValidIanaTimezone(trimmed) ? trimmed : DEFAULT_TIMEZONE;
+}
+
+export function buildXpEventKey(parts: {
+  userId: string;
+  contextId: string;
+  nodeId?: string | null;
+  recommendationCycleId?: string | null;
+  rewardType: string;
+}): string {
+  const scope = parts.nodeId ?? parts.recommendationCycleId ?? "global";
+  return `user:${parts.userId}:context:${parts.contextId}:scope:${scope}:reward:${parts.rewardType}`;
+}
+
+export function xpAwardForEvent(input: {
+  eventKey: string;
+  amount: number;
+  existingEventKeys: ReadonlySet<string> | readonly string[];
+  awardedToday: number;
+  cap?: number;
+}): { awarded: number; deduped: boolean; capped: boolean; nextAwardedToday: number } {
+  const cap = input.cap ?? DAILY_XP_CAP;
+  const existing = input.existingEventKeys instanceof Set ? input.existingEventKeys : new Set(input.existingEventKeys);
+  if (existing.has(input.eventKey)) {
+    return { awarded: 0, deduped: true, capped: false, nextAwardedToday: Math.max(0, Math.trunc(input.awardedToday)) };
+  }
+  const remaining = Math.max(0, cap - Math.max(0, Math.trunc(input.awardedToday)));
+  const requested = Math.max(0, Math.trunc(input.amount));
+  const awarded = Math.min(requested, remaining);
+  return {
+    awarded,
+    deduped: false,
+    capped: requested > remaining,
+    nextAwardedToday: Math.max(0, Math.trunc(input.awardedToday)) + awarded,
+  };
 }

@@ -1,13 +1,15 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   buildRewardsSummary,
+  buildXpEventKey,
   computeStreak,
   diffIsoDays,
   isValidIanaTimezone,
   localDayForInstant,
   normalizeTimezone,
   shiftIsoDay,
+  xpAwardForEvent,
 } from "../lib/progression/rewards.ts";
 
 test("validates IANA timezone and normalizes unknown values", () => {
@@ -21,7 +23,6 @@ test("validates IANA timezone and normalizes unknown values", () => {
 });
 
 test("computes local day for an instant in timezone", () => {
-  // 2026-01-01T17:30:00Z is 2026-01-02 00:30 in Asia/Jakarta (UTC+7)
   const instant = new Date("2026-01-01T17:30:00Z");
   assert.equal(localDayForInstant(instant, "Asia/Jakarta"), "2026-01-02");
   assert.equal(localDayForInstant(instant, "UTC"), "2026-01-01");
@@ -70,7 +71,7 @@ test("dedupes day strings and ignores invalid entries", () => {
 });
 
 test("buildRewardsSummary computes totals and shapes recent entries", () => {
-  const now = new Date("2026-05-10T03:00:00Z"); // 2026-05-10 in Jakarta
+  const now = new Date("2026-05-10T03:00:00Z");
   const summary = buildRewardsSummary({
     totalXp: 35,
     learningDayStringsDesc: ["2026-05-10", "2026-05-09"],
@@ -107,4 +108,20 @@ test("buildRewardsSummary falls back to default timezone for invalid input", () 
   assert.equal(summary.totalXp, 0);
   assert.equal(summary.timezone, "Asia/Jakarta");
   assert.equal(summary.currentStreakDays, 0);
+});
+
+test("buildXpEventKey is deterministic and dedup-safe by scope", () => {
+  const a = buildXpEventKey({ userId: "u1", contextId: "c1", nodeId: "n1", rewardType: "first_completion" });
+  const b = buildXpEventKey({ userId: "u1", contextId: "c1", nodeId: "n1", rewardType: "first_completion" });
+  const c = buildXpEventKey({ userId: "u1", contextId: "c1", nodeId: "n2", rewardType: "first_completion" });
+  assert.equal(a, b);
+  assert.notEqual(a, c);
+});
+
+test("xpAwardForEvent dedupes same event key and respects daily cap", () => {
+  const key = buildXpEventKey({ userId: "u1", contextId: "c1", nodeId: "n1", rewardType: "first_completion" });
+  const first = xpAwardForEvent({ eventKey: key, amount: 10, existingEventKeys: [], awardedToday: 295, cap: 300 });
+  assert.deepEqual(first, { awarded: 5, deduped: false, capped: true, nextAwardedToday: 300 });
+  const second = xpAwardForEvent({ eventKey: key, amount: 10, existingEventKeys: [key], awardedToday: 300, cap: 300 });
+  assert.deepEqual(second, { awarded: 0, deduped: true, capped: false, nextAwardedToday: 300 });
 });

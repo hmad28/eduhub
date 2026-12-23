@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import type { MaterialListItem, RewardsSummaryDTO, UserPreferencesDTO } from "@/types/eduhub";
@@ -24,31 +24,41 @@ async function parseJson<T>(res: Response): Promise<ApiResult<T>> {
   return { data: null, error: err?.error?.message ?? `Request gagal (${res.status})`, status: res.status };
 }
 
-export async function fetchPreferences(): Promise<ApiResult<UserPreferencesDTO>> {
-  const res = await fetch("/api/me/preferences", { method: "GET", cache: "no-store" });
-  return parseJson<UserPreferencesDTO>(res);
+async function safeFetchJson<T>(input: string, init?: RequestInit): Promise<ApiResult<T>> {
+  try {
+    const res = await fetch(input, init);
+    return await parseJson<T>(res);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      return { data: null, error: "Permintaan dibatalkan.", status: 0 };
+    }
+    return { data: null, error: "Gagal terhubung ke server.", status: 0 };
+  }
+}
+
+export async function fetchPreferences(signal?: AbortSignal): Promise<ApiResult<UserPreferencesDTO>> {
+  return safeFetchJson<UserPreferencesDTO>("/api/me/preferences", { method: "GET", cache: "no-store", signal });
 }
 
 export async function patchPreferences(
-  patch: Partial<UserPreferencesDTO>
+  patch: Partial<UserPreferencesDTO>,
+  signal?: AbortSignal
 ): Promise<ApiResult<UserPreferencesDTO>> {
-  const res = await fetch("/api/me/preferences", {
+  return safeFetchJson<UserPreferencesDTO>("/api/me/preferences", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
+    signal,
   });
-  return parseJson<UserPreferencesDTO>(res);
 }
 
-export async function fetchRewards(): Promise<ApiResult<RewardsSummaryDTO>> {
-  const res = await fetch("/api/me/rewards", { method: "GET", cache: "no-store" });
-  return parseJson<RewardsSummaryDTO>(res);
+export async function fetchRewards(signal?: AbortSignal): Promise<ApiResult<RewardsSummaryDTO>> {
+  return safeFetchJson<RewardsSummaryDTO>("/api/me/rewards", { method: "GET", cache: "no-store", signal });
 }
 
-export async function fetchMyMaterials(limit = 20): Promise<ApiResult<MaterialListItem[]>> {
+export async function fetchMyMaterials(limit = 20, signal?: AbortSignal): Promise<ApiResult<MaterialListItem[]>> {
   const params = new URLSearchParams({ limit: String(limit) });
-  const res = await fetch(`/api/materials?${params.toString()}`, { method: "GET", cache: "no-store" });
-  return parseJson<MaterialListItem[]>(res);
+  return safeFetchJson<MaterialListItem[]>(`/api/materials?${params.toString()}`, { method: "GET", cache: "no-store", signal });
 }
 
 export function useMe() {
@@ -57,10 +67,10 @@ export function useMe() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    const [prefRes, rewardRes] = await Promise.all([fetchPreferences(), fetchRewards()]);
+  const refresh = useCallback(async (signal?: AbortSignal) => {
+    if (!signal?.aborted) setError(null);
+    const [prefRes, rewardRes] = await Promise.all([fetchPreferences(signal), fetchRewards(signal)]);
+    if (signal?.aborted) return { preferences: null, rewards: null, error: "Permintaan dibatalkan." };
     if (prefRes.data) setPreferences(prefRes.data);
     if (rewardRes.data) setRewards(rewardRes.data);
     const err = prefRes.error ?? rewardRes.error;
@@ -70,14 +80,13 @@ export function useMe() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      const result = await refresh();
-      if (!active) return;
-      void result;
-    })();
+    const controller = new AbortController();
+    const run = async () => {
+      await refresh(controller.signal);
+    };
+    void run();
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [refresh]);
 

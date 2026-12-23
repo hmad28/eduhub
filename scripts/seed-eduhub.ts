@@ -1,18 +1,22 @@
 import process from "node:process";
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID, createHash, createHmac } from "node:crypto";
+import { existsSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import bcrypt from "bcryptjs";
 
-process.loadEnvFile(".env.local");
-process.loadEnvFile(".env");
+for (const envFile of [".env.local", ".env"]) {
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
+}
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) { console.error("DATABASE_URL belum diatur."); process.exit(1); }
 const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD;
 if (!DEMO_PASSWORD || DEMO_PASSWORD.length < 8) { console.error("SEED_DEMO_PASSWORD belum diatur (minimal 8 karakter)."); process.exit(1); }
-const DEMO_PASSWORD_HASH: string = await bcrypt.hash(DEMO_PASSWORD, 10);
-const CLASS_INVITE_SECRET = process.env.CLASS_INVITE_SECRET || "demo-only-secret-change-me";
+const CLASS_INVITE_SECRET = process.env.CLASS_INVITE_SECRET;
+if (!CLASS_INVITE_SECRET || CLASS_INVITE_SECRET.length < 16) { console.error("CLASS_INVITE_SECRET belum diatur (minimal 16 karakter)."); process.exit(1); }
+const DEMO_PASSWORD_HASH: string = await bcrypt.hash(DEMO_PASSWORD, 12);
 const sql = neon(DATABASE_URL);
+const ROTATE_INVITE = process.argv.includes("--rotate-invite");
 
 const IDS = {
   teacher: "11111111-1111-4111-8111-111111111111",
@@ -58,7 +62,7 @@ function withOffsets(segs: typeof RAW_SEGMENTS) {
 const SEGMENTS = withOffsets(RAW_SEGMENTS);
 const FULL_TEXT = SEGMENTS.map((s) => s.text).join("\n\n");
 const SOURCE_HASH = createHash("sha256").update(FULL_TEXT).digest("hex");
-const digestInviteCode = (code: string) => createHash("sha256").update(`${CLASS_INVITE_SECRET}:${code}`).digest("hex");
+const digestInviteCode = (code: string) => createHmac("sha256", CLASS_INVITE_SECRET).update(code).digest("hex");
 
 async function upsertUser(p: { id: string; name: string; email: string }) {
   await sql`insert into users (id, name, email, password, role, created_at, updated_at)
@@ -95,16 +99,16 @@ const items: ItemSeed[] = [
   mcq({id:"10000002-0000-4000-8000-000000000001",topicId:IDS.topic2,poolKind:"practice",difficulty:"beginner",prompt:"Mengapa tumbuhan hijau disebut produsen dalam ekosistem?",options:[{id:"a",text:"Mampu membuat makanan sendiri lewat fotosintesis"},{id:"b",text:"Memakan hewan kecil"},{id:"c",text:"Menguraikan sisa makhluk hidup"},{id:"d",text:"Hanya hidup di air"}],correctOptionId:"a",explanation:"Produsen menghasilkan makanannya sendiri menggunakan cahaya matahari, air, dan karbon dioksida.",sourceRefs:["S2"]}),
   matching({id:"10000002-0000-4000-8000-000000000002",topicId:IDS.topic2,poolKind:"practice",difficulty:"beginner",prompt:"Pasangkan bahan/proses fotosintesis dengan perannya.",left:[{id:"l1",text:"Cahaya matahari"},{id:"l2",text:"Karbon dioksida"},{id:"l3",text:"Oksigen"}],right:[{id:"r1",text:"Sumber energi fotosintesis"},{id:"r2",text:"Bahan baku dari udara"},{id:"r3",text:"Hasil sampingan fotosintesis"}],pairs:[{leftId:"l1",rightId:"r1"},{leftId:"l2",rightId:"r2"},{leftId:"l3",rightId:"r3"}],explanation:"Fotosintesis memakai cahaya matahari dan karbon dioksida untuk menghasilkan glukosa dan oksigen.",sourceRefs:["S2"]}),
   mcq({id:"10000002-0000-4000-8000-000000000003",topicId:IDS.topic2,poolKind:"recovery",difficulty:"beginner",prompt:"Gas apa yang dihasilkan tumbuhan hijau sebagai hasil sampingan proses fotosintesis?",options:[{id:"a",text:"Oksigen"},{id:"b",text:"Nitrogen murni"},{id:"c",text:"Karbon monoksida"},{id:"d",text:"Helium"}],correctOptionId:"a",explanation:"Fotosintesis menghasilkan glukosa dan oksigen.",sourceRefs:["S2"]}),
-  mcq({id:"10000003-0000-4000-8000-000000000001",topicId:IDS.topic3,poolKind:"practice",difficulty:"beginner",prompt:"Urutan rantai makanan yang benar adalah...",options:[{id:"a",text:"Padi -> Tikus -> Ular"},{id:"b",text:"Ular -> Padi -> Tikus"},{id:"c",text:"Tikus -> Padi -> Ular"},{id:"d",text:"Padi -> Ular -> Tikus"}],correctOptionId:"a",explanation:"Energi mengalir dari produsen (padi) ke konsumen I (tikus) lalu konsumen II (ular).",sourceRefs:["S3"]}),
+  mcq({id:"10000003-0000-4000-8000-000000000001",topicId:IDS.topic3,poolKind:"practice",difficulty:"beginner",prompt:"Urutan rantai makanan yang benar adalah...",options:[{id:"a",text:"Ular -> Padi -> Tikus"},{id:"b",text:"Tikus -> Padi -> Ular"},{id:"c",text:"Padi -> Tikus -> Ular"},{id:"d",text:"Padi -> Ular -> Tikus"}],correctOptionId:"c",explanation:"Energi mengalir dari produsen (padi) ke konsumen I (tikus) lalu konsumen II (ular).",sourceRefs:["S3"]}),
   tf({id:"10000003-0000-4000-8000-000000000002",topicId:IDS.topic3,poolKind:"practice",difficulty:"beginner",prompt:"Aliran energi pada rantai makanan bergerak dari produsen menuju konsumen tingkat I lalu ke konsumen tingkat berikutnya.",correct:true,explanation:"Energi berpindah satu arah mulai dari produsen ke konsumen tingkat I, II, dan seterusnya.",sourceRefs:["S3"]}),
   mcq({id:"10000003-0000-4000-8000-000000000003",topicId:IDS.topic3,poolKind:"recovery",difficulty:"beginner",prompt:"Di ekosistem sawah (Padi -> Tikus -> Ular -> Elang), apa kemungkinan yang terjadi jika populasi ular menurun drastis?",options:[{id:"a",text:"Populasi tikus meningkat"},{id:"b",text:"Padi langsung berubah jadi konsumen"},{id:"c",text:"Cahaya matahari menghilang"},{id:"d",text:"Bakteri berhenti mengurai"}],correctOptionId:"a",explanation:"Berkurangnya predator (ular) menurunkan tekanan pemangsaan sehingga populasi tikus cenderung naik.",sourceRefs:["S4"]}),
   tf({id:"10000004-0000-4000-8000-000000000001",topicId:IDS.topic4,poolKind:"practice",difficulty:"beginner",prompt:"Jamur dan bakteri membantu mengembalikan zat hara dari sisa makhluk hidup ke tanah.",correct:true,explanation:"Pengurai (dekomposer) memecah sisa makhluk hidup menjadi zat hara yang berguna kembali bagi tumbuhan.",sourceRefs:["S4"]}),
   matching({id:"10000004-0000-4000-8000-000000000002",topicId:IDS.topic4,poolKind:"practice",difficulty:"beginner",prompt:"Pasangkan organisme dengan perannya dalam ekosistem.",left:[{id:"l1",text:"Tumbuhan hijau"},{id:"l2",text:"Kelinci"},{id:"l3",text:"Bakteri pengurai"}],right:[{id:"r1",text:"Produsen"},{id:"r2",text:"Konsumen tingkat I"},{id:"r3",text:"Dekomposer"}],pairs:[{leftId:"l1",rightId:"r1"},{leftId:"l2",rightId:"r2"},{leftId:"l3",rightId:"r3"}],explanation:"Masing-masing memiliki peran berbeda dalam menjaga siklus materi dan energi di ekosistem.",sourceRefs:["S2","S3","S4"]}),
-  mcq({id:"10000004-0000-4000-8000-000000000003",topicId:IDS.topic4,poolKind:"recovery",difficulty:"beginner",prompt:"Apa dampak utama jika pengurai hilang dari suatu ekosistem?",options:[{id:"a",text:"Zat hara sulit kembali ke tanah"},{id:"b",text:"Matahari berhenti bersinar"},{id:"c",text:"Produsen berubah jadi karnivora"},{id:"d",text:"Air menjadi komponen biotik"}],correctOptionId:"a",explanation:"Tanpa pengurai, sisa makhluk hidup tidak terurai sehingga daur zat hara terganggu.",sourceRefs:["S4"]}),
-  mcq({id:"10000005-0000-4000-8000-000000000001",topicId:IDS.topic1,poolKind:"challenge",difficulty:"beginner",prompt:"Kelompok yang seluruhnya berisi komponen abiotik adalah...",options:[{id:"a",text:"Air, tanah, udara"},{id:"b",text:"Air, rumput, tanah"},{id:"c",text:"Jamur, bakteri, cacing"},{id:"d",text:"Padi, tikus, ular"}],correctOptionId:"a",explanation:"Air, tanah, dan udara adalah unsur tak hidup (abiotik).",sourceRefs:["S1"]}),
-  mcq({id:"10000005-0000-4000-8000-000000000002",topicId:IDS.topic2,poolKind:"challenge",difficulty:"beginner",prompt:"Bahan yang dibutuhkan tumbuhan untuk fotosintesis adalah...",options:[{id:"a",text:"Air dan karbon dioksida"},{id:"b",text:"Oksigen dan nitrogen"},{id:"c",text:"Garam dan helium"},{id:"d",text:"Karbon monoksida dan asap"}],correctOptionId:"a",explanation:"Fotosintesis memanfaatkan air dan karbon dioksida dengan bantuan cahaya matahari.",sourceRefs:["S2"]}),
+  mcq({id:"10000004-0000-4000-8000-000000000003",topicId:IDS.topic4,poolKind:"recovery",difficulty:"beginner",prompt:"Apa dampak utama jika pengurai hilang dari suatu ekosistem?",options:[{id:"a",text:"Matahari berhenti bersinar"},{id:"b",text:"Produsen berubah jadi karnivora"},{id:"c",text:"Zat hara sulit kembali ke tanah"},{id:"d",text:"Air menjadi komponen biotik"}],correctOptionId:"c",explanation:"Tanpa pengurai, sisa makhluk hidup tidak terurai sehingga daur zat hara terganggu.",sourceRefs:["S4"]}),
+  mcq({id:"10000005-0000-4000-8000-000000000001",topicId:IDS.topic1,poolKind:"challenge",difficulty:"beginner",prompt:"Kelompok yang seluruhnya berisi komponen abiotik adalah...",options:[{id:"a",text:"Air, rumput, tanah"},{id:"b",text:"Air, tanah, udara"},{id:"c",text:"Jamur, bakteri, cacing"},{id:"d",text:"Padi, tikus, ular"}],correctOptionId:"b",explanation:"Air, tanah, dan udara adalah unsur tak hidup (abiotik).",sourceRefs:["S1"]}),
+  mcq({id:"10000005-0000-4000-8000-000000000002",topicId:IDS.topic2,poolKind:"challenge",difficulty:"beginner",prompt:"Bahan yang dibutuhkan tumbuhan untuk fotosintesis adalah...",options:[{id:"a",text:"Oksigen dan nitrogen"},{id:"b",text:"Garam dan helium"},{id:"c",text:"Karbon monoksida dan asap"},{id:"d",text:"Air dan karbon dioksida"}],correctOptionId:"d",explanation:"Fotosintesis memanfaatkan air dan karbon dioksida dengan bantuan cahaya matahari.",sourceRefs:["S2"]}),
   tf({id:"10000005-0000-4000-8000-000000000003",topicId:IDS.topic3,poolKind:"challenge",difficulty:"beginner",prompt:"Konsumen tingkat I biasanya adalah hewan herbivora pemakan tumbuhan.",correct:true,explanation:"Konsumen tingkat I memakan produsen (tumbuhan), sehingga umumnya herbivora.",sourceRefs:["S3"]}),
-  mcq({id:"10000005-0000-4000-8000-000000000004",topicId:IDS.topic4,poolKind:"challenge",difficulty:"beginner",prompt:"Jika populasi katak di sawah berkurang drastis, populasi yang paling mungkin meningkat adalah...",options:[{id:"a",text:"Serangga pemakan daun"},{id:"b",text:"Padi"},{id:"c",text:"Tanah"},{id:"d",text:"Cahaya matahari"}],correctOptionId:"a",explanation:"Katak memakan serangga; bila katak berkurang, serangga dapat meningkat.",sourceRefs:["S4"]}),
+  mcq({id:"10000005-0000-4000-8000-000000000004",topicId:IDS.topic4,poolKind:"challenge",difficulty:"beginner",prompt:"Jika populasi katak di sawah berkurang drastis, populasi yang paling mungkin meningkat adalah...",options:[{id:"a",text:"Padi"},{id:"b",text:"Serangga pemakan daun"},{id:"c",text:"Tanah"},{id:"d",text:"Cahaya matahari"}],correctOptionId:"b",explanation:"Katak memakan serangga; bila katak berkurang, serangga dapat meningkat.",sourceRefs:["S4"]}),
   tf({id:"10000005-0000-4000-8000-000000000005",topicId:IDS.topic2,poolKind:"challenge",difficulty:"beginner",prompt:"Tanpa cahaya matahari, tumbuhan hijau tetap dapat melakukan fotosintesis secara normal.",correct:false,explanation:"Cahaya matahari adalah sumber energi utama fotosintesis.",sourceRefs:["S2"]}),
   matching({id:"10000005-0000-4000-8000-000000000006",topicId:IDS.topic3,poolKind:"challenge",difficulty:"beginner",prompt:"Pasangkan istilah rantai makanan dengan contohnya.",left:[{id:"l1",text:"Produsen"},{id:"l2",text:"Konsumen I"},{id:"l3",text:"Dekomposer"}],right:[{id:"r1",text:"Padi"},{id:"r2",text:"Belalang"},{id:"r3",text:"Jamur"}],pairs:[{leftId:"l1",rightId:"r1"},{leftId:"l2",rightId:"r2"},{leftId:"l3",rightId:"r3"}],explanation:"Padi produsen, belalang konsumen I pemakan padi, jamur pengurai sisa makhluk hidup.",sourceRefs:["S2","S3","S4"]}),
 ];
@@ -200,11 +204,17 @@ async function main() {
       on conflict (classroom_id, user_id) do update set role=excluded.role, revoked_at=null`;
   }
 
-  const inviteCode = `EDUHUB-${randomUUID().slice(0, 8).toUpperCase()}`;
-  const inviteDigest = digestInviteCode(inviteCode);
-  await sql`update class_invites set revoked_at = now() where classroom_id = ${IDS.classroom}::uuid and revoked_at is null`;
-  await sql`insert into class_invites (id, classroom_id, code_digest, expires_at, revoked_at, created_at)
-    values (${randomUUID()}::uuid, ${IDS.classroom}::uuid, ${inviteDigest}, null, null, now())`;
+  let inviteCode = "(pakai kode aktif yang sudah ada; jalankan dengan --rotate-invite untuk rotasi)";
+  const activeInvites = await sql`select id from class_invites where classroom_id = ${IDS.classroom}::uuid and revoked_at is null limit 1`;
+  if (activeInvites.length === 0 || ROTATE_INVITE) {
+    if (activeInvites.length > 0 && ROTATE_INVITE) {
+      await sql`update class_invites set revoked_at = now() where classroom_id = ${IDS.classroom}::uuid and revoked_at is null`;
+    }
+    inviteCode = `EDUHUB-${randomUUID().slice(0, 8).toUpperCase()}`;
+    const inviteDigest = digestInviteCode(inviteCode);
+    await sql`insert into class_invites (id, classroom_id, code_digest, expires_at, revoked_at, created_at)
+      values (${randomUUID()}::uuid, ${IDS.classroom}::uuid, ${inviteDigest}, null, null, now())`;
+  }
 
   await sql`insert into class_publications (id, classroom_id, version_id, published_by, published_at, archived_at)
     values (${IDS.publication}::uuid, ${IDS.classroom}::uuid, ${IDS.version}::uuid, ${teacherId}::uuid, now(), null)
@@ -241,7 +251,10 @@ async function main() {
     values (${randomUUID()}::uuid, ${naraId}::uuid, ${IDS.naraContext}::uuid, ${`seed:${naraId}:node:${IDS.node2}:first_completion`}, 10, ${yesterdayJakarta}::date, now() - interval '1 day')
     on conflict (user_id, event_key) do nothing`;
   await sql`insert into learning_days (user_id, local_date, first_event_at)
-    values (${naraId}::uuid, ${yesterdayJakarta}::date, now() - interval '1 day')
+    select ${naraId}::uuid, ${yesterdayJakarta}::date, now() - interval '1 day'
+    where exists (
+      select 1 from xp_ledger where user_id = ${naraId}::uuid and event_key = ${`seed:${naraId}:node:${IDS.node2}:first_completion`}
+    )
     on conflict (user_id, local_date) do nothing`;
 
   console.log("Seed selesai (idempoten).");
