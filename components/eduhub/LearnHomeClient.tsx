@@ -193,7 +193,7 @@ export function LearnHomeClient() {
             <EmptyStateCard
               mood="idle"
               title="Belum ada petualangan aktif"
-              description="Alur pembuatan dunia belajar AI akan dibuka pada tahap berikutnya (Z3/D3). Sambil menunggu, kamu bisa mengelola materi pribadi atau langsung berlatih dengan UjianKu klasik."
+              description="Alur pembuatan dunia belajar AI sedang disiapkan dan akan segera hadir. Sambil menunggu, kamu bisa mengelola materi pribadi atau langsung berlatih dengan UjianKu klasik."
               actionLabel="Mulai Latihan UjianKu"
               onAction={() => {
                 router.push("/exam/setup");
@@ -259,7 +259,7 @@ export function LearnHomeClient() {
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-[var(--eduhub-muted)]">
                 Fitur gabung kelas dengan kode undangan dan daftar petualangan
-                kiriman guru akan hadir pada tahap berikutnya (Z5/D5).
+                kiriman guru sedang disiapkan dan akan segera hadir.
               </p>
             </div>
           </div>
@@ -280,7 +280,7 @@ export function LearnHomeClient() {
           id="heading-latihan-klasik"
           className="font-display text-xl font-bold text-[var(--eduhub-text)] sm:text-2xl"
         >
-          Latihan Cepat — UjianKu Klasik
+          Latihan Cepat &middot; UjianKu Klasik
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

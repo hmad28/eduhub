@@ -414,7 +414,7 @@ export default function HomePage() {
       <footer className="border-t border-[var(--eduhub-border)] bg-[var(--eduhub-surface)] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-sm text-[var(--eduhub-muted)]">
-            EduHub — Petualangan belajar universal &amp; latihan UjianKu klasik.
+            EduHub &middot; Petualangan belajar universal &amp; latihan UjianKu klasik.
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold">
             <Link

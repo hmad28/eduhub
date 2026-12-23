@@ -139,7 +139,7 @@ export async function fetchRewardsSummary(
       return {
         status: "unavailable",
         message:
-          "Sinkronisasi XP dan streak akan aktif setelah layanan profil (Z2) tersedia.",
+          "Sinkronisasi XP dan streak akan aktif saat layanan profil server tersedia.",
       };
     }
 
@@ -191,7 +191,7 @@ export async function fetchUserPreferences(
       return {
         status: "unavailable",
         message:
-          "Preferensi saat ini tersimpan di browser ini sementara menunggu layanan profil (Z2).",
+          "Preferensi saat ini tersimpan di browser ini sambil menunggu sinkronisasi profil server.",
       };
     }
 
@@ -247,7 +247,7 @@ export async function saveUserPreferences(
         status: "local_only",
         data: preferences,
         message:
-          "Preferensi disimpan sementara di browser ini karena layanan profil (Z2) belum tersedia.",
+          "Preferensi disimpan sementara di browser ini sambil menunggu sinkronisasi profil server.",
       };
     }
 

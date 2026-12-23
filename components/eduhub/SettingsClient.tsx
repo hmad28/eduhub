@@ -32,9 +32,9 @@ import {
 import type { MaterialListItem, UserPreferencesDTO } from "@/types/eduhub";
 
 const TIMEZONE_OPTIONS = [
-  { value: "Asia/Jakarta", label: "WIB — Asia/Jakarta (UTC+7)" },
-  { value: "Asia/Makassar", label: "WITA — Asia/Makassar (UTC+8)" },
-  { value: "Asia/Jayapura", label: "WIT — Asia/Jayapura (UTC+9)" },
+  { value: "Asia/Jakarta", label: "WIB · Asia/Jakarta (UTC+7)" },
+  { value: "Asia/Makassar", label: "WITA · Asia/Makassar (UTC+8)" },
+  { value: "Asia/Jayapura", label: "WIT · Asia/Jayapura (UTC+9)" },
   { value: "Asia/Singapore", label: "Asia/Singapore (UTC+8)" },
   { value: "UTC", label: "UTC (UTC+0)" },
 ] as const;
@@ -117,7 +117,7 @@ function PreferenceSwitchRow({
         >
           <span
             className={cn(
-              "h-5 w-5 rounded-full transition-transform duration-150",
+              "h-5 w-5 rounded-full transition-[translate,background-color] duration-150",
               checked
                 ? "translate-x-[22px] bg-white"
                 : "translate-x-[2px] bg-[var(--eduhub-border-strong)]",
@@ -161,6 +161,22 @@ export function SettingsClient() {
     tone: "success" | "error";
     text: string;
   } | null>(null);
+  const cancelDeleteBtnRef = useRef<HTMLButtonElement | null>(null);
+  const deleteTriggerRef = useRef<HTMLElement | null>(null);
+  const libraryHeadingRef = useRef<HTMLHeadingElement | null>(null);
+
+  const closeDeleteDialog = useCallback((focusFallbackToLibrary = false) => {
+    setMaterialToDelete(null);
+    window.requestAnimationFrame(() => {
+      const trigger = deleteTriggerRef.current;
+      deleteTriggerRef.current = null;
+      if (!focusFallbackToLibrary && trigger && trigger.isConnected) {
+        trigger.focus();
+      } else {
+        libraryHeadingRef.current?.focus();
+      }
+    });
+  }, []);
 
   const { startUpload, isUploading } = useUploadThing("avatarUploader", {
     onClientUploadComplete: (res) => {
@@ -207,6 +223,8 @@ export function SettingsClient() {
           applyReducedMotionToDocument(result.data.reducedMotion);
         } else if (result.status === "unavailable") {
           setPrefsNote({ tone: "info", text: result.message });
+        } else if (result.status === "error") {
+          setPrefsNote({ tone: "error", text: result.message });
         }
       })();
 
@@ -219,16 +237,23 @@ export function SettingsClient() {
     };
   }, [loadMaterials]);
 
+  const isDeleteDialogOpen = materialToDelete !== null;
+
+  useEffect(() => {
+    if (!isDeleteDialogOpen) return;
+    cancelDeleteBtnRef.current?.focus();
+  }, [isDeleteDialogOpen]);
+
   useEffect(() => {
     if (!materialToDelete) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !deletingId) {
-        setMaterialToDelete(null);
+        closeDeleteDialog(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [materialToDelete, deletingId]);
+  }, [materialToDelete, deletingId, closeDeleteDialog]);
 
   const handleToggleReducedMotion = () => {
     setPrefs((prev) => {
@@ -305,10 +330,10 @@ export function SettingsClient() {
 
     const outcome = await deleteMaterialById(target.id);
     setDeletingId(null);
-    setMaterialToDelete(null);
 
     if (!outcome.ok) {
       setDeleteNotice({ tone: "error", text: outcome.message });
+      closeDeleteDialog(false);
       return;
     }
 
@@ -323,6 +348,7 @@ export function SettingsClient() {
       tone: "success",
       text: `Materi "${target.fileName}" berhasil dihapus.`,
     });
+    closeDeleteDialog(true);
   };
 
   const displayAvatar = avatarUrl ?? session?.user?.image ?? null;
@@ -484,6 +510,9 @@ export function SettingsClient() {
               }}
               className="mt-3 min-h-[44px] w-full rounded-[10px] border-2 border-[var(--eduhub-border-strong)] bg-[var(--eduhub-surface)] px-3.5 py-2 text-base text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2 sm:max-w-sm"
             >
+              {!TIMEZONE_OPTIONS.some((opt) => opt.value === prefs.timezone) ? (
+                <option value={prefs.timezone}>{prefs.timezone}</option>
+              ) : null}
               {TIMEZONE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -572,8 +601,10 @@ export function SettingsClient() {
       >
         <div>
           <h2
+            ref={libraryHeadingRef}
             id="heading-pustaka"
-            className="font-display text-xl font-bold text-[var(--eduhub-text)] sm:text-2xl"
+            tabIndex={-1}
+            className="font-display text-xl font-bold text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2 sm:text-2xl"
           >
             Pustaka Materi Pribadi
           </h2>
@@ -641,7 +672,10 @@ export function SettingsClient() {
                   <AdventureButton
                     variant="destructive"
                     leftIcon={<Trash2 className="h-4 w-4" />}
-                    onClick={() => setMaterialToDelete(item)}
+                    onClick={(event) => {
+                      deleteTriggerRef.current = event.currentTarget;
+                      setMaterialToDelete(item);
+                    }}
                   >
                     Hapus
                   </AdventureButton>
@@ -668,7 +702,7 @@ export function SettingsClient() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#24243A]/50 p-4"
           onClick={(event) => {
             if (event.target === event.currentTarget && !deletingId) {
-              setMaterialToDelete(null);
+              closeDeleteDialog(false);
             }
           }}
         >
@@ -693,9 +727,10 @@ export function SettingsClient() {
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <AdventureButton
+                ref={cancelDeleteBtnRef}
                 variant="secondary"
                 disabled={Boolean(deletingId)}
-                onClick={() => setMaterialToDelete(null)}
+                onClick={() => closeDeleteDialog(false)}
               >
                 Batal
               </AdventureButton>
