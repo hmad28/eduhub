@@ -412,3 +412,24 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 2. **Serah terima i18n oleh Hammad (`lib/i18n/en.ts`, `GenerationClient.tsx:222`, `TeacherClass.tsx:206`):**
    - Menambahkan `"menunggu": "waiting"` dan `"ditutup": "closed"` ke `lib/i18n/en.ts` serta menyambungkan `t("menunggu")` dan `t("ditutup")`.
 3. **Verifikasi:** `typecheck` (`0`), `lint` (`0`), `npm test` (`73/73` termasuk `tests/i18n.test.ts`), `build` (`28/28`), plus bukti `25/25` anti-overflow rute publik & `10` screenshot `360px`/`1440px` di PR #7. Cek visual layar ber-login dilanjutkan lewat Vercel Preview saat `D7`.
+
+---
+
+## Tugas `D7` — Aksesibilitas & Gerak (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-24
+- **Pemilik:** Dzaki (Tampilan / UI / UX) + ACC Pilihan A kontras `.eh-disc-done` oleh Hammad
+- **PR / Commit:** PR #8 (`fab7087`, merge ke `main` di `910cb27`)
+- **Catatan kunci:** `D8` tetap `🔒 TERKUNCI` hingga `Z7` disetujui.
+
+### Perubahan yang Diterapkan
+1. **Reduced-motion penuh & target sentuh (`app/globals.css`):**
+   - Menambahkan `min-width: 44px` pada `.eh-seg > button` agar 7 tombol angka `/exam/setup` di `360px` lulus `>=44px`.
+   - Mematikan animasi dekoratif/berulang (`eh-float`, `eh-drift`, `eh-hang`, `eh-hop`, `eh-medal`, `eh-ring`, `eh-rail`, `eh-bob`, `eh-fox-idle`), menyembunyikan konfeti (`.eh-bit`, `.eh-burst`), dan menetralkan `:active`/`:hover` (`eh-btn:active`, `eh-btn-sm:active`, `button.eh-disc:active`, `.eh-option:hover`, `.eh-book`, serta blok terpisah `.eh-isle { translate: none !important }` agar aman dari LightningCSS) pada `@media (prefers-reduced-motion: reduce)` dan `[data-reduced-motion="true"]`.
+   - **ACC Pilihan A Hammad (WCAG 1.4.11):** mengubah warna ikon `.eh-disc-done` dari `#FFFFFF` (`2.09:1`) menjadi `#24243A` (`>=7:1`) dengan latar `#3CCB82` tetap sesuai desain terkunci.
+2. **Keyboard, fokus & pembaca layar (`ActivityPlayer.tsx`, `JourneyMapClient.tsx`, `LandingHeader.tsx`, `ClassChat.tsx`):**
+   - `MatchingBoard`: klik ulang batal pilih kiri, `Escape` batal pilih, `role="status" aria-live="polite"`.
+   - `JourneyMapClient`: `aria-controls="node-card-<id>"`, `role="region"`, `Escape` tutup kartu + kembali fokus ke tombol node.
+   - `LandingHeader`: `Escape` menutup menu mobile dan mengembalikan fokus ke tombol hamburger.
+   - `ClassChat`: live region `role="status" aria-live="polite"` ter-mount permanen untuk mengumumkan `"Pesan baru"`.
+3. **Verifikasi:** `typecheck` (`0`), `lint` (`0`), `npm test` (`73/73`), `build` (`28/28`), plus bukti `10/10` live headless Chrome rute publik dan inspeksi bundle CSS produksi.

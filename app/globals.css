@@ -701,7 +701,7 @@
   }
   button.eh-disc { cursor: pointer; transition: transform .12s, translate .2s cubic-bezier(.3, 1.9, .5, 1), rotate .2s; }
   button.eh-disc:active { transform: translateY(6px); }
-  .eh-disc-done { --deep: #167A4B; background: #3CCB82; color: #fff; }
+  .eh-disc-done { --deep: #167A4B; background: #3CCB82; color: #24243A; }
   .eh-disc-now { --deep: #4830A9; background: var(--eduhub-primary); color: #fff; }
 
   .eh-option {
