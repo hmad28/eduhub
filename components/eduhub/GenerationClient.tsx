@@ -219,7 +219,7 @@ export function GenerationClient({ jobId }: { jobId: string }) {
                       {done ? <Check aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={4} /> : null}
                     </span>
                     {t(stage.label)}
-                    <span className="sr-only">{done ? t("selesai") : now ? t("sedang dikerjakan") : "menunggu"}</span>
+                    <span className="sr-only">{done ? t("selesai") : now ? t("sedang dikerjakan") : t("menunggu")}</span>
                   </li>
                 );
               })}

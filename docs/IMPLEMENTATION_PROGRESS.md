@@ -393,3 +393,22 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Database:** tidak ada migrasi baru.
 - **Verifikasi:** typecheck, lint, `npm test` (73/73), build, 77 cek API belajar dan 36 cek API chat di Postgres lokal, serta semua layar dalam bahasa Inggris di 1280, 390, dan 360 px.
 - **Belum diuji:** hasil Gemini dalam bahasa Inggris dan login Google, karena kuncinya belum ada. Judul bab dari buku Kemendikdasmen tetap berbahasa Indonesia.
+
+---
+
+## Tugas `D6` — Cocokkan Aplikasi dengan Desain Terkunci (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-24
+- **Pemilik:** Dzaki (Tampilan / UI / UX) + serah terima 2 kunci i18n oleh Hammad
+- **PR / Commit:** PR #7 (`9c8a071`, revisi `906d6ba`, merge ke `main` di `385d091`)
+- **Membuka kunci:** `D7` (Dzaki)
+
+### Perubahan yang Diterapkan
+1. **Perbaikan bedah 11 komponen UI (`components/eduhub/**`, `components/home/LandingPage.tsx`) tanpa mengubah desain terkunci:**
+   - Transisi Tailwind CSS v4: `transition-[translate]` pada `SwitchRow` (`ui.tsx`) & tautan footer (`LandingPage.tsx`), `transition-[rotate]` pada `ChevronDown` (`SubjectClient.tsx`).
+   - Responsivitas `360px` anti-overflow: `AppShell.tsx` (`px-0.5` + `truncate`), `SubjectClient.tsx` (`min-w-0 break-words`), `ExamHistory.tsx` (`flex-wrap`, `min-w-0`), `ActivityPlayer.tsx` (`clamp(26px,7.5vw,38px)`), `GradePicker.tsx` (`min-w-0`).
+   - Konsistensi i18n: `msg(...)` pada 3 `SideLink` di `AppShell.tsx` (hapus double-translate sambil menjaga pelacakan AST `tests/i18n.test.ts`), `t("selesai")` (`GenerationClient.tsx`), `t("tepat")` (`ReviewClient.tsx`).
+   - Cleanup `<dialog>` native saat unmount pada `ConfirmDialog.tsx` dan `ClassChat.tsx`.
+2. **Serah terima i18n oleh Hammad (`lib/i18n/en.ts`, `GenerationClient.tsx:222`, `TeacherClass.tsx:206`):**
+   - Menambahkan `"menunggu": "waiting"` dan `"ditutup": "closed"` ke `lib/i18n/en.ts` serta menyambungkan `t("menunggu")` dan `t("ditutup")`.
+3. **Verifikasi:** `typecheck` (`0`), `lint` (`0`), `npm test` (`73/73` termasuk `tests/i18n.test.ts`), `build` (`28/28`), plus bukti `25/25` anti-overflow rute publik & `10` screenshot `360px`/`1440px` di PR #7. Cek visual layar ber-login dilanjutkan lewat Vercel Preview saat `D7`.

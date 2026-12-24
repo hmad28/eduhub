@@ -203,7 +203,7 @@ export function TeacherClass({ classId }: { classId: string }) {
                       {data.publications.map((item) => (
                         <option key={item.publicationId} value={item.publicationId}>
                           {item.title}
-                          {item.archivedAt ? " (ditutup)" : ""}
+                          {item.archivedAt ? ` (${t("ditutup")})` : ""}
                         </option>
                       ))}
                     </select>

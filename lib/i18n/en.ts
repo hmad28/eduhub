@@ -252,8 +252,10 @@ export const en: Dictionary = {
   "Bisa beberapa menit. Biarkan halaman ini terbuka.": "This can take a few minutes. Keep this page open.",
   "sedang dikerjakan": "in progress",
   "selesai": "done",
+  "menunggu": "waiting",
   "berikutnya": "up next",
   "terbuka": "open",
+  "ditutup": "closed",
   "Batalkan": "Cancel",
 
   // Peta petualangan

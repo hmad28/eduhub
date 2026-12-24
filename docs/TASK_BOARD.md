@@ -51,8 +51,8 @@ flowchart TD
 | **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
-| **Tahap 6: Cek Hasil Redesign** *(sekarang)* | **`H3`** `🔵 SEDANG DIKERJAKAN` — Redesign merge ke `main`, migrasi `0010`–`0012` & audit keamanan selesai; tersisa kunci Google/Gemini, akun superadmin `hello@hammad.studio`, & finalisasi keputusan `Z8` | **`Z6`** `🟡 SIAP DIKERJAKAN` — Tes otomatis untuk backend redesign | **`D6`** `🟡 SIAP DIKERJAKAN` — Cocokkan aplikasi dengan desain terkunci |
-| **Tahap 7: Penguatan** | *(cek `Z6` & `D6`)* | **`Z7`** `🔒 TERKUNCI` — Uji AI asli dengan 10 materi | **`D7`** `🔒 TERKUNCI` — Aksesibilitas & gerak |
+| **Tahap 6: Cek Hasil Redesign** *(sekarang)* | **`H3`** `🔵 SEDANG DIKERJAKAN` — Redesign merge ke `main`, migrasi `0010`–`0012` & audit keamanan selesai; tersisa kunci Google/Gemini, akun superadmin `hello@hammad.studio`, & finalisasi keputusan `Z8` | **`Z6`** `🟡 SIAP DIKERJAKAN` — Tes otomatis untuk backend redesign | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
+| **Tahap 7: Penguatan** | *(cek `Z6` & `D7`)* | **`Z7`** `🔒 TERKUNCI` — Uji AI asli dengan 10 materi | **`D7`** `🟡 SIAP DIKERJAKAN` — Aksesibilitas & gerak |
 | **Tahap 8: Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🔒 TERKUNCI` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🔒 TERKUNCI` — Screenshot & bahan demo |
 
 ---
@@ -343,8 +343,8 @@ flowchart TD
   - [ ] Layar belah rapi di desktop `1440px` dan tidak pecah di mobile `360px`
   - [ ] `tsc`, `lint`, `build` lulus
 
-### Tugas `D6` — Cocokkan Aplikasi dengan Desain Terkunci
-- **Status:** `🟡 SIAP DIKERJAKAN`
+### Tugas `D6` — Cocokkan Aplikasi dengan Desain Terkunci *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #7 merge `385d091` — 2026-12-24; membuka kunci `D7`!)*
 - **Branch:** `feat/dzaki-d6-cocokkan-desain`
 - **Tujuan:** Memastikan semua layar di aplikasi sama dengan desain yang dikunci dan rapi di semua ukuran.
 - **File yang dikerjakan:** `components/eduhub/**`, `components/home/**`, `components/auth/**`, `app/globals.css`, `public/eduhub/**`, dan tampilan di `app/learn/**`, `app/teacher/**`, `app/settings/**`
@@ -357,20 +357,20 @@ flowchart TD
 - **Larangan:** jangan mengganti warna, font, tata letak, ikon, atau ilustrasi, dan jangan membuat ulang komponen yang sudah ada.
 - **Bukti setor ke Hammad:** tabel per layar (ukuran yang dicek, temuan, perbaikan) dan screenshot sebelum serta sesudah untuk yang diubah.
 - **Checklist ACC Hammad:**
-  - [ ] Semua layar di tabel desain sudah dicek
-  - [ ] Tidak ada scroll ke samping atau teks kepotong di `360px`
-  - [ ] Tidak ada perubahan desain tanpa izin
-  - [ ] `tsc`, `lint`, `test`, `build` lulus
+  - [x] Semua layar di tabel desain sudah dicek (rute publik diuji live `25/25` anti-overflow + `10` screenshot; rute login diaudit kode & dilanjutkan cek visual Preview saat `D7`)
+  - [x] Tidak ada scroll ke samping atau teks kepotong di `360px`
+  - [x] Tidak ada perubahan desain tanpa izin (11 file milik Dzaki + serah terima 2 kunci `lib/i18n/en.ts` diselesaikan Hammad)
+  - [x] `tsc`, `lint`, `test` (`73/73`), `build` (`28/28`) lulus
 
 ### Tugas `D7` — Aksesibilitas & Gerak
-- **Status:** `🔒 TERKUNCI` *(menunggu `D6` disetujui)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka Hammad 2026-12-24 — tarik `main` terbaru dan buat branch baru)*
 - **Branch:** `feat/dzaki-d7-aksesibilitas`
 - **Langkah kerja konkret:**
   1. Selesaikan alur murid dan guru cuma pakai keyboard, termasuk Menjodohkan, dialog, dan chat (`T23`).
   2. Coba dengan pembaca layar di peta, latihan, dan chat. Pastikan benar, salah, dan pesan baru terbaca.
   3. Cek kontras WCAG AA dan target sentuh minimal `44px`.
-  4. Pastikan semua gerak berhenti lewat setelan sistem maupun setelan Kurangi animasi, dan animasinya tetap mulus di HP biasa.
-  5. Perbaiki tanpa mengubah desain.
+  4. Pastikan semua gerak berhenti lewat setelan sistem maupun setelan Kurangi animasi (termasuk catatan `.eh-btn:active` di `app/globals.css`), dan animasinya tetap mulus di HP biasa.
+  5. Perbaiki tanpa mengubah desain (sekalian cek visual layar ber-login lewat Vercel Preview / staging).
 - **Bukti setor ke Hammad:** daftar alur yang dicoba, temuan, dan perbaikannya.
 
 ### Tugas `D8` — Screenshot & Bahan Demo
