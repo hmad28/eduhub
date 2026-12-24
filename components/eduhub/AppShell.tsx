@@ -92,9 +92,9 @@ export function AppShell({
           ))}
         </nav>
         <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] flex-none bg-[#ECEDF5]" />
-        <SideLink href="/exam/setup" label="UjianKu klasik" icon={FileText} active={pathname.startsWith("/exam")} />
-        {isTeacher ? <SideLink href="/teacher" label="Studio guru" icon={School} /> : null}
-        {isSuperadmin ? <SideLink href="/admin" label="Superadmin" icon={ChartColumn} /> : null}
+        <SideLink href="/exam/setup" label={msg("UjianKu klasik")} icon={FileText} active={pathname.startsWith("/exam")} />
+        {isTeacher ? <SideLink href="/teacher" label={msg("Studio guru")} icon={School} /> : null}
+        {isSuperadmin ? <SideLink href="/admin" label={msg("Superadmin")} icon={ChartColumn} /> : null}
       </aside>
 
       <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
