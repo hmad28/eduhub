@@ -3,18 +3,20 @@
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChartColumn, ClipboardList, Compass, School, Trophy, UserRound, Users } from "lucide-react";
+import { BookOpen, ChartColumn, FileText, Compass, School, Trophy, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { applyReducedMotionToDocument, readLocalPreferences } from "./client-api";
 import { Logo } from "./Logo";
 import { RewardPills } from "./RewardPill";
+import { useT } from "@/components/i18n/LocaleProvider";
+import { msg } from "@/lib/i18n/translate";
 
 const NAV = [
-  { label: "Petualangan", href: "/learn", icon: Compass },
-  { label: "Pustaka", href: "/learn/library", icon: BookOpen },
-  { label: "Peringkat", href: "/learn/leaderboard", icon: Trophy },
-  { label: "Kelas", href: "/learn/classes", icon: Users },
-  { label: "Profil", href: "/settings", icon: UserRound },
+  { label: msg("Petualangan"), href: "/learn", icon: Compass },
+  { label: msg("Pustaka"), href: "/learn/library", icon: BookOpen },
+  { label: msg("Peringkat"), href: "/learn/leaderboard", icon: Trophy },
+  { label: msg("Kelas"), href: "/learn/classes", icon: Users },
+  { label: msg("Profil"), href: "/settings", icon: UserRound },
 ] as const;
 
 /** Halaman satu tugas: tanpa navigasi supaya murid tidak terganggu. */
@@ -36,19 +38,20 @@ function SideLink({
   icon: typeof Compass;
   active?: boolean;
 }) {
+  const t = useT();
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-[52px] items-center gap-3.5 rounded-2xl border-[2.5px] px-4 font-extrabold transition-colors",
+        "eh-slide eh-up flex min-h-[52px] items-center gap-3.5 rounded-2xl border-[2.5px] px-4 font-extrabold",
         active
           ? "border-[#6346D9] bg-[#EEE9FF] text-[#4830A9]"
           : "border-transparent text-[#4A4C66] hover:bg-[#F4F4FA]"
       )}
     >
       <Icon aria-hidden="true" className="h-[26px] w-[26px] flex-none" strokeWidth={2.6} />
-      {label}
+      {t(label)}
     </Link>
   );
 }
@@ -62,6 +65,7 @@ export function AppShell({
   isTeacher: boolean;
   isSuperadmin: boolean;
 }) {
+  const t = useT();
   const pathname = usePathname() ?? "";
   const active = activeHref(pathname);
 
@@ -76,26 +80,26 @@ export function AppShell({
   return (
     <div className="eh min-h-dvh bg-white md:flex">
       <a href="#isi" className="eh-btn eh-btn-white fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
-        Lewati navigasi
+        {t("Lewati navigasi")}
       </a>
       <aside className="sticky top-0 hidden h-dvh w-[236px] flex-none flex-col gap-2 overflow-y-auto border-r-[2.5px] border-[#ECEDF5] px-[18px] py-[26px] md:flex">
-        <Link href="/learn" aria-label="EduHub, ke halaman belajar" className="mb-4 self-start rounded-xl px-3">
+        <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="mb-4 self-start rounded-xl px-3">
           <Logo size={38} />
         </Link>
-        <nav aria-label="Navigasi belajar" className="flex flex-col gap-1.5">
+        <nav aria-label={t("Navigasi belajar")} className="flex flex-col gap-1.5">
           {NAV.map((item) => (
             <SideLink key={item.href} {...item} active={item.href === active} />
           ))}
         </nav>
         <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] flex-none bg-[#ECEDF5]" />
-        <SideLink href="/exam/setup" label="UjianKu klasik" icon={ClipboardList} />
-        {isTeacher ? <SideLink href="/teacher" label="Studio guru" icon={School} /> : null}
-        {isSuperadmin ? <SideLink href="/admin" label="Superadmin" icon={ChartColumn} /> : null}
+        <SideLink href="/exam/setup" label={t("UjianKu klasik")} icon={FileText} active={pathname.startsWith("/exam")} />
+        {isTeacher ? <SideLink href="/teacher" label={t("Studio guru")} icon={School} /> : null}
+        {isSuperadmin ? <SideLink href="/admin" label={t("Superadmin")} icon={ChartColumn} /> : null}
       </aside>
 
       <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-2 rounded-b-3xl bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(36,36,58,0.1)] md:hidden">
-          <Link href="/learn" aria-label="EduHub, ke halaman belajar" className="flex min-h-11 items-center rounded-xl">
+          <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="flex min-h-11 items-center rounded-xl">
             <Logo size={30} />
           </Link>
           <RewardPills className="text-sm [&>span]:px-2.5" />
@@ -106,7 +110,7 @@ export function AppShell({
       </div>
 
       <nav
-        aria-label="Navigasi bawah"
+        aria-label={t("Navigasi bawah")}
         className="fixed inset-x-0 bottom-0 z-30 flex border-t-[2.5px] border-[#DADBEA] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {NAV.map(({ href, label, icon: Icon }) => (
@@ -115,12 +119,12 @@ export function AppShell({
             href={href}
             aria-current={href === active ? "page" : undefined}
             className={cn(
-              "flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold",
+              "eh-up flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold",
               href === active ? "text-[#4830A9]" : "text-[#5A5D75]"
             )}
           >
             <Icon aria-hidden="true" className="h-[25px] w-[25px]" strokeWidth={2.6} />
-            {label}
+            {t(label)}
           </Link>
         ))}
       </nav>

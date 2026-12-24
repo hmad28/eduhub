@@ -13,21 +13,26 @@ import { Logo } from "@/components/eduhub/Logo";
 import { FormError, Segmented, StateMessage, SubjectIcon } from "@/components/eduhub/ui";
 import { useGenerateExam } from "@/hooks/useGenerateExam";
 import { EXAM_CONFIG, MATA_PELAJARAN, calculateDuration } from "@/lib/constants";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { SUBJECTS } from "@/lib/subjects";
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
 
 const levelOf = (grade: number): Jenjang => (grade <= 6 ? "SD" : grade <= 9 ? "SMP" : "SMA");
 const PG_COUNTS = [10, 20, 30, 50];
 const ESSAY_COUNTS = [2, 5, 10];
+const TINTS: Record<string, string> = Object.fromEntries(SUBJECTS.map((item) => [item.id, item.tint]));
 const OPTION_WIDTHS = ["52%", "66%", "44%", "58%"];
 
-function Paper({ subject, grade, pg, essay }: { subject: string; grade: number; pg: number; essay: number }) {
+function Paper({ subject, grade, pg, essay, tint }: { tint: string; subject: string; grade: number; pg: number; essay: number }) {
+  const t = useT();
   return (
     <div aria-hidden="true" className="relative mx-3.5 mb-9 mt-2.5">
-      <div className="absolute inset-0 -rotate-[4deg] rounded-[14px] border-[3px] border-[#24243A] bg-[#C9BEFF]" />
+      <div className="absolute inset-0 -rotate-[4deg] rounded-[14px] border-[3px] border-[#24243A] " style={{ background: tint }} />
       <div className="relative rotate-[1.5deg] rounded-[14px] border-[3px] border-[#24243A] bg-white px-6 pb-7 pt-6">
         <div className="flex items-start justify-between gap-3 border-b-[3px] border-[#24243A] pb-3.5">
           <div>
             <div className="eh-title text-[27px]">{subject}</div>
-            <div className="text-[#4A4C66]">Kelas {grade}</div>
+            <div className="text-[#4A4C66]">{t("Kelas {grade}", { grade })}</div>
           </div>
           <div className="eh-title grid h-[66px] w-[66px] flex-none rotate-[10deg] place-items-center rounded-full border-[3px] border-[#B52E47] text-[25px] text-[#96203A]">
             {pg + essay}
@@ -54,6 +59,8 @@ function Paper({ subject, grade, pg, essay }: { subject: string; grade: number; 
 }
 
 export default function ExamSetupPage() {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const { status } = useSession();
   const signedIn = status === "authenticated";
@@ -77,7 +84,7 @@ export default function ExamSetupPage() {
 
   async function upload(file: File | undefined) {
     if (!file) return;
-    if (file.size > EXAM_CONFIG.MAX_FILE_SIZE) return setUploadError("Filenya kebesaran. Maksimal 10 MB.");
+    if (file.size > EXAM_CONFIG.MAX_FILE_SIZE) return setUploadError(t("Filenya kebesaran. Maksimal 10 MB."));
     setUploading(true);
     setUploadError("");
     try {
@@ -114,18 +121,18 @@ export default function ExamSetupPage() {
           <StateMessage
             role="alert"
             mood="encourage"
-            title="Soalnya belum jadi"
+            title={t("Soalnya belum jadi")}
             action={
               <button type="button" onClick={reset} className="eh-btn eh-btn-primary">
-                Coba lagi
+                {t("Coba lagi")}
               </button>
             }
           >
-            {error}
+            {t(error)}
           </StateMessage>
         ) : (
-          <StateMessage role="status" title="Lagi bikin soal">
-            Biasanya 30 sampai 40 detik. Jangan tutup halaman ini, ya.
+          <StateMessage role="status" title={t("Lagi bikin soal")}>
+            {t("Biasanya 30 sampai 40 detik. Jangan tutup halaman ini, ya.")}
           </StateMessage>
         )}
       </div>
@@ -134,88 +141,96 @@ export default function ExamSetupPage() {
 
   return (
     <div className="eh min-h-dvh bg-white">
-      <header className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-5 py-4 md:px-7">
-        <Link href={signedIn ? "/learn" : "/"} aria-label="EduHub" className="flex min-h-11 items-center rounded-xl">
-          <Logo size={34} />
-        </Link>
-        {signedIn ? (
-          <Link href="/settings?tab=ujian" className="eh-link flex min-h-11 items-center">
-            Riwayat ujian
+      {signedIn ? null : (
+        <header className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-5 py-4 md:px-7">
+          <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center rounded-xl">
+            <Logo size={34} />
           </Link>
-        ) : (
-          <Link href="/login?next=/exam/setup" className="eh-link flex min-h-11 items-center">
-            Masuk
-          </Link>
-        )}
-      </header>
-      <main className="mx-auto max-w-[1080px] px-5 pb-16 pt-4 md:px-7">
-        <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">UjianKu klasik</h1>
-        <p className="text-[#4A4C66]">Latihan soal ulangan, sesuai kelas dan semestermu.</p>
+          <div className="flex items-center gap-4">
+            <LanguageSwitch />
+            <Link href="/login?next=/exam/setup" className="eh-link flex min-h-11 items-center">
+              {t("Masuk")}
+            </Link>
+          </div>
+        </header>
+      )}
+      <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-6 md:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-5">
+          <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("UjianKu klasik")}</h1>
+          {signedIn ? (
+            <Link href="/settings?tab=ujian" className="eh-link flex min-h-11 items-center">
+              {t("Riwayat ujian")}
+            </Link>
+          ) : null}
+        </div>
+        <p className="text-[#4A4C66]">{t("Latihan soal ulangan, sesuai kelas dan semestermu.")}</p>
+        {locale === "en" ? <p className="mt-1 font-extrabold text-[#4830A9]">{t("Soal dan pembahasan UjianKu ditulis dalam bahasa Indonesia.")}</p> : null}
         <div className="mt-7 flex flex-wrap items-start gap-x-14 gap-y-10">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-8">
             <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
               <label className="block w-[200px]">
-                <span className="eh-title mb-3 block text-2xl">Kelas</span>
+                <span className="eh-title mb-3 block text-2xl">{t("Kelas")}</span>
                 <select value={grade} onChange={(event) => setChosenGrade(Number(event.target.value))} className="eh-field">
                   {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
                     <option key={value} value={value}>
-                      Kelas {value} {levelOf(value)}
+                      {t("Kelas {value} {levelOf}", { value, levelOf: levelOf(value) })}
                     </option>
                   ))}
                 </select>
               </label>
               <Segmented
-                label="Semester"
+                label={t("Semester")}
                 value={semester}
                 onChange={setSemester}
                 options={[
-                  { value: 1, label: "Semester 1" },
-                  { value: 2, label: "Semester 2" },
+                  { value: 1, label: t("Semester 1") },
+                  { value: 2, label: t("Semester 2") },
                 ]}
               />
             </div>
             <section aria-labelledby="mapel">
               <h2 id="mapel" className="eh-title mb-3 text-2xl">
-                Mapel
+                {t("Mapel")}
               </h2>
-              <div role="group" aria-labelledby="mapel" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div role="group" aria-labelledby="mapel" className="grid grid-cols-3 gap-3 max-sm:text-[15px] max-sm:leading-tight">
                 {subjects.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     aria-pressed={item.id === subject.id}
                     onClick={() => setSubjectId(item.id)}
+                    style={item.id === subject.id ? { background: TINTS[item.id], borderColor: "#24243A" } : undefined}
                     className="eh-choice flex min-h-[104px] flex-col items-center justify-center gap-2 px-2 py-3 !text-center font-extrabold"
                   >
                     <SubjectIcon id={item.id} size={40} />
-                    {item.nama}
+                    {t(item.nama)}
                   </button>
                 ))}
               </div>
             </section>
             <section>
-              <h2 className="eh-title mb-3 text-2xl">Pilihan ganda</h2>
-              <Segmented label="Jumlah pilihan ganda" value={pg} onChange={setPg} options={PG_COUNTS.map((value) => ({ value, label: String(value) }))} />
+              <h2 className="eh-title mb-3 text-2xl">{t("Pilihan ganda")}</h2>
+              <Segmented label={t("Jumlah pilihan ganda")} value={pg} onChange={setPg} options={PG_COUNTS.map((value) => ({ value, label: String(value) }))} />
             </section>
             <section>
-              <h2 className="eh-title mb-3 text-2xl">Esai</h2>
-              <Segmented label="Jumlah esai" value={essay} onChange={setEssay} options={ESSAY_COUNTS.map((value) => ({ value, label: String(value) }))} />
+              <h2 className="eh-title mb-3 text-2xl">{t("Esai")}</h2>
+              <Segmented label={t("Jumlah esai")} value={essay} onChange={setEssay} options={ESSAY_COUNTS.map((value) => ({ value, label: String(value) }))} />
             </section>
             <section className="rounded-3xl bg-[#F7F7FC] px-6 py-5">
-              <h2 className="eh-title text-2xl">Pakai materi sendiri</h2>
+              <h2 className="eh-title text-2xl">{t("Pakai materi sendiri")}</h2>
               <p className="text-[#4A4C66]">
-                {signedIn ? "Boleh dilewati. PDF, Word, atau PowerPoint, maksimal 10 MB." : "Masuk dulu kalau mau pakai materimu. Tanpa materi, soal dibuat dari kurikulum."}
+                {signedIn ? t("Boleh dilewati. PDF, Word, atau PowerPoint, maksimal 10 MB.") : t("Masuk dulu kalau mau pakai materimu. Tanpa materi, soal dibuat dari kurikulum.")}
               </p>
               {material ? (
                 <p className="mt-3 flex items-center gap-3 font-extrabold text-[#167A4B]">
                   <span className="min-w-0 break-words">{material.name}</span>
-                  <button type="button" aria-label={`Lepas ${material.name}`} onClick={() => setMaterial(null)} className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-xl text-[#4A4C66]">
+                  <button type="button" aria-label={t("Lepas {name}", { name: material.name })} onClick={() => setMaterial(null)} className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-xl text-[#4A4C66]">
                     <X aria-hidden="true" className="h-6 w-6" strokeWidth={3} />
                   </button>
                 </p>
               ) : signedIn ? (
                 <label className="eh-btn eh-btn-white eh-btn-sm mt-3 focus-within:outline focus-within:outline-4 focus-within:outline-offset-4 focus-within:outline-[#F8B83E]">
-                  {uploading ? "Lagi dibaca" : "Pilih file"}
+                  {uploading ? t("Lagi dibaca") : t("Pilih file")}
                   <input
                     type="file"
                     accept=".pdf,.docx,.pptx"
@@ -232,16 +247,16 @@ export default function ExamSetupPage() {
             </section>
           </div>
           <div className="mx-auto w-full max-w-[420px] flex-[1_1_300px] lg:sticky lg:top-6">
-            <Paper subject={subject.nama} grade={grade} pg={pg} essay={essay} />
+            <Paper tint={TINTS[subject.id]} subject={t(subject.nama)} grade={grade} pg={pg} essay={essay} />
             <p role="status" className="mb-3.5 text-center font-extrabold">
-              {pg + essay} soal, waktunya {duration} menit
+              {t("{pg} soal, waktunya {duration} menit", { pg: pg + essay, duration })}
             </p>
             <button type="button" disabled={uploading} onClick={() => void start()} className="eh-btn eh-btn-primary eh-btn-lg w-full">
-              Mulai kerjakan
+              {t("Mulai kerjakan")}
             </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Trophy, Target, TrendingUp, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RingkasanNilai } from "@/types/result";
 import { EXAM_CONFIG } from "@/lib/constants";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   ringkasan: RingkasanNilai;
@@ -23,19 +24,20 @@ export function ScoreCard({
   kelas,
   totalPG,
 }: Props) {
+  const t = useT();
   const isLulus = ringkasan.status === "LULUS";
   const scorePercentage = ringkasan.nilaiTotal;
 
   const getGrade = (score: number) => {
     if (score >= 90)
-      return { grade: "A", label: "Sangat Baik", color: "text-success-600" };
+      return { grade: "A", label: t("Sangat Baik"), color: "text-success-600" };
     if (score >= 80)
-      return { grade: "B", label: "Baik", color: "text-primary-600" };
+      return { grade: "B", label: t("Baik"), color: "text-primary-600" };
     if (score >= 70)
-      return { grade: "C", label: "Cukup", color: "text-warning-600" };
+      return { grade: "C", label: t("Cukup"), color: "text-warning-600" };
     if (score >= 60)
-      return { grade: "D", label: "Kurang", color: "text-orange-600" };
-    return { grade: "E", label: "Sangat Kurang", color: "text-danger-600" };
+      return { grade: "D", label: t("Kurang"), color: "text-orange-600" };
+    return { grade: "E", label: t("Sangat Kurang"), color: "text-danger-600" };
   };
 
   const gradeInfo = getGrade(scorePercentage);
@@ -57,10 +59,10 @@ export function ScoreCard({
       >
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-white/80 text-sm font-medium">Hasil Ujian</p>
+            <p className="text-white/80 text-sm font-medium">{t("Hasil Ujian")}</p>
             <h2 className="text-xl font-bold">{mataPelajaran}</h2>
             <p className="text-white/80 text-sm">
-              {jenjang} Kelas {kelas}
+              {t("{jenjang} Kelas {kelas}", { jenjang, kelas })}
             </p>
           </div>
           <div
@@ -87,12 +89,12 @@ export function ScoreCard({
           {isLulus ? (
             <>
               <Award className="w-5 h-5" />
-              LULUS
+              {t("LULUS")}
             </>
           ) : (
             <>
               <TrendingUp className="w-5 h-5" />
-              PERLU BELAJAR LAGI
+              {t("PERLU BELAJAR LAGI")}
             </>
           )}
         </div>
@@ -132,7 +134,7 @@ export function ScoreCard({
               <span className="stat-number text-4xl text-gray-900">
                 {Math.round(scorePercentage)}
               </span>
-              <span className="text-gray-500 text-sm">dari 100</span>
+              <span className="text-gray-500 text-sm">{t("dari 100")}</span>
             </div>
           </div>
         </div>
@@ -148,7 +150,7 @@ export function ScoreCard({
         {/* Score Breakdown */}
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-gray-50 rounded-xl p-4 text-center">
-            <p className="text-sm text-gray-500 mb-1">Pilihan Ganda</p>
+            <p className="text-sm text-gray-500 mb-1">{t("Pilihan Ganda")}</p>
             <p className="text-2xl font-bold text-gray-900">
               {ringkasan.benarPG}/{totalPG}
             </p>
@@ -157,18 +159,18 @@ export function ScoreCard({
             </p>
           </div>
           <div className="bg-gray-50 rounded-xl p-4 text-center">
-            <p className="text-sm text-gray-500 mb-1">Essay</p>
+            <p className="text-sm text-gray-500 mb-1">{t("Essay")}</p>
             <p className="text-2xl font-bold text-gray-900">
               {Math.round(ringkasan.nilaiEssay)}
             </p>
-            <p className="text-sm text-gray-600">dari 100</p>
+            <p className="text-sm text-gray-600">{t("dari 100")}</p>
           </div>
         </div>
 
         {/* Passing Grade Info */}
         <div className="mt-4 p-3 bg-gray-50 rounded-xl text-center">
           <p className="text-sm text-gray-500">
-            Nilai Kelulusan (KKM):{" "}
+            {t("Nilai Kelulusan (KKM):")}{" "}
             <span className="font-bold text-gray-900">
               {EXAM_CONFIG.PASSING_GRADE}
             </span>

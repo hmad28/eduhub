@@ -569,7 +569,8 @@
   @apply bg-primary-200 text-primary-900;
 }
 
-:focus-visible {
+/* Halaman EduHub punya garis fokusnya sendiri, lihat bagian .eh. */
+:focus-visible:not(.eh *) {
   @apply outline-none ring-2 ring-primary-500 ring-offset-2;
 }
 
@@ -659,16 +660,17 @@
     min-height: 54px; padding: 8px 26px; border-radius: 17px;
     border: 2.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
     font-weight: 900; font-size: 18px; line-height: 1.2; text-align: center;
-    cursor: pointer; transition: transform .12s, box-shadow .12s, filter .15s;
+    cursor: pointer; transition: transform .12s, translate .2s cubic-bezier(.3, 1.9, .5, 1), box-shadow .2s, filter .15s, background-color .2s, background-position .6s ease-out;
+    background-image: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / .38) 50%, transparent 58%); background-size: 260% 100%; background-position: 130% 0; background-repeat: no-repeat;
   }
   .eh-btn:hover { filter: brightness(1.05); }
   .eh-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
   .eh-btn:disabled { cursor: not-allowed; background: #ECEDF5; color: #5A5D75; border-color: #C9CBDE; box-shadow: 0 5px 0 #C9CBDE; filter: none; transform: none; }
-  .eh-btn-primary { background: var(--eduhub-primary); color: #fff; }
-  .eh-btn-gold { background: var(--eduhub-reward-gold); color: var(--ink); }
-  .eh-btn-white { background: #fff; color: var(--ink); }
-  .eh-btn-success { background: var(--eduhub-success); color: #fff; }
-  .eh-btn-danger { background: var(--eduhub-danger); color: #fff; }
+  .eh-btn-primary { background-color: var(--eduhub-primary); color: #fff; }
+  .eh-btn-gold { background-color: var(--eduhub-reward-gold); color: var(--ink); }
+  .eh-btn-white { background-color: #fff; color: var(--ink); }
+  .eh-btn-success { background-color: var(--eduhub-success); color: #fff; }
+  .eh-btn-danger { background-color: var(--eduhub-danger); color: #fff; }
   .eh-btn-sm { min-height: 46px; padding: 6px 20px; border-radius: 15px; font-size: 16px; box-shadow: 0 4px 0 var(--ink); }
   .eh-btn-sm:active { transform: translateY(3px); }
   .eh-btn-lg { min-height: 60px; padding: 8px 30px; border-radius: 18px; font-size: 20px; }
@@ -681,11 +683,12 @@
   .eh-field::placeholder { color: #686A82; font-weight: 700; opacity: 1; }
 
   .eh-seg { display: flex; flex-wrap: wrap; gap: 6px; width: max-content; max-width: 100%; padding: 6px; border-radius: 18px; background: #F1F1F8; }
-  .eh-seg > button { min-height: 46px; padding: 0 20px; border-radius: 13px; color: var(--soft); font-weight: 900; font-size: 16px; cursor: pointer; }
+  .eh-seg > button { min-height: 46px; padding: 0 20px; border-radius: 13px; color: var(--soft); font-weight: 900; font-size: 16px; cursor: pointer; transition: background .15s, color .15s, translate .2s cubic-bezier(.3, 1.9, .5, 1); }
   @media (max-width: 420px) { .eh-seg { gap: 4px; } .eh-seg > button { padding: 0 11px; } }
   .eh-seg > button:is([aria-pressed="true"], [aria-selected="true"]) { background: #fff; color: var(--eduhub-primary-pressed); }
 
-  .eh-choice { border: 3px solid var(--eduhub-border); border-radius: 22px; background: #fff; text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+  .eh-choice { border: 3px solid var(--eduhub-border); border-radius: 22px; background: #fff; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .2s, translate .25s cubic-bezier(.3, 1.9, .5, 1); }
+  .eh-choice img { transition: rotate .3s cubic-bezier(.3, 1.9, .5, 1), scale .3s cubic-bezier(.3, 1.9, .5, 1); }
   .eh-choice:hover { background: #F7F7FC; }
   .eh-choice[aria-pressed="true"] { border-color: var(--eduhub-primary); background: #F4F1FF; }
 
@@ -696,15 +699,15 @@
     border: 3px solid var(--ink); box-shadow: 0 7px 0 var(--deep), 0 7px 0 3px var(--ink);
     background: #fff; color: var(--ink);
   }
-  button.eh-disc { cursor: pointer; transition: transform .12s; }
+  button.eh-disc { cursor: pointer; transition: transform .12s, translate .2s cubic-bezier(.3, 1.9, .5, 1), rotate .2s; }
   button.eh-disc:active { transform: translateY(6px); }
-  .eh-disc-done { --deep: #167A4B; background: #3CCB82; }
+  .eh-disc-done { --deep: #167A4B; background: #3CCB82; color: #fff; }
   .eh-disc-now { --deep: #4830A9; background: var(--eduhub-primary); color: #fff; }
 
   .eh-option {
     display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 12px 18px; text-align: left;
     border: 2.5px solid #C9CBDE; border-radius: 18px; box-shadow: 0 4px 0 #C9CBDE; background: #fff;
-    font-weight: 800; font-size: 18px; cursor: pointer; transition: transform .12s, background .15s, border-color .15s;
+    font-weight: 800; font-size: 18px; cursor: pointer; transition: transform .12s, box-shadow .15s, background .15s, border-color .15s;
   }
   .eh-option:not(:disabled):hover { transform: translateY(-2px); }
   .eh-option[data-look="on"] { border-color: #6346D9; box-shadow: 0 4px 0 #6346D9; background: #EEE9FF; color: #4830A9; }
@@ -732,11 +735,87 @@
   .eh-ring { animation: eh-ring 1.6s ease-out infinite; }
   .eh-rail { animation: eh-rail 38s linear infinite; }
   .eh-railbox:hover .eh-rail { animation-play-state: paused; }
+  .eh-mood { transform-origin: 50% 100%; animation: eh-mood .45s cubic-bezier(.3, 1.8, .5, 1); }
   .eh-bit { animation: eh-bit 1.6s cubic-bezier(.15, .7, .4, 1) both; }
 
+  /*
+    Gerak saat disorot. Yang bisa diklik terangkat, gambar di kartu biasa cukup bergoyang.
+    Pakai translate, rotate, dan scale supaya tidak menimpa animasi transform yang sedang jalan.
+  */
+  .eh :is(a, button, summary, label) > svg, .eh-wiggle :is(img, svg) { transition: rotate .3s cubic-bezier(.3, 1.9, .5, 1), scale .3s cubic-bezier(.3, 1.9, .5, 1), translate .3s cubic-bezier(.3, 1.9, .5, 1); }
+  .eh-up { transition: translate .25s cubic-bezier(.3, 1.9, .5, 1), rotate .25s cubic-bezier(.3, 1.9, .5, 1), box-shadow .2s, background-color .2s, border-color .2s, color .2s; }
+  .eh-bar { max-width: 1120px; box-shadow: 0 6px 24px rgb(36 36 58 / .08); transition: box-shadow .3s, max-width .4s cubic-bezier(.2, .9, .25, 1); }
+  .eh-bar[data-stuck="true"] { max-width: 1020px; box-shadow: 0 14px 40px rgb(36 36 58 / .18); }
+  .eh-go { transition: scale .2s cubic-bezier(.3, 1.8, .5, 1), background-color .2s; }
+  .eh-menu { transform-origin: 85% 0; animation: eh-menu .32s cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes eh-menu { from { transform: translateY(-16px) scale(.94); opacity: 0; } }
+  .eh-link { transition: text-underline-offset .2s, color .2s; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :root:not([data-reduced-motion="true"]) .eh {
+      & .eh-btn:not(:disabled):hover { translate: 0 -3px; box-shadow: 0 8px 0 var(--ink); background-position: -60% 0; }
+      & .eh-btn:not(:disabled):active { translate: none; box-shadow: 0 1px 0 var(--ink); }
+      & .eh-btn-white:not(:disabled):hover { background-color: #F1EDFF; }
+      & :is(a, button, summary, label):not(:disabled):hover > svg { rotate: -10deg; scale: 1.18; }
+      & .eh-go:hover { scale: 1.06; background-color: #5638C6; }
+      & .eh-go:active { scale: .96; }
+      & .eh-link:hover { text-underline-offset: 8px; color: var(--eduhub-primary); }
+      & .eh-up:not(:disabled):hover { translate: 0 -4px; }
+      & .eh-up:not(:disabled):active { translate: 0 1px; }
+      & .eh-up-shadow:not(:disabled):hover { box-shadow: 0 10px 0 var(--ink); }
+      & .eh-chip:hover { translate: 0 -5px; }
+      & .eh-chip:hover img { animation: eh-wig .4s ease-in-out 2; }
+      & .eh-slide:hover { translate: 6px 0; }
+      & .eh-seg > button:not([aria-pressed="true"]):not([aria-selected="true"]):hover { background: #fff; color: var(--ink); translate: 0 -2px; }
+      & .eh-choice:hover { border-color: var(--eduhub-primary); translate: 0 -4px; box-shadow: 0 6px 0 #DCD4FB; }
+      & .eh-choice:hover img { rotate: -7deg; scale: 1.12; }
+      & button.eh-disc:hover { translate: 0 -4px; rotate: -4deg; }
+      & .eh-option:not(:disabled):hover { border-color: var(--eduhub-primary); box-shadow: 0 7px 0 #DCD4FB; }
+      & .eh-field:not(:disabled):hover { border-color: var(--eduhub-primary); }
+      & .eh-fox:hover { animation: eh-wobble .7s ease-in-out; }
+      & .eh-wiggle:hover :is(img, svg) { rotate: -5deg; scale: 1.09; }
+      & [role="switch"]:not(:disabled):hover { scale: 1.08; }
+    }
+  }
+  @keyframes eh-wig { 25% { transform: rotate(-9deg) scale(1.12); } 75% { transform: rotate(9deg) scale(1.12); } }
+  @keyframes eh-wobble { 20% { transform: scale(1.06, .93); } 45% { transform: translateY(-9px) rotate(-5deg); } 70% { transform: translateY(-4px) rotate(5deg); } 85% { transform: scale(1.04, .96); } }
+
   /* Muncul saat digulir. Tanpa JavaScript isinya tetap terlihat. */
-  .eh-reveal[data-shown="false"] { opacity: 0; transform: translateY(48px); }
-  .eh-reveal { transition: opacity .6s, transform .7s cubic-bezier(.2, .9, .25, 1); }
+  .eh-reveal[data-shown] { animation: eh-in-up .7s cubic-bezier(.2, .9, .25, 1) backwards; }
+  .eh-reveal[data-shown][data-from="still"] { animation: none; }
+  .eh-reveal[data-shown][data-from="left"] { animation-name: eh-in-left; animation-duration: .75s; }
+  .eh-reveal[data-shown][data-from="right"] { animation-name: eh-in-right; animation-duration: .75s; }
+  .eh-reveal[data-shown][data-from="pop"] { animation-name: eh-in-pop; animation-duration: .56s; animation-timing-function: cubic-bezier(.3, 1.7, .5, 1); }
+  .eh-reveal[data-shown][data-from="rise"] { animation-name: eh-in-rise; animation-duration: 1s; }
+  .eh-reveal[data-shown][data-from="drop"] { transform-origin: 50% 92%; animation-name: eh-in-drop; animation-duration: .9s; animation-timing-function: ease-in; }
+  .eh-reveal[data-shown][data-from="peek"] { animation-name: eh-in-peek; animation-duration: .7s; animation-timing-function: cubic-bezier(.3, 1.7, .5, 1); }
+  .eh-reveal[data-shown] :is(.eh-part, .eh-draw) { animation: eh-in-pop .56s cubic-bezier(.3, 1.7, .5, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
+  .eh-reveal[data-shown] .eh-draw { stroke-dasharray: 1 1; animation: eh-in-draw 1.3s ease-in-out backwards; }
+  .eh-reveal[data-shown] .eh-burst { opacity: 0; animation: eh-in-burst 1.7s cubic-bezier(.15, .7, .4, 1) backwards; }
+  .eh-reveal[data-shown] .eh-wipe { animation: eh-in-wipe 1.3s ease-in-out backwards; }
+  .eh-reveal[data-shown="false"], .eh-reveal[data-shown="false"] :is(.eh-part, .eh-draw, .eh-burst, .eh-wipe) { animation-play-state: paused; }
+  .eh-burst { opacity: 0; }
+  .eh-bob { animation: eh-bob 6s ease-in-out infinite; }
+
+  .eh-fox-idle .fx-tail { transform-origin: 50px 132px; animation: eh-fox-wag 1.5s ease-in-out infinite; }
+  .eh-fox-idle .fx-wave { transform-origin: 107px 110px; animation: eh-fox-wave 3.4s ease-in-out infinite; }
+  .eh-fox-idle .fx-blink { transform-origin: 80px 64px; animation: eh-fox-blink 4.2s linear infinite; }
+  .eh-fox-idle .fx-head { transform-origin: 80px 100px; animation: eh-fox-nod 3.4s ease-in-out infinite; }
+  @keyframes eh-fox-wag { 50% { transform: rotate(-13deg); } }
+  @keyframes eh-fox-wave { 0%, 55%, 100% { transform: rotate(0); } 10%, 30%, 48% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-12deg); } }
+  @keyframes eh-fox-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+  @keyframes eh-fox-nod { 50% { transform: rotate(3deg) translateY(1.5px); } }
+
+  @keyframes eh-in-up { from { opacity: 0; transform: translateY(54px); } }
+  @keyframes eh-in-left { from { opacity: 0; transform: translateX(-70px); } }
+  @keyframes eh-in-right { from { opacity: 0; transform: translateX(70px); } }
+  @keyframes eh-in-pop { from { transform: scale(0); } }
+  @keyframes eh-in-rise { from { opacity: 0; transform: translateY(170px) scale(.7); } 60% { opacity: 1; transform: translateY(-16px) scale(1.03); } }
+  @keyframes eh-in-drop { from { opacity: 0; transform: translateY(-220px); } 55% { opacity: 1; transform: scale(1.14, .84); animation-timing-function: ease-out; } 75% { transform: translateY(-26px) scale(.95, 1.06); animation-timing-function: ease-in; } }
+  @keyframes eh-in-peek { from { transform: translateY(92%); } }
+  @keyframes eh-in-draw { from { stroke-dashoffset: 1; } }
+  @keyframes eh-in-wipe { from { clip-path: inset(-10px -10px 100% -10px); } to { clip-path: inset(-10px); } }
+  @keyframes eh-in-burst { from { opacity: 1; transform: scale(.3); } 40% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(200deg); animation-timing-function: ease-in; } to { opacity: 0; transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 340px)) rotate(520deg); } }
+  @keyframes eh-bob { 50% { transform: translateY(-12px); } }
 
   @keyframes eh-float { 50% { transform: translateY(6px); } }
   @keyframes eh-drift { 50% { transform: translateX(34px); } }
@@ -753,6 +832,7 @@
   @keyframes eh-rail { to { transform: translateX(-50%); } }
   @keyframes eh-yes { 35% { transform: scale(1.03); } 65% { transform: scale(.99); } }
   @keyframes eh-no { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-4px); } }
+  @keyframes eh-mood { from { transform: scale(.6, .4); } }
   @keyframes eh-bit { 0% { opacity: 1; transform: scale(.3); } 45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(160deg); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.3), calc(var(--y) + 320px)) rotate(420deg); } }
 }
 
@@ -771,6 +851,8 @@
     scroll-behavior: auto !important;
   }
 
+  .eh :is(.eh-reveal, .eh-part, .eh-draw, .eh-wipe, .eh-burst) { animation: none !important; }
+
   .eduhub-tactile-press:active {
     --tw-translate-x: 0px !important;
     --tw-translate-y: 0px !important;
@@ -787,6 +869,8 @@
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+[data-reduced-motion="true"] .eh :is(.eh-reveal, .eh-part, .eh-draw, .eh-wipe, .eh-burst) { animation: none !important; }
 
 [data-reduced-motion="true"] .eduhub-tactile-press:active {
   --tw-translate-x: 0px !important;

@@ -1,6 +1,6 @@
 # Desain Terkunci EduHub
 
-**Dikunci oleh Hammad pada 24 Desember 2026.** Redesign sudah selesai dan sudah terpasang di kode. Dokumen ini acuan tampilan untuk semua anggota tim dan AI agent. Kalau isinya beda dengan dokumen lain, termasuk [05_DESIGN_SYSTEM.md](05_DESIGN_SYSTEM.md), ikuti dokumen ini.
+**Dikunci oleh Hammad pada 24 Desember 2026.** Redesign sudah selesai dan sudah terpasang di kode. Dokumen ini acuan tampilan untuk semua anggota tim dan AI agent. Diperbarui pada hari yang sama atas permintaan Hammad: rubah baru, animasi sorot, landing yang lebih lengkap, dan bahasa Inggris. Kalau isinya beda dengan dokumen lain, termasuk [05_DESIGN_SYSTEM.md](05_DESIGN_SYSTEM.md), ikuti dokumen ini.
 
 ## Aturan
 
@@ -18,7 +18,7 @@
 
 | Layar | Gambar (laptop, HP) | Alamat | Kode utama |
 |---|---|---|---|
-| Landing | [main](desain/main.webp), [HP](desain/main-hp.webp) | `/` | `components/home/LandingPage.tsx`, `LandingQuiz.tsx`, `ScrollMotion.tsx` |
+| Landing | [main](desain/main.webp), [HP](desain/main-hp.webp), [Inggris](desain/main-en.webp), [HP](desain/main-en-hp.webp) | `/`, `/en`, `/id` | `components/home/**` |
 | Masuk dan daftar | [masuk](desain/masuk.webp), [HP](desain/masuk-hp.webp) | `/login`, `/register` | `components/auth/**` |
 | Pilih kelas | [pilih-kelas](desain/pilih-kelas.webp), [HP](desain/pilih-kelas-hp.webp) | `/learn/start` | `GradePicker.tsx` |
 | Pilih mapel | [mapel](desain/mapel.webp), [HP](desain/mapel-hp.webp) | `/learn` | `LearnHomeClient.tsx` |
@@ -49,10 +49,26 @@ Nama file tanpa folder di kolom terakhir ada di `components/eduhub/`.
 | Warna pendukung | Emas `#F8B83E`, langit `#C4E7FF`, hijau `#167A4B` dan `#3CCB82`, merah `#B52E47` |
 | Tombol | Garis tinta 2,5px, sudut 17px, bayangan padat 5px di bawah, turun saat ditekan. Pakai `eh-btn` |
 | Ikon | `lucide-react`. Tanpa emoji |
+| Rubah | `Fox` dengan 13 gerak: idle, thinking, celebrate, encourage, resting, walk, read, jump, explore, teach, dance, look, dan write. `FoxShow` berganti gerak sendiri. Pilih gerak yang cocok dengan isi layar |
+| Animasi sorot | Kelas `eh-up`, `eh-slide`, `eh-wiggle`, `eh-chip`, dan `eh-link` di `app/globals.css`. Tiap tombol, tautan, dan kartu yang bisa diklik wajib punya salah satunya. Hanya jalan di perangkat dengan kursor |
+| Muncul saat digulir | `Reveal` dan `data-scene`. Jangan bikin pengamat scroll baru |
 | Ilustrasi | Rubah, pulau, avatar, dan medali asli di `public/eduhub/`. Tidak menjiplak aset Duolingo |
 | Gerak | Berhenti total saat sistem meminta gerak dikurangi atau setelan Kurangi animasi menyala |
 | Studio guru dan superadmin | Tenang, tanpa XP, medali, atau maskot yang bergerak ramai |
-| Bahasa | Indonesia santai dan pendek, pakai "kamu". Tanpa istilah teknis dan tanpa klaim yang belum terbukti |
+| Bahasa Indonesia | Santai dan pendek, pakai "kamu". Tanpa istilah teknis dan tanpa klaim yang belum terbukti |
+| Bahasa Inggris | Wajib ada untuk semua teks. Caranya di bagian *Dua bahasa* |
+
+## Dua bahasa
+
+Aplikasi jalan dalam bahasa Indonesia dan Inggris. Aturannya:
+
+1. Tulis teks Indonesia di kode lewat `t("...")`: `useT()` di komponen klien, `await getT()` di komponen server. Teks di luar komponen dibungkus `msg("...")`.
+2. Tambahkan terjemahannya di `lib/i18n/en.ts`. Kuncinya teks Indonesia yang sama persis. `tests/i18n.test.ts` gagal kalau ada yang kelewat.
+3. Isian memakai `{nama}`. Bentuk jamak Inggris ditulis `{n|stop|stops}`.
+4. Pesan galat API ditulis dalam bahasa Indonesia dan diterjemahkan di klien, jadi pesannya juga harus ada di `en.ts`.
+5. Isi pelajaran tidak diterjemahkan. Petualangan baru disusun dalam bahasa yang sedang dipakai, sedangkan soal UjianKu klasik tetap berbahasa Indonesia.
+
+Bahasa dipilih dari kue `LanguageSwitch`, lalu bahasa peramban. `/en` dan `/id` menyetel bahasanya langsung.
 
 ## Beda yang disengaja
 
@@ -60,7 +76,6 @@ Di bagian ini aplikasi yang benar, bukan gambarnya.
 
 | Di gambar | Di aplikasi | Alasan |
 |---|---|---|
-| Pilihan "Aku guru" saat masuk | Tidak ada | Akses guru diberikan di server, bukan dipilih sendiri |
-| Tanggal kumpul tugas | Tidak ada | Database belum punya tenggat tugas |
-| Sakelar pengingat belajar | Tidak ada | Fiturnya belum dibuat |
 | Tombol pindah Murid dan Guru di chat | Guru melihat tombol Tutup chat | Di gambar cuma buat menunjukkan dua sudut pandang |
+
+Layar yang belum punya gambar: beranda studio guru, tinjau draf, menyusun petualangan yang gagal, dan halaman galat. Untuk layar itu, tampilan di aplikasi yang jadi acuan.

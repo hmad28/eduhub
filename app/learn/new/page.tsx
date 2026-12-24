@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
 import { CreateAdventureClient } from "@/components/eduhub/CreateAdventureClient";
 import { getSubject } from "@/lib/curriculum";
 import { isTeacher, requirePageUser } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Bikin petualangan | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Bikin petualangan"));
 
 export default async function NewAdventurePage({
   searchParams,

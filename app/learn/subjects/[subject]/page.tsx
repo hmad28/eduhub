@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { SubjectClient } from "@/components/eduhub/SubjectClient";
 import { getBooks, getSubject, getSubjects } from "@/lib/curriculum";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 import { requirePageUser } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
 
@@ -9,7 +11,7 @@ type Props = { params: Promise<{ subject: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const subject = getSubject((await params).subject);
-  return { title: `${subject?.name ?? "Mapel"} | EduHub`, robots: { index: false, follow: false } };
+  return pageMetadata(subject?.name ?? msg("Mapel"))();
 }
 
 export default async function SubjectPage({ params }: Props) {

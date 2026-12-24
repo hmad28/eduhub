@@ -7,11 +7,13 @@ import { cn } from "@/lib/utils";
 import { api, failureMessage } from "./api";
 import { Logo } from "./Logo";
 import { Art, Cloud, Fox, FormError } from "./ui";
+import { useT } from "@/components/i18n/LocaleProvider";
+import { msg } from "@/lib/i18n/translate";
 
 const LEVELS = [
-  { id: "SD", range: "Kelas 1 sampai 6", grades: [1, 2, 3, 4, 5, 6] },
-  { id: "SMP", range: "Kelas 7 sampai 9", grades: [7, 8, 9] },
-  { id: "SMA", range: "Kelas 10 sampai 12", grades: [10, 11, 12] },
+  { id: "SD", range: msg("Kelas 1 sampai 6"), grades: [1, 2, 3, 4, 5, 6] },
+  { id: "SMP", range: msg("Kelas 7 sampai 9"), grades: [7, 8, 9] },
+  { id: "SMA", range: msg("Kelas 10 sampai 12"), grades: [10, 11, 12] },
 ] as const;
 
 export function GradePicker({
@@ -21,6 +23,7 @@ export function GradePicker({
   initialLevel: LearnerProfileDTO["educationLevel"];
   initialGrade: number | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [level, setLevel] = useState<(typeof LEVELS)[number]["id"]>(initialLevel ?? "SD");
   const [grade, setGrade] = useState<number | null>(initialGrade);
@@ -46,17 +49,19 @@ export function GradePicker({
       <div className="relative flex flex-1 flex-col items-center gap-7 overflow-clip bg-[#C4E7FF] px-5 pb-12 pt-6">
         <Cloud className="left-[5%] top-28 w-40" />
         <Cloud className="right-[4%] top-20 w-44" delay={6} />
+        <Cloud className="-left-[3%] top-[68%] w-40" delay={9} />
         <Logo size={36} />
         <div className="relative flex items-center gap-4">
           <div className="w-[clamp(66px,9vw,96px)] flex-none">
-            <Fox />
+            <Fox mood="explore" />
           </div>
-          <div className="rounded-3xl border-[2.5px] border-[#24243A] bg-white px-6 py-4">
-            <h1 className="eh-title text-[clamp(27px,4vw,42px)]">Kamu kelas berapa?</h1>
-            <p className="text-[#4A4C66]">Biar materinya pas. Bisa diganti kapan aja.</p>
+          <div className="relative rounded-3xl border-[2.5px] border-[#24243A] bg-white px-6 py-4">
+            <span aria-hidden="true" className="absolute -left-[10px] top-[60%] h-4 w-4 rotate-45 border-b-[2.5px] border-l-[2.5px] border-[#24243A] bg-white" />
+            <h1 className="eh-title text-[clamp(27px,4vw,42px)]">{t("Kamu kelas berapa?")}</h1>
+            <p className="text-[#4A4C66]">{t("Biar materinya pas. Bisa diganti kapan aja.")}</p>
           </div>
         </div>
-        <div role="group" aria-label="Jenjang" className="relative grid w-full max-w-[720px] grid-cols-3 gap-2.5 md:gap-5">
+        <div role="group" aria-label={t("Jenjang")} className="relative grid w-full max-w-[720px] grid-cols-3 gap-2.5 md:gap-5">
           {LEVELS.map((item) => {
             const on = item.id === level;
             return (
@@ -69,25 +74,25 @@ export function GradePicker({
                   if (!on) setGrade(null);
                 }}
                 className={cn(
-                  "eh-lift cursor-pointer rounded-[26px] border-[3px] px-2 pb-4 pt-3 transition-colors",
+                  "eh-lift eh-wiggle cursor-pointer rounded-[26px] border-[3px] px-2 pb-4 pt-3 transition-colors",
                   on ? "border-[#24243A] bg-white" : "border-transparent bg-white/35"
                 )}
               >
-                <span className="eh-isle block">
+                <span className="eh-isle mx-auto block w-[72%]">
                   <Art src={`islands/${item.id.toLowerCase()}`} priority />
                 </span>
-                <span className="eh-title block text-[clamp(24px,3vw,32px)]">{item.id}</span>
-                <span className="block text-base text-[#34355A] max-sm:text-sm">{item.range}</span>
+                <span className="eh-title block text-[clamp(24px,3vw,32px)]">{t(item.id)}</span>
+                <span className="block text-base text-[#34355A] max-sm:text-sm">{t(item.range)}</span>
               </button>
             );
           })}
         </div>
-        <div role="group" aria-label="Kelas" className="relative flex max-w-[330px] flex-wrap justify-center gap-x-5 gap-y-7 pb-2 sm:max-w-none">
+        <div role="group" aria-label={t("Kelas")} className="relative flex max-w-[330px] flex-wrap justify-center gap-x-5 gap-y-7 pb-2 sm:max-w-none">
           {grades.map((item) => (
             <button
               key={item}
               type="button"
-              aria-label={`Kelas ${item}`}
+              aria-label={t("Kelas {item}", { item })}
               aria-pressed={item === grade}
               onClick={() => setGrade(item)}
               className={cn("eh-disc eh-title !h-[66px] !w-[80px] text-[30px]", item === grade && "eh-disc-now")}
@@ -105,7 +110,7 @@ export function GradePicker({
           onClick={save}
           className="eh-btn eh-btn-primary eh-btn-lg w-full max-w-[440px]"
         >
-          {saving ? "Menyimpan" : grade === null ? "Pilih kelasmu dulu" : `Lanjut ke kelas ${grade}`}
+          {saving ? t("Menyimpan") : grade === null ? t("Pilih kelasmu dulu") : t("Lanjut ke kelas {grade}", { grade })}
         </button>
       </footer>
     </main>

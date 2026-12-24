@@ -55,7 +55,7 @@ Gunakan variabel CSS semantik yang kompatibel dengan Tailwind 4. Warna di atas a
 | `MatchingBoard` | tap-untuk-memasangkan & kontrol keyboard, batal pasangan; tanpa drag-and-drop wajib |
 | `FeedbackPanel` | teks ramah, penjelasan, referensi sumber bila ada, tombol lanjut; `aria-live="polite"`; bukan animasi goyang saja |
 | `CompletionPanel` | XP diraih, ringkasan, CTA misi pemulihan; konfeti opsional; tombol tutup aksesibel |
-| `Mascot` | idle/thinking/happy/encourage/resting; dekoratif atau deskriptif sesuai konteks |
+| `Fox` | 13 gerak, daftarnya di [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md); dekoratif atau deskriptif sesuai konteks |
 | `GenerationStatus` | status faktual queued/running/validating/ready/failed, tombol coba lagi, dukung tinggal & kembali |
 | `DraftEditor` | pratinjau sumber, editor item, validasi jawaban & penjelasan, konfirmasi tinjauan |
 | `TeacherClassCard` | kode gabung, jumlah penugasan, denominator progres; bersih tanpa gamifikasi |

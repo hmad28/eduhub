@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
 import { GradePicker } from "@/components/eduhub/GradePicker";
 import { requirePageUser } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Pilih kelas | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Pilih kelas"));
 
 export default async function StartPage() {
   const { userId } = await requirePageUser();

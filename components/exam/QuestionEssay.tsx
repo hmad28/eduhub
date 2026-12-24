@@ -3,6 +3,7 @@
 import { memo, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import type { PublicSoalEssay } from "@/lib/gemini";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   soal: PublicSoalEssay;
@@ -19,6 +20,7 @@ export const QuestionEssay = memo(function QuestionEssay({
   disabled = false,
   nomorUrut,
 }: Props) {
+  const t = useT();
   const [localValue, setLocalValue] = useState(jawaban);
   const [charCount, setCharCount] = useState(jawaban.length);
 
@@ -52,7 +54,7 @@ export const QuestionEssay = memo(function QuestionEssay({
           </span>
           <div className="flex-1 min-w-0">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 mb-2 border border-blue-100">
-              Essay
+              {t("Essay")}
             </span>
             <p className="text-gray-900 font-serif text-lg sm:text-xl leading-relaxed tracking-wide">
               {soal.pertanyaan}
@@ -68,7 +70,7 @@ export const QuestionEssay = memo(function QuestionEssay({
               value={localValue}
               onChange={(e) => handleChange(e.target.value)}
               disabled={disabled}
-              placeholder="Ketuk di sini untuk mulai menulis jawaban..."
+              placeholder={t("Ketuk di sini untuk mulai menulis jawaban...")}
               // text-base preventing iOS zoom on focus
               className={cn(
                 "w-full min-h-[250px] p-4 sm:p-5 rounded-xl border-2",
@@ -108,7 +110,7 @@ export const QuestionEssay = memo(function QuestionEssay({
           {/* Status Footer */}
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mt-3 text-xs sm:text-sm">
             <span className="text-gray-500 font-medium">
-              {charCount} karakter ditulis
+              {t("{charCount} karakter ditulis", { charCount })}
             </span>
             <div
               className={cn(
@@ -123,8 +125,8 @@ export const QuestionEssay = memo(function QuestionEssay({
                 )}
               />
               {charCount >= 100
-                ? "Panjang jawaban cukup baik"
-                : "Disarankan minimal 100 karakter"}
+                ? t("Panjang jawaban cukup baik")
+                : t("Disarankan minimal 100 karakter")}
             </div>
           </div>
         </div>

@@ -4,7 +4,7 @@
 
 | Rute | Kegunaan | Akses |
 |---|---|---|
-| `/` | Landing, pratinjau perjalanan contoh, CTA mulai | Publik |
+| `/` | Landing, pratinjau perjalanan contoh, CTA mulai; `/en` dan `/id` membuka bahasa tertentu | Publik |
 | Rute auth lama | Masuk / daftar / OAuth | Publik |
 | `/learn` | Beranda siswa: lanjutkan belajar, dunia kelas, pustaka pribadi | Wajib login |
 | `/learn/new` | Pilih sumber/topik dan preferensi belajar | Wajib login |

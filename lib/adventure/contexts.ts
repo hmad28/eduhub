@@ -16,6 +16,7 @@ import {
   nodeProgress,
   nodes,
   recoveryMissions,
+  sourceSnapshots,
   topicEvidence,
   topics,
   type DbTx,
@@ -51,6 +52,7 @@ export async function listLearningContexts(
       adventureId: adventures.id,
       versionId: learningContexts.versionId,
       title: adventures.title,
+      sourceTitle: sourceSnapshots.title,
       theme: adventureVersions.theme,
       mode: learningContexts.mode,
       classroomName: classrooms.name,
@@ -64,6 +66,7 @@ export async function listLearningContexts(
     .from(learningContexts)
     .innerJoin(adventureVersions, eq(adventureVersions.id, learningContexts.versionId))
     .innerJoin(adventures, eq(adventures.id, adventureVersions.adventureId))
+    .leftJoin(sourceSnapshots, eq(sourceSnapshots.id, adventureVersions.sourceSnapshotId))
     .leftJoin(classPublications, eq(classPublications.id, learningContexts.publicationId))
     .leftJoin(classrooms, eq(classrooms.id, classPublications.classroomId))
     .leftJoin(
@@ -100,6 +103,7 @@ export async function listLearningContexts(
     adventureId: row.adventureId,
     versionId: row.versionId,
     title: row.title,
+    sourceTitle: row.sourceTitle,
     theme: row.theme as AdventureThemeId,
     mode: row.mode === "classroom" ? "classroom" : "personal",
     classroomName: row.classroomName,

@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { StateMessage } from "@/components/eduhub/ui";
 import { TeacherHeader } from "@/components/eduhub/teacher/TeacherHeader";
 import { isTeacher, requirePageUser } from "@/lib/page-user";
+import { getT, pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Studio guru | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Studio guru"));
 
 export default async function TeacherLayout({ children }: { children: ReactNode }) {
+  const t = await getT();
   const { userId, name } = await requirePageUser();
   const allowed = await isTeacher(userId);
   return (
@@ -18,14 +20,14 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
           children
         ) : (
           <StateMessage
-            title="Studio ini khusus guru"
+            title={t("Studio ini khusus guru")}
             action={
               <Link href="/learn" className="eh-btn eh-btn-primary">
-                Ke halaman belajar
+                {t("Ke halaman belajar")}
               </Link>
             }
           >
-            Akunmu belum punya akses guru. Kalau kamu memang mengajar, minta pengelola EduHub di sekolahmu untuk mengaktifkannya.
+            {t("Akunmu belum punya akses guru. Kalau kamu memang mengajar, minta pengelola EduHub di sekolahmu untuk mengaktifkannya.")}
           </StateMessage>
         )}
       </main>

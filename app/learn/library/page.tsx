@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
 import { LibraryClient } from "@/components/eduhub/LibraryClient";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Pustaka | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Pustaka"));
 
 export default function LibraryPage() {
   return <LibraryClient />;

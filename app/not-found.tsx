@@ -3,8 +3,10 @@
 
 import Link from "next/link";
 import { Home, ArrowLeft, Search } from "lucide-react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 export default function NotFound() {
+  const t = useT();
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-white to-blue-50">
       <div className="text-center max-w-md">
@@ -21,23 +23,23 @@ export default function NotFound() {
         </div>
 
         <h1 className="text-display text-3xl text-gray-900 mb-4">
-          Halaman Tidak Ditemukan
+          {t("Halaman Tidak Ditemukan")}
         </h1>
         <p className="text-gray-600 mb-8">
-          Maaf, halaman yang kamu cari tidak ada atau sudah dipindahkan.
+          {t("Maaf, halaman yang kamu cari tidak ada atau sudah dipindahkan.")}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href="/" className="btn-primary">
             <Home className="w-4 h-4" />
-            Ke Beranda
+            {t("Ke Beranda")}
           </Link>
           <button
             onClick={() => window.history.back()}
             className="btn-secondary"
           >
             <ArrowLeft className="w-4 h-4" />
-            Kembali
+            {t("Kembali")}
           </button>
         </div>
       </div>

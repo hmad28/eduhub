@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
 import { ActivityPlayer } from "@/components/eduhub/ActivityPlayer";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Aktivitas | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Aktivitas"));
 
 export default async function PlayPage({
   params,

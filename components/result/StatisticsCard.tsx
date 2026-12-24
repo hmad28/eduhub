@@ -3,6 +3,7 @@
 
 import { motion } from "framer-motion";
 import { CheckCircle, XCircle, MinusCircle, Clock } from "lucide-react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   benarPG: number;
@@ -17,6 +18,7 @@ export function StatisticsCard({
   totalPG,
   essayScores,
 }: Props) {
+  const t = useT();
   const tidakDijawab = totalPG - benarPG - salahPG;
   const avgEssay =
     essayScores.length > 0
@@ -25,28 +27,28 @@ export function StatisticsCard({
 
   const stats = [
     {
-      label: "Benar",
+      label: t("Dijawab benar"),
       value: benarPG,
       icon: CheckCircle,
       color: "text-success-600",
       bg: "bg-success-50",
     },
     {
-      label: "Salah",
+      label: t("Dijawab salah"),
       value: salahPG,
       icon: XCircle,
       color: "text-danger-600",
       bg: "bg-danger-50",
     },
     {
-      label: "Kosong",
+      label: t("Kosong"),
       value: tidakDijawab,
       icon: MinusCircle,
       color: "text-gray-600",
       bg: "bg-gray-100",
     },
     {
-      label: "Rata-rata Essay",
+      label: t("Rata-rata Essay"),
       value: `${Math.round(avgEssay)}%`,
       icon: Clock,
       color: "text-primary-600",
@@ -61,7 +63,7 @@ export function StatisticsCard({
       transition={{ delay: 0.1 }}
       className="card p-6"
     >
-      <h3 className="font-bold text-gray-900 mb-4">Statistik Jawaban</h3>
+      <h3 className="font-bold text-gray-900 mb-4">{t("Statistik Jawaban")}</h3>
 
       <div className="grid grid-cols-2 gap-4">
         {stats.map((stat, index) => (
@@ -87,7 +89,7 @@ export function StatisticsCard({
       <div className="mt-6 space-y-3">
         <div>
           <div className="flex justify-between text-sm mb-1">
-            <span className="text-gray-600">Tingkat Kebenaran PG</span>
+            <span className="text-gray-600">{t("Tingkat Kebenaran PG")}</span>
             <span className="font-medium text-gray-900">
               {Math.round((benarPG / totalPG) * 100)}%
             </span>
@@ -104,7 +106,7 @@ export function StatisticsCard({
 
         <div>
           <div className="flex justify-between text-sm mb-1">
-            <span className="text-gray-600">Rata-rata Essay</span>
+            <span className="text-gray-600">{t("Rata-rata Essay")}</span>
             <span className="font-medium text-gray-900">
               {Math.round(avgEssay)}%
             </span>

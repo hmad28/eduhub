@@ -380,3 +380,16 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - Isi `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `GEMINI_API_KEY_1` di `.env.local`, lalu uji login Google & 1 generate petualangan live (prasyarat `Z7`).
 - Daftarkan akun `hello@hammad.studio` di EduHub, lalu jalankan `node scripts/superadmin.ts hello@hammad.studio`.
 - Konfirmasi angka final masa simpan pesan chat kelas dan penjadwal `POST /api/internal/jobs/run` (prasyarat `Z8`).
+
+---
+
+## Landing lengkap, gerak baru, bahasa Inggris, dan desain disamakan (`🟠 MENUNGGU CEK HAMMAD`)
+
+- **Tanggal:** 2026-12-24, atas permintaan Hammad
+- **Landing:** bagian *Cocok buat siapa* dan *Materinya dari mana*, header yang mengecil dan menandai bagian aktif, footer sesuai desain. `ScrollMotion.tsx` dan `trail.svg` diganti `components/eduhub/Reveal.tsx`, `components/home/Parallax.tsx`, dan `LandingTrail.tsx`.
+- **Gerak:** 9 gerak rubah baru di `public/eduhub`, animasi sorot di `app/globals.css`. Semuanya berhenti kalau gerak dikurangi.
+- **Bahasa Inggris:** `lib/i18n/**`, `components/i18n/**`, alamat `/en` dan `/id`, dan `tests/i18n.test.ts`.
+- **Desain:** papan Claude Design dan gambar di `docs/desain` disamakan dengan aplikasi.
+- **Database:** tidak ada migrasi baru.
+- **Verifikasi:** typecheck, lint, `npm test` (73/73), build, 77 cek API belajar dan 36 cek API chat di Postgres lokal, serta semua layar dalam bahasa Inggris di 1280, 390, dan 360 px.
+- **Belum diuji:** hasil Gemini dalam bahasa Inggris dan login Google, karena kuncinya belum ada. Judul bab dari buku Kemendikdasmen tetap berbahasa Indonesia.

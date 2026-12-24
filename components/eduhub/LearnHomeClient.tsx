@@ -7,18 +7,21 @@ import type { LearningContextSummaryDTO } from "@/types/eduhub";
 import { useApi } from "./api";
 import { RewardPills } from "./RewardPill";
 import { Art, Cloud, Fox, Meter } from "./ui";
+import { findChapterContext } from "@/lib/chapter-progress";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 function ContinueCard() {
+  const t = useT();
   const { data, error, loading, reload } = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
   if (loading) {
-    return <div role="status" aria-label="Memuat petualangan terakhir" className="h-[118px] animate-pulse rounded-[26px] bg-white/60" />;
+    return <div role="status" aria-label={t("Memuat petualangan terakhir")} className="h-[118px] animate-pulse rounded-[26px] bg-white/60" />;
   }
   if (error) {
     return (
       <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-white px-6 py-4">
-        <span>Petualangan terakhirmu belum berhasil dibuka. {error}</span>
+        <span>{t("Petualangan terakhirmu belum berhasil dibuka. {error}", { error })}</span>
         <button type="button" onClick={reload} className="eh-btn eh-btn-white eh-btn-sm">
-          Coba lagi
+          {t("Coba lagi")}
         </button>
       </div>
     );
@@ -26,21 +29,21 @@ function ContinueCard() {
   const active = data?.find((item) => !item.completedAt);
   return (
     <section
-      aria-label={active ? "Lanjutkan" : "Mulai petualangan"}
-      className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-6 py-5 text-white shadow-[0_6px_0_#24243A]"
+      aria-label={active ? t("Lanjutkan") : t("Mulai petualangan")}
+      className="eh-wiggle flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-6 py-5 text-white shadow-[0_6px_0_#24243A]"
     >
       <div className="w-[72px] flex-none">
-        <Fox />
+        <Fox mood={active ? "walk" : "explore"} />
       </div>
       <div className="min-w-0 flex-[1_1_180px]">
         <div className="font-extrabold text-[#E2DBFF]">
-          {active ? (active.classroomName ? `Dari ${active.classroomName}` : "Lanjutkan petualanganmu") : "Punya catatan atau topik sendiri?"}
+          {active ? (active.classroomName ? t("Dari {classroomName}", { classroomName: active.classroomName }) : t("Lanjutkan petualanganmu")) : t("Punya catatan atau topik sendiri?")}
         </div>
-        <h2 className="eh-title text-[clamp(24px,3vw,31px)]">{active ? active.title : "Jadikan petualangan baru"}</h2>
+        <h2 className="eh-title text-[clamp(24px,3vw,31px)]">{active ? active.title : t("Jadikan petualangan baru")}</h2>
         {active ? (
           <div className="mt-2.5 flex items-center gap-3">
             <Meter
-              label="Aktivitas selesai"
+              label={t("Aktivitas selesai")}
               value={active.completedNodes}
               max={active.totalRequiredNodes}
               tone="#F8B83E"
@@ -48,7 +51,7 @@ function ContinueCard() {
               className="max-w-[300px] flex-1"
             />
             <span className="font-black">
-              {active.completedNodes} dari {active.totalRequiredNodes}
+              {t("{completedNodes} dari {totalRequiredNodes}", { completedNodes: active.completedNodes, totalRequiredNodes: active.totalRequiredNodes })}
             </span>
           </div>
         ) : null}
@@ -57,7 +60,7 @@ function ContinueCard() {
         href={active ? `/learn/adventures/${active.contextId}` : "/learn/new"}
         className="eh-btn eh-btn-gold max-md:w-full"
       >
-        {active ? "Lanjutkan" : "Bikin petualangan"}
+        {active ? t("Lanjutkan") : t("Bikin petualangan")}
       </Link>
     </section>
   );
@@ -72,6 +75,10 @@ export function LearnHomeClient({
   grade: number;
   subjects: SubjectWithCount[];
 }) {
+  const t = useT();
+  const { data: contexts } = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
+  const finished = (contexts ?? []).filter((context) => context.completedAt);
+  const done = (subject: SubjectWithCount) => subject.chapterTitles.filter((title) => findChapterContext(finished, grade, title)).length;
   return (
     <div className="relative min-h-dvh overflow-clip bg-[#C4E7FF]">
       <Cloud className="left-[42%] top-11 w-32" />
@@ -79,12 +86,12 @@ export function LearnHomeClient({
       <Cloud className="left-[1%] top-[880px] w-36" delay={9} />
       <div className="relative mx-auto flex max-w-[980px] flex-col gap-7 px-5 pb-16 pt-8 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-          <h1 className="eh-title text-[clamp(30px,4vw,44px)]">Mau belajar apa hari ini?</h1>
+          <h1 className="eh-title text-[clamp(30px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
           <div className="flex flex-wrap items-center gap-3">
             <RewardPills className="max-md:hidden" />
             <Link href="/learn/start" className="eh-btn eh-btn-white eh-btn-sm">
-              Kelas {grade} {level}
-              <span className="text-[#4830A9]">Ganti</span>
+              {t("Kelas {grade} {level}", { grade, level })}
+              <span className="text-[#4830A9]">{t("Ganti")}</span>
             </Link>
           </div>
         </div>
@@ -96,17 +103,26 @@ export function LearnHomeClient({
                 <span className="eh-isle w-full max-w-[210px]">
                   <Art src={`islands/${subject.id}`} className="eh-float" priority={index < 4} />
                 </span>
-                <span className="eh-title mt-1 text-[clamp(19px,2.2vw,23px)]">{subject.name}</span>
+                <span className="eh-title mt-1 text-[clamp(19px,2.2vw,23px)]">{t(subject.name)}</span>
                 <span className="text-base text-[#2D4256]">
-                  {subject.chapterCount ? `${subject.chapterCount} bab` : "Bab menyusul"}
+                  {!subject.chapterCount
+                    ? t("Bab menyusul")
+                    : done(subject)
+                      ? t("{done} dari {chapterCount} bab", { done: done(subject), chapterCount: subject.chapterCount })
+                      : t("{chapterCount} bab", { chapterCount: subject.chapterCount })}
                 </span>
+                {subject.chapterCount ? (
+                  <span aria-hidden="true" className="mt-1.5 block h-2.5 w-[62%] overflow-hidden rounded-full bg-[#8FC4E8]">
+                    <span className="block h-full rounded-full bg-[#F8B83E] transition-[width] duration-700" style={{ width: `${(done(subject) / subject.chapterCount) * 100}%` }} />
+                  </span>
+                ) : null}
               </Link>
             </li>
           ))}
           <li className="eh-pin" style={{ animationDelay: `${subjects.length * 0.05}s` }}>
             <Link href="/learn/new" className="eh-lift flex h-full flex-col items-center justify-center gap-3 rounded-[26px] border-[3px] border-dashed border-[#4830A9] bg-white/55 p-4 text-center text-[#4830A9]">
               <Plus aria-hidden="true" className="h-12 w-12" strokeWidth={3} />
-              <span className="eh-title text-[21px]">Topik atau materi sendiri</span>
+              <span className="eh-title text-[21px]">{t("Topik atau materi sendiri")}</span>
             </Link>
           </li>
         </ul>

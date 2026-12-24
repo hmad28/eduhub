@@ -5,10 +5,13 @@ import type { AdminChatReportDTO, AdminCountDTO, AdminDayDTO, AdminOverviewDTO, 
 import { cn } from "@/lib/utils";
 import { api, failureMessage, useApi } from "../api";
 import { FormError, Loaded, Segmented } from "../ui";
+import { useT } from "@/components/i18n/LocaleProvider";
+import { msg, type Translate } from "@/lib/i18n/translate";
+import { localeTag } from "@/lib/i18n/dates";
 
 const COLOR = { visitors: "#0E8FD0", google: "#1BA362", email: "#6346D9" } as const;
-const number = (value: number) => value.toLocaleString("id-ID");
-const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+const number = (value: number) => value.toLocaleString(localeTag());
+const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString(localeTag(), { day: "numeric", month: "short", timeZone: "UTC" });
 
 interface Series {
   key: "visitors" | "signupsEmail" | "signupsGoogle";
@@ -16,11 +19,11 @@ interface Series {
   label: string;
 }
 
-const VISITORS: Series[] = [{ key: "visitors", color: COLOR.visitors, label: "Pengunjung" }];
+const VISITORS: Series[] = [{ key: "visitors", color: COLOR.visitors, label: msg("Pengunjung") }];
 // Urutan dari atas ke bawah tumpukan.
 const SIGNUPS: Series[] = [
-  { key: "signupsEmail", color: COLOR.email, label: "Email" },
-  { key: "signupsGoogle", color: COLOR.google, label: "Google" },
+  { key: "signupsEmail", color: COLOR.email, label: msg("Email") },
+  { key: "signupsGoogle", color: COLOR.google, label: msg("Google") },
 ];
 
 /** Skala bulat dengan empat garis bantu. */
@@ -44,6 +47,7 @@ function DailyChart({
   summary: string;
   describe: (day: AdminDayDTO) => string;
 }) {
+  const t = useT();
   const [active, setActive] = useState<number | null>(null);
   const totalOf = (day: AdminDayDTO) => series.reduce((sum, item) => sum + day[item.key], 0);
   const step = stepFor(Math.max(...days.map(totalOf)));
@@ -68,14 +72,14 @@ function DailyChart({
           {[...series].reverse().map((item) => (
             <li key={item.key} className="flex items-center gap-2">
               <span aria-hidden="true" className="h-3.5 w-3.5 rounded" style={{ background: item.color }} />
-              {item.label}
+              {t(item.label)}
             </li>
           ))}
         </ul>
       ) : null}
       <div
         role="group"
-        aria-label={`Grafik ${title.toLowerCase()}. Pakai panah kiri dan kanan untuk pindah hari.`}
+        aria-label={t("Grafik {title}. Pakai panah kiri dan kanan untuk pindah hari.", { title: title.toLowerCase() })}
         tabIndex={0}
         onKeyDown={onKeyDown}
         onBlur={() => setActive(null)}
@@ -122,7 +126,8 @@ function DailyChart({
   );
 }
 
-function Ranking({ title, note, rows, empty = "Belum ada kunjungan tercatat." }: { title: string; note: string; rows: AdminCountDTO[]; empty?: string }) {
+function Ranking({ title, note, rows, empty }: { title: string; note: string; rows: AdminCountDTO[]; empty?: string }) {
+  const t = useT();
   const max = Math.max(...rows.map((row) => row.count), 1);
   return (
     <section className="min-w-0 rounded-[26px] border-[2.5px] border-[#DADBEA] p-5 sm:px-6">
@@ -133,7 +138,7 @@ function Ranking({ title, note, rows, empty = "Belum ada kunjungan tercatat." }:
           {rows.map((row) => (
             <li key={row.label}>
               <div className="flex justify-between gap-3 font-extrabold">
-                <span className="min-w-0 break-words">{row.label}</span>
+                <span className="min-w-0 break-words">{t(row.label)}</span>
                 <span>{number(row.count)}</span>
               </div>
               <div aria-hidden="true" className="mt-1 h-2.5 min-w-1 rounded-r" style={{ width: `${(row.count / max) * 100}%`, background: COLOR.visitors }} />
@@ -141,7 +146,7 @@ function Ranking({ title, note, rows, empty = "Belum ada kunjungan tercatat." }:
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-[#4A4C66]">{empty}</p>
+        <p className="mt-4 text-[#4A4C66]">{empty ?? t("Belum ada kunjungan tercatat.")}</p>
       )}
     </section>
   );
@@ -157,24 +162,25 @@ function Tile({ label, value, note, className }: { label: string; value: number;
   );
 }
 
-const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}% dari semua murid` : "Belum ada murid");
+const percent = (t: Translate, part: number, whole: number) => (whole ? t("{round}% dari semua murid", { round: Math.round((part / whole) * 100) }) : t("Belum ada murid"));
 
 function People({ people, levels, largestClasses }: Pick<AdminOverviewDTO, "people" | "levels" | "largestClasses">) {
+  const t = useT();
   const rows: { label: string; value: (data: AdminPeopleDTO) => number; note: string }[] = [
-    { label: "Guru", value: (data) => data.teachers, note: "Akun dengan akses studio" },
-    { label: "Kelas", value: (data) => data.classes, note: people.emptyClasses ? `${number(people.emptyClasses)} belum ada muridnya` : "Semuanya ada murid" },
-    { label: "Murid", value: (data) => data.students, note: "Di luar guru dan superadmin" },
-    { label: "Murid tanpa kelas", value: (data) => data.studentsWithoutClass, note: percent(people.studentsWithoutClass, people.students) },
-    { label: "Murid aktif 7 hari", value: (data) => data.activeWeek, note: percent(people.activeWeek, people.students) },
-    { label: "Murid aktif hari ini", value: (data) => data.activeToday, note: "Belajar atau ujian" },
-    { label: "Belum pilih tingkat", value: (data) => data.studentsWithoutGrade, note: percent(people.studentsWithoutGrade, people.students) },
-    { label: "Ujian 7 hari", value: (data) => data.examsWeek, note: "Selesai dikerjakan di UjianKu" },
+    { label: t("Guru"), value: (data) => data.teachers, note: t("Akun dengan akses studio") },
+    { label: t("Kelas"), value: (data) => data.classes, note: people.emptyClasses ? t("{emptyClasses} belum ada muridnya", { emptyClasses: number(people.emptyClasses) }) : t("Semuanya ada murid") },
+    { label: t("Murid"), value: (data) => data.students, note: t("Di luar guru dan superadmin") },
+    { label: t("Murid tanpa kelas"), value: (data) => data.studentsWithoutClass, note: percent(t, people.studentsWithoutClass, people.students) },
+    { label: t("Murid aktif 7 hari"), value: (data) => data.activeWeek, note: percent(t, people.activeWeek, people.students) },
+    { label: t("Murid aktif hari ini"), value: (data) => data.activeToday, note: t("Belajar atau ujian") },
+    { label: t("Belum pilih tingkat"), value: (data) => data.studentsWithoutGrade, note: percent(t, people.studentsWithoutGrade, people.students) },
+    { label: t("Ujian 7 hari"), value: (data) => data.examsWeek, note: t("Selesai dikerjakan di UjianKu") },
   ];
   return (
     <section aria-labelledby="orang" className="flex flex-col gap-5">
       <div>
-        <h2 id="orang" className="eh-title text-[32px]">Guru, kelas, dan murid</h2>
-        <p className="text-[#4A4C66]">Murid dihitung aktif kalau menyelesaikan aktivitas belajar atau ujian.</p>
+        <h2 id="orang" className="eh-title text-[32px]">{t("Guru, kelas, dan murid")}</h2>
+        <p className="text-[#4A4C66]">{t("Murid dihitung aktif kalau menyelesaikan aktivitas belajar atau ujian.")}</p>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-[26px] bg-[#F4F1FF] px-5 py-6 sm:px-7 lg:grid-cols-4">
         {rows.map((row) => (
@@ -188,21 +194,22 @@ function People({ people, levels, largestClasses }: Pick<AdminOverviewDTO, "peop
         ))}
       </dl>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Ranking title="Murid per jenjang" note="Jumlah akun murid" rows={levels} empty="Belum ada murid." />
+        <Ranking title={t("Murid per jenjang")} note={t("Jumlah akun murid")} rows={levels} empty={t("Belum ada murid.")} />
         <Ranking
-          title="Kelas paling ramai"
-          note="Jumlah murid yang masih bergabung"
+          title={t("Kelas paling ramai")}
+          note={t("Jumlah murid yang masih bergabung")}
           rows={largestClasses.map((item) => ({ label: `${item.name}, ${item.teacherName}`, count: item.studentCount }))}
-          empty="Belum ada kelas."
+          empty={t("Belum ada kelas.")}
         />
       </div>
     </section>
   );
 }
 
-const REASON_LABEL: Record<ChatReportReason, string> = { rude: "kasar", unsafe: "bikin nggak nyaman", spam: "mengganggu" };
+const REASON_LABEL: Record<ChatReportReason, string> = { rude: msg("kasar"), unsafe: msg("bikin nggak nyaman"), spam: msg("mengganggu") };
 
 function ChatReports({ reports, onResolved }: { reports: AdminChatReportDTO[]; onResolved: () => void }) {
+  const t = useT();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   async function resolve(messageId: string, action: "delete" | "dismiss") {
@@ -219,8 +226,8 @@ function ChatReports({ reports, onResolved }: { reports: AdminChatReportDTO[]; o
   }
   return (
     <section className="min-w-0 rounded-[26px] border-[2.5px] border-[#DADBEA] p-5 sm:px-6">
-      <h2 className="eh-title text-[25px]">Laporan chat kelas</h2>
-      <p className="text-base text-[#4A4C66]">Pesan yang dilaporkan murid dan belum ditangani. Laporan soal guru cuma kelihatan di sini.</p>
+      <h2 className="eh-title text-[25px]">{t("Laporan chat kelas")}</h2>
+      <p className="text-base text-[#4A4C66]">{t("Pesan yang dilaporkan murid dan belum ditangani. Laporan soal guru cuma kelihatan di sini.")}</p>
       <FormError>{error}</FormError>
       {reports.length ? (
         <ul className="mt-3">
@@ -229,24 +236,22 @@ function ChatReports({ reports, onResolved }: { reports: AdminChatReportDTO[]; o
               <div className="min-w-0 flex-[1_1_320px]">
                 <p className="break-words font-extrabold [overflow-wrap:anywhere]">{report.body}</p>
                 <p className="break-words text-base text-[#4A4C66]">
-                  {report.senderName}
-                  {report.senderIsTeacher ? " (guru)" : ""}, {report.className}, {when(report.reportedAt)}. Dilaporkan karena{" "}
-                  {report.reasons.map((reason) => REASON_LABEL[reason]).join(", ")}.
+                  {t("{senderName}{extra}, {className}, {reportedAt}. Dilaporkan karena {list}.", { senderName: report.senderName, extra: report.senderIsTeacher ? t(" (guru)") : "", className: report.className, reportedAt: when(report.reportedAt), list: report.reasons.map((reason) => t(REASON_LABEL[reason])).join(", ") })}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <button type="button" disabled={busyId !== null} onClick={() => void resolve(report.messageId, "dismiss")} className="eh-btn eh-btn-white eh-btn-sm">
-                  Pesannya aman
+                  {t("Pesannya aman")}
                 </button>
                 <button type="button" disabled={busyId !== null} onClick={() => void resolve(report.messageId, "delete")} className="eh-btn eh-btn-danger eh-btn-sm">
-                  Hapus pesan
+                  {t("Hapus pesan")}
                 </button>
               </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-3 font-extrabold text-[#0F5A37]">Nggak ada laporan yang menunggu.</p>
+        <p className="mt-3 font-extrabold text-[#0F5A37]">{t("Nggak ada laporan yang menunggu.")}</p>
       )}
     </section>
   );
@@ -254,9 +259,10 @@ function ChatReports({ reports, onResolved }: { reports: AdminChatReportDTO[]; o
 
 const signupsOf = (day: AdminDayDTO | undefined) => (day ? day.signupsGoogle + day.signupsEmail : 0);
 const when = (iso: string) =>
-  new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+  new Date(iso).toLocaleString(localeTag(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
 function Overview({ data, rangeControl, onChanged }: { data: AdminOverviewDTO; rangeControl: React.ReactNode; onChanged: () => void }) {
+  const t = useT();
   const range = data.days.length;
   const today = data.days.at(-1);
   const yesterday = data.days.at(-2);
@@ -265,51 +271,51 @@ function Overview({ data, rangeControl, onChanged }: { data: AdminOverviewDTO; r
   return (
     <>
       <div className="flex flex-wrap gap-4">
-        <Tile label="Lagi online" value={data.onlineNow} note="Aktif 5 menit terakhir" className="bg-[#E5F8EB] text-[#0F5A37]" />
-        <Tile label="Pengunjung hari ini" value={today?.visitors ?? 0} note={`Kemarin ${number(yesterday?.visitors ?? 0)}`} className="bg-[#DDF1FF] text-[#0B4F78]" />
-        <Tile label="Pengguna baru hari ini" value={signupsOf(today)} note={`Kemarin ${number(signupsOf(yesterday))}`} className="bg-[#EEE9FF] text-[#4830A9]" />
-        <Tile label="Total pengguna" value={data.totalUsers} note="Semua akun" className="bg-[#FFF1D8] text-[#6E3F05]" />
+        <Tile label={t("Lagi online")} value={data.onlineNow} note={t("Aktif 5 menit terakhir")} className="bg-[#E5F8EB] text-[#0F5A37]" />
+        <Tile label={t("Pengunjung hari ini")} value={today?.visitors ?? 0} note={t("Kemarin {number}", { number: number(yesterday?.visitors ?? 0) })} className="bg-[#DDF1FF] text-[#0B4F78]" />
+        <Tile label={t("Pengguna baru hari ini")} value={signupsOf(today)} note={t("Kemarin {number}", { number: number(signupsOf(yesterday)) })} className="bg-[#EEE9FF] text-[#4830A9]" />
+        <Tile label={t("Total pengguna")} value={data.totalUsers} note={t("Semua akun")} className="bg-[#FFF1D8] text-[#6E3F05]" />
       </div>
       <People people={data.people} levels={data.levels} largestClasses={data.largestClasses} />
       <ChatReports reports={data.chatReports} onResolved={onChanged} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
-          <h2 className="eh-title text-[32px]">Kunjungan dan pendaftaran</h2>
-          <p className="text-[#4A4C66]">Pengunjung dihitung sekali per hari, tanpa cookie.</p>
+          <h2 className="eh-title text-[32px]">{t("Kunjungan dan pendaftaran")}</h2>
+          <p className="text-[#4A4C66]">{t("Pengunjung dihitung sekali per hari, tanpa cookie.")}</p>
         </div>
         {rangeControl}
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <DailyChart
           key={`visitors-${range}`}
-          title="Pengunjung per hari"
+          title={t("Pengunjung per hari")}
           days={data.days}
           series={VISITORS}
-          summary={`Rata-rata ${number(average)} per hari, ${range} hari terakhir`}
-          describe={(day) => `${number(day.visitors)} pengunjung, ${number(day.views)} halaman dibuka`}
+          summary={t("Rata-rata {number} per hari, {range} hari terakhir", { number: number(average), range })}
+          describe={(day) => t("{visitors} pengunjung, {views} halaman dibuka", { visitors: number(day.visitors), views: number(day.views) })}
         />
         <DailyChart
           key={`signups-${range}`}
-          title="Pengguna baru per hari"
+          title={t("Pengguna baru per hari")}
           days={data.days}
           series={SIGNUPS}
-          summary={`${number(signups)} akun baru dalam ${range} hari`}
-          describe={(day) => `${number(day.signupsGoogle)} lewat Google, ${number(day.signupsEmail)} lewat email`}
+          summary={t("{number} akun baru dalam {range} hari", { number: number(signups), range })}
+          describe={(day) => t("{signupsGoogle} lewat Google, {signupsEmail} lewat email", { signupsGoogle: number(day.signupsGoogle), signupsEmail: number(day.signupsEmail) })}
         />
       </div>
       <div className="grid gap-5 lg:grid-cols-3">
-        <Ranking title="Halaman ramai" note="Jumlah dibuka" rows={data.pages} />
-        <Ranking title="Datang dari" note="Jumlah kunjungan" rows={data.sources} />
-        <Ranking title="Perangkat" note="Jumlah kunjungan" rows={data.devices} />
+        <Ranking title={t("Halaman ramai")} note={t("Jumlah dibuka")} rows={data.pages} />
+        <Ranking title={t("Datang dari")} note={t("Jumlah kunjungan")} rows={data.sources} />
+        <Ranking title={t("Perangkat")} note={t("Jumlah kunjungan")} rows={data.devices} />
       </div>
       <section className="min-w-0 rounded-[26px] border-[2.5px] border-[#DADBEA] p-5 sm:px-6">
-        <h2 className="eh-title text-[25px]">Baru daftar</h2>
-        <p className="text-base text-[#4A4C66]">Sepuluh akun terbaru. Email disamarkan.</p>
-        <div tabIndex={0} role="group" aria-label="Tabel akun terbaru" className="relative mt-2 overflow-x-auto">
+        <h2 className="eh-title text-[25px]">{t("Baru daftar")}</h2>
+        <p className="text-base text-[#4A4C66]">{t("Sepuluh akun terbaru. Email disamarkan.")}</p>
+        <div tabIndex={0} role="group" aria-label={t("Tabel akun terbaru")} className="relative mt-2 overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-base">
             <thead>
               <tr className="text-left text-[#4A4C66]">
-                {["Nama", "Email", "Lewat", "Kelas", "Waktu (WIB)"].map((head) => (
+                {[t("Nama"), t("Email"), t("Lewat"), t("Kelas"), t("Waktu (WIB)")].map((head) => (
                   <th key={head} scope="col" className="py-2 pr-3 font-extrabold">
                     {head}
                   </th>
@@ -323,8 +329,8 @@ function Overview({ data, rangeControl, onChanged }: { data: AdminOverviewDTO; r
                     {user.name}
                   </th>
                   <td className="py-3 pr-3">{user.maskedEmail}</td>
-                  <td className="py-3 pr-3">{user.method === "google" ? "Google" : "Email"}</td>
-                  <td className="py-3 pr-3">{user.grade ? `Kelas ${user.grade} ${user.educationLevel}` : "Belum pilih"}</td>
+                  <td className="py-3 pr-3">{user.method === "google" ? t("Google") : t("Email")}</td>
+                  <td className="py-3 pr-3">{user.grade ? t("Kelas {grade} {educationLevel}", { grade: user.grade, educationLevel: user.educationLevel }) : t("Belum pilih")}</td>
                   <td className="whitespace-nowrap py-3">{when(user.createdAt)}</td>
                 </tr>
               ))}
@@ -333,12 +339,12 @@ function Overview({ data, rangeControl, onChanged }: { data: AdminOverviewDTO; r
         </div>
       </section>
       <details className="rounded-[26px] border-[2.5px] border-[#DADBEA] px-5 py-3 sm:px-6">
-        <summary className="min-h-11 cursor-pointer content-center font-black">Angka per hari</summary>
+        <summary className="min-h-11 cursor-pointer content-center font-black">{t("Angka per hari")}</summary>
         <div className="relative overflow-x-auto pb-2">
           <table className="w-full min-w-[560px] border-collapse text-base">
             <thead>
               <tr className="text-left text-[#4A4C66]">
-                {["Hari", "Pengunjung", "Halaman dibuka", "Daftar Google", "Daftar email"].map((head) => (
+                {[t("Hari"), t("Pengunjung"), t("Halaman dibuka"), t("Daftar Google"), t("Daftar email")].map((head) => (
                   <th key={head} scope="col" className="py-2 pr-3 font-extrabold">
                     {head}
                   </th>
@@ -366,30 +372,31 @@ function Overview({ data, rangeControl, onChanged }: { data: AdminOverviewDTO; r
 }
 
 export function AdminDashboard() {
+  const t = useT();
   const [range, setRange] = useState<AdminRangeDays>(30);
   const overview = useApi<AdminOverviewDTO>(`/admin/overview?days=${range}`, { keepPrevious: true });
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
         <div>
-          <h1 className="eh-title text-[clamp(32px,4.2vw,46px)]">Kondisi EduHub</h1>
-          <p className="text-[#4A4C66]">Hari dihitung menurut WIB.</p>
+          <h1 className="eh-title text-[clamp(32px,4.2vw,46px)]">{t("Kondisi EduHub")}</h1>
+          <p className="text-[#4A4C66]">{t("Hari dihitung menurut WIB.")}</p>
         </div>
         <button type="button" onClick={overview.reload} className="eh-btn eh-btn-white eh-btn-sm">
-          Segarkan
+          {t("Segarkan")}
         </button>
       </div>
-      <Loaded state={overview} loading="Lagi dihitung">
+      <Loaded state={overview} loading={t("Lagi dihitung")}>
         {(data) => (
           <Overview
             data={data}
             onChanged={overview.reload}
             rangeControl={
               <Segmented
-                label="Rentang waktu"
+                label={t("Rentang waktu")}
                 value={range}
                 onChange={setRange}
-                options={([7, 30, 90] as const).map((value) => ({ value, label: `${value} hari` }))}
+                options={([7, 30, 90] as const).map((value) => ({ value, label: t("{value} hari", { value }) }))}
               />
             }
           />
