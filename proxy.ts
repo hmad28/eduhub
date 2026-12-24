@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { safeInternalRedirectPath } from "@/lib/authz/errors";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/learn", "/teacher", "/settings"] as const;
+const PROTECTED_PREFIXES = ["/dashboard", "/learn", "/teacher", "/settings", "/admin"] as const;
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
@@ -45,6 +45,8 @@ export const config = {
     "/teacher/:path*",
     "/settings",
     "/settings/:path*",
+    "/admin",
+    "/admin/:path*",
     "/login",
     "/register",
   ],

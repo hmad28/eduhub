@@ -1,245 +1,128 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
-import {
-  BookOpen,
-  Compass,
-  FileCheck2,
-  Home,
-  LogOut,
-  UserCircle2,
-  Users,
-} from "lucide-react";
+import { BookOpen, ChartColumn, ClipboardList, Compass, School, Trophy, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  applyReducedMotionToDocument,
-  readLocalPreferences,
-} from "@/components/eduhub/client-api";
+import { applyReducedMotionToDocument, readLocalPreferences } from "./client-api";
+import { Logo } from "./Logo";
+import { RewardPills } from "./RewardPill";
 
-export interface AppShellProps {
-  children: ReactNode;
+const NAV = [
+  { label: "Petualangan", href: "/learn", icon: Compass },
+  { label: "Pustaka", href: "/learn/library", icon: BookOpen },
+  { label: "Peringkat", href: "/learn/leaderboard", icon: Trophy },
+  { label: "Kelas", href: "/learn/classes", icon: Users },
+  { label: "Profil", href: "/settings", icon: UserRound },
+] as const;
+
+/** Halaman satu tugas: tanpa navigasi supaya murid tidak terganggu. */
+const FOCUS = /^\/learn\/(start|new|generations\/|adventures\/[^/]+\/play\/)/;
+
+function activeHref(pathname: string): string {
+  const match = NAV.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  return match.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? "";
 }
 
-interface NavItem {
-  id: "adventures" | "library" | "classes" | "profile";
-  label: string;
+function SideLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+}: {
   href: string;
-  matchPath: string;
-  isPrimaryRoute: boolean;
+  label: string;
   icon: typeof Compass;
+  active?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-[52px] items-center gap-3.5 rounded-2xl border-[2.5px] px-4 font-extrabold transition-colors",
+        active
+          ? "border-[#6346D9] bg-[#EEE9FF] text-[#4830A9]"
+          : "border-transparent text-[#4A4C66] hover:bg-[#F4F4FA]"
+      )}
+    >
+      <Icon aria-hidden="true" className="h-[26px] w-[26px] flex-none" strokeWidth={2.6} />
+      {label}
+    </Link>
+  );
 }
 
-const NAV_ITEMS: NavItem[] = [
-  {
-    id: "adventures",
-    label: "Petualangan",
-    href: "/learn",
-    matchPath: "/learn",
-    isPrimaryRoute: true,
-    icon: Compass,
-  },
-  {
-    id: "library",
-    label: "Pustaka",
-    href: "/settings#pustaka-materi",
-    matchPath: "/settings",
-    isPrimaryRoute: false,
-    icon: BookOpen,
-  },
-  {
-    id: "classes",
-    label: "Kelas",
-    href: "/learn#ruang-kelas",
-    matchPath: "/learn",
-    isPrimaryRoute: false,
-    icon: Users,
-  },
-  {
-    id: "profile",
-    label: "Profil",
-    href: "/settings",
-    matchPath: "/settings",
-    isPrimaryRoute: true,
-    icon: UserCircle2,
-  },
-];
-
-function isItemActive(pathname: string, item: NavItem): boolean {
-  if (!item.isPrimaryRoute) return false;
-  return pathname === item.matchPath || pathname.startsWith(`${item.matchPath}/`);
-}
-
-/**
- * Responsive learning shell: compact desktop sidebar and 4-item mobile bottom navigation.
- * Only one navigation landmark is visible (and in keyboard Tab order) at any breakpoint.
- */
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({
+  children,
+  isTeacher,
+  isSuperadmin,
+}: {
+  children: ReactNode;
+  isTeacher: boolean;
+  isSuperadmin: boolean;
+}) {
   const pathname = usePathname() ?? "";
+  const active = activeHref(pathname);
 
   useEffect(() => {
-    const localPrefs = readLocalPreferences();
-    applyReducedMotionToDocument(localPrefs.reducedMotion);
+    applyReducedMotionToDocument(readLocalPreferences().reducedMotion);
   }, []);
 
+  if (FOCUS.test(pathname)) {
+    return <div className="eh min-h-dvh overflow-x-clip bg-white">{children}</div>;
+  }
+
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[var(--eduhub-bg)] text-[var(--eduhub-text)]">
-      <div className="mx-auto flex min-h-screen max-w-[1440px]">
-        {/* Desktop Sidebar — hidden below md so it is removed from Tab order on mobile */}
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--eduhub-border)] bg-[var(--eduhub-surface)] px-4 py-6 md:flex">
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[14px] px-2 text-lg font-extrabold text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-          >
-            <Image
-              src="/eduhub/icon-compass.svg"
-              alt=""
-              width={32}
-              height={32}
-              unoptimized
-              aria-hidden="true"
-              className="h-8 w-8 shrink-0"
-            />
-            <span className="font-display">EduHub</span>
+    <div className="eh min-h-dvh bg-white md:flex">
+      <a href="#isi" className="eh-btn eh-btn-white fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
+        Lewati navigasi
+      </a>
+      <aside className="sticky top-0 hidden h-dvh w-[236px] flex-none flex-col gap-2 overflow-y-auto border-r-[2.5px] border-[#ECEDF5] px-[18px] py-[26px] md:flex">
+        <Link href="/learn" aria-label="EduHub, ke halaman belajar" className="mb-4 self-start rounded-xl px-3">
+          <Logo size={38} />
+        </Link>
+        <nav aria-label="Navigasi belajar" className="flex flex-col gap-1.5">
+          {NAV.map((item) => (
+            <SideLink key={item.href} {...item} active={item.href === active} />
+          ))}
+        </nav>
+        <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] flex-none bg-[#ECEDF5]" />
+        <SideLink href="/exam/setup" label="UjianKu klasik" icon={ClipboardList} />
+        {isTeacher ? <SideLink href="/teacher" label="Studio guru" icon={School} /> : null}
+        {isSuperadmin ? <SideLink href="/admin" label="Superadmin" icon={ChartColumn} /> : null}
+      </aside>
+
+      <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 rounded-b-3xl bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(36,36,58,0.1)] md:hidden">
+          <Link href="/learn" aria-label="EduHub, ke halaman belajar" className="flex min-h-11 items-center rounded-xl">
+            <Logo size={30} />
           </Link>
-
-          <nav aria-label="Navigasi belajar" className="mt-6 flex flex-col gap-1.5">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = isItemActive(pathname, item);
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-[44px] items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2",
-                    active
-                      ? "bg-[var(--eduhub-primary-soft)] text-[var(--eduhub-primary-pressed)]"
-                      : "text-[var(--eduhub-muted)] hover:bg-[var(--eduhub-bg)] hover:text-[var(--eduhub-text)]",
-                  )}
-                >
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="mt-8 border-t border-[var(--eduhub-border)] pt-4">
-            <p className="px-3.5 pb-2 text-xs font-semibold uppercase tracking-wide text-[var(--eduhub-muted)]">
-              Akses Lain
-            </p>
-            <div className="flex flex-col gap-1">
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-[44px] items-center gap-3 rounded-[14px] px-3.5 py-2 text-sm font-medium text-[var(--eduhub-muted)] transition-colors duration-150 hover:bg-[var(--eduhub-bg)] hover:text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-              >
-                <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>UjianKu Klasik</span>
-              </Link>
-              <Link
-                href="/"
-                className="inline-flex min-h-[44px] items-center gap-3 rounded-[14px] px-3.5 py-2 text-sm font-medium text-[var(--eduhub-muted)] transition-colors duration-150 hover:bg-[var(--eduhub-bg)] hover:text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-              >
-                <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Beranda</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-auto pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                void signOut({ callbackUrl: "/" });
-              }}
-              className="inline-flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--eduhub-border-strong)] bg-[var(--eduhub-surface)] px-3.5 py-2 text-sm font-semibold text-[var(--eduhub-text)] transition-colors duration-150 hover:bg-[var(--eduhub-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-            >
-              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </aside>
-
-        {/* Main Content Column */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Mobile Compact Top Header */}
-          <header className="flex h-16 items-center justify-between gap-2 border-b border-[var(--eduhub-border)] bg-[var(--eduhub-surface)] px-4 md:hidden">
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[14px] pr-2 text-base font-extrabold text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-            >
-              <Image
-                src="/eduhub/icon-compass.svg"
-                alt=""
-                width={28}
-                height={28}
-                unoptimized
-                aria-hidden="true"
-                className="h-7 w-7 shrink-0"
-              />
-              <span className="font-display">EduHub</span>
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-[44px] items-center rounded-[14px] border border-[var(--eduhub-border-strong)] px-3 text-xs font-semibold text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-              >
-                UjianKu
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  void signOut({ callbackUrl: "/" });
-                }}
-                aria-label="Keluar dari akun"
-                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[14px] border border-[var(--eduhub-border-strong)] text-[var(--eduhub-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-offset-2"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </header>
-
-          <main className="w-full min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 md:px-8 md:pb-10 md:pt-8">
-            <div className="mx-auto w-full max-w-[1040px] min-w-0">
-              {children}
-            </div>
-          </main>
-        </div>
+          <RewardPills className="text-sm [&>span]:px-2.5" />
+        </header>
+        <main id="isi" tabIndex={-1} className="relative min-h-full overflow-x-clip outline-none">
+          {children}
+        </main>
       </div>
 
-      {/* Mobile Bottom Navigation — hidden on md+ so it is removed from Tab order on desktop */}
       <nav
-        aria-label="Navigasi bawah belajar"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[var(--eduhub-border)] bg-[var(--eduhub-surface)] px-1 pb-[env(safe-area-inset-bottom)] pt-1 md:hidden"
+        aria-label="Navigasi bawah"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t-[2.5px] border-[#DADBEA] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = isItemActive(pathname, item);
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-[48px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] px-1 py-1.5 text-xs font-semibold transition-colors duration-150",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eduhub-primary)] focus-visible:ring-inset",
-                active
-                  ? "bg-[var(--eduhub-primary-soft)] text-[var(--eduhub-primary-pressed)]"
-                  : "text-[var(--eduhub-muted)] hover:text-[var(--eduhub-text)]",
-              )}
-            >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="max-w-full truncate">{item.label}</span>
-            </Link>
-          );
-        })}
+        {NAV.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={href === active ? "page" : undefined}
+            className={cn(
+              "flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold",
+              href === active ? "text-[#4830A9]" : "text-[#5A5D75]"
+            )}
+          >
+            <Icon aria-hidden="true" className="h-[25px] w-[25px]" strokeWidth={2.6} />
+            {label}
+          </Link>
+        ))}
       </nav>
     </div>
   );

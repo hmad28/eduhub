@@ -1,50 +1,32 @@
-import Image from "next/image";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/eduhub/Logo";
+import { Art, Cloud, Fox } from "@/components/eduhub/ui";
 
-interface Props {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-  footer: React.ReactNode;
-}
-
-export function AuthShell({ title, subtitle, children, footer }: Props) {
+export function AuthShell({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-white to-blue-50">
-      <div className="w-full max-w-md">
-        <Link href="/" className="flex justify-center mb-8">
-          <Image src="/images/17.png" alt="UjianKu" width={140} height={40} priority />
-        </Link>
-
-        <div className="card p-6 sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-          <p className="text-gray-600 mt-1 mb-6">{subtitle}</p>
-          {children}
+    <div className="eh flex min-h-dvh bg-white">
+      <div aria-hidden="true" className="relative hidden flex-[1.2] flex-col justify-center overflow-clip bg-[#C4E7FF] p-8 lg:flex">
+        <Cloud className="left-[6%] top-16 w-36" />
+        <Cloud className="right-[6%] top-32 w-40" delay={6} />
+        <Cloud className="bottom-16 left-[10%] w-44" delay={9} />
+        <div className="eh-float relative mx-auto w-full max-w-[560px]">
+          <Art src="landing/hero" priority />
+          <div className="absolute left-[12.5%] top-[43%] w-[17.5%]">
+            <Fox />
+          </div>
         </div>
-
-        <p className="text-center text-sm text-gray-600 mt-6">{footer}</p>
       </div>
-    </div>
-  );
-}
-
-export function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" />
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
-      <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.83Z" />
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
-    </svg>
-  );
-}
-
-export function Divider() {
-  return (
-    <div className="flex items-center gap-3 my-5 text-xs text-gray-400">
-      <div className="h-px flex-1 bg-gray-200" />
-      atau
-      <div className="h-px flex-1 bg-gray-200" />
+      <main className="flex min-w-0 flex-1 flex-col items-center justify-center px-6 py-8">
+        <div className="flex w-full max-w-[420px] flex-col gap-5">
+          <Link href="/" aria-label="EduHub, beranda" className="flex min-h-11 items-center self-start rounded-xl">
+            <Logo size={40} />
+          </Link>
+          <h1 className="eh-title text-[40px]">{title}</h1>
+          {children}
+          <p className="text-center">{footer}</p>
+        </div>
+      </main>
     </div>
   );
 }

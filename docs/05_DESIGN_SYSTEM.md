@@ -1,5 +1,7 @@
 # 05 — Design System & Arah Visual
 
+> **Desain sudah dikunci pada 24 Desember 2026.** Tampilan yang berlaku ada di [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md). Bagian tipografi, radius, nama komponen, dan resep halaman di bawah adalah usulan awal; kalau beda, ikuti dokumen terkunci.
+
 ## Arah Kreatif: Penjelajah yang Ceria, Bukan Admin Sekolah
 
 Inspirasi: sesi belajar singkat menyenangkan ala Duolingo, progres peta dunia ala game eksplorasi, serta kerapian struktur konten. Dilarang menjiplak tata letak, maskot, palet merek, ilustrasi, atau copy Duolingo. Bangun identitas original EduHub: kontrol membulat yang taktil, momen selebrasi ringan, copy yang hangat, dan tipografi bersih mudah dibaca. Menyenangkan untuk remaja tanpa terasa kekanak-kanakan bagi siswa SMA. Teacher Studio dibuat tenang dan efisien, berbagi identitas merek yang sama tanpa mekanik game.

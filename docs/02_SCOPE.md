@@ -9,7 +9,7 @@ P0 = wajib untuk MVP kompetisi; P1 = hanya dikerjakan setelah seluruh gerbang P0
 | Generate petualangan | Topik atau materi didukung yang ada, 3–5 topik, draft tertinjau, template deterministik | P1 lebih banyak tema dunia; P2 pembuatan visual AI |
 | Aktivitas | Pelajaran mikro, Pilihan Ganda, Benar/Salah, Menjodohkan, Tantangan Akhir | P1 urutkan/isian/flashcard; P2 simulasi/audio |
 | Progres | Peta, status selesai/tersedia/berikutnya/tinjau ulang, pemulihan | P1 *spaced repetition* opsional |
-| Gamifikasi | Buku besar XP, bintang penyelesaian, streak harian (tanpa hukuman), selebrasi selesai | P1 kosmetik/quest harian; P2 papan peringkat opt-in |
+| Gamifikasi | Buku besar XP, bintang penyelesaian, streak harian (tanpa hukuman), selebrasi selesai | P1 kosmetik/quest harian; papan peringkat mingguan menyala otomatis dan bisa dimatikan murid |
 | Guru | Buat kelas, kode undangan, generate/edit/terbitkan perjalanan, dashboard progres | P1 duplikasi publikasi kelas; P2 admin sekolah |
 | Mandiri | Pembuatan pribadi, bermain, hasil, riwayat latihan | P1 pustaka/pencarian lebih lengkap |
 | Legacy UjianKu | Generate ujian klasik, timer, submit, uji ulang, statistik | Tanpa rewrite kecuali audit mewajibkan |

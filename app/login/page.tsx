@@ -1,5 +1,6 @@
 import { LoginForm } from "@/components/auth/LoginForm";
 import { safeInternalRedirectPath } from "@/lib/authz/errors";
+import { isGoogleLoginConfigured } from "@/lib/feature-flags";
 import { constructMetadata } from "@/lib/metadata";
 
 export const metadata = constructMetadata({
@@ -15,5 +16,5 @@ export default async function LoginPage({
 }) {
   const { error, next } = await searchParams;
   const nextPath = safeInternalRedirectPath(next, "/learn");
-  return <LoginForm urlError={error} nextPath={nextPath} />;
+  return <LoginForm urlError={error} nextPath={nextPath} googleReady={isGoogleLoginConfigured()} />;
 }

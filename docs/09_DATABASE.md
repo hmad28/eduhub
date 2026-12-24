@@ -56,6 +56,12 @@ erDiagram
 | `node_progress` | `context_id`, `node_id`, `first_completed_at`, `last_attempt_at`, `attempt_count` | `PK(context_id, node_id)`; penyelesaian dihitung server |
 | `topic_evidence` | `context_id`, `topic_id`, `observed_count`, `correct_equiv`, `updated_at` | `PK(context_id, topic_id)`; cache yang dapat dibangun ulang dari `activity_item_results` |
 | `recovery_missions` | `id`, `context_id`, `topic_id`, `item_id nullable`, `reason_code`, `state`, `cycle_no`, `created_at` | indeks `(context_id, state)`; item kelas wajib berasal dari cadangan tertinjau pada versi terbit |
+| `learner_profiles` | `user_id`, `education_level nullable`, `grade nullable`, `leaderboard_visible`, `updated_at` | PK `user_id`; migrasi `0010`; peringkat menyala secara bawaan |
+| `traffic_daily` | `local_day`, `page`, `source`, `device`, `views` | PK gabungan; hitungan harian WIB; migrasi `0011` |
+| `traffic_visitors` | `local_day`, `visitor_hash`, `last_seen_at` | PK `(local_day, visitor_hash)`; sidik HMAC yang berganti tiap hari; dihapus sesudah 120 hari |
+| `class_messages` | `id` (dibuat klien), `classroom_id`, `sender_id`, `body`, `created_at`, `deleted_at` | Isi maksimal 500 karakter; indeks `(classroom_id, created_at)`; isi pesan yang dihapus dikosongkan, kecuali pernah dilaporkan; migrasi `0012` |
+| `class_message_reports` | `message_id`, `reporter_id`, `reason_code`, `resolved_at` | PK `(message_id, reporter_id)`; alasan `rude`, `unsafe`, atau `spam` |
+| `classrooms.chat_enabled`, `class_memberships.chat_muted_at`, `class_memberships.chat_read_at` | Kolom tambahan | Buka atau tutup chat, bisukan murid, dan penanda pesan terakhir dibaca |
 | `xp_ledger` | `id`, `user_id`, `context_id nullable`, `event_key`, `amount`, `local_day`, `created_at` | unik `(user_id, event_key)`; non-negatif, append-only |
 | `learning_days` | `user_id`, `local_date`, `first_event_at` | `PK(user_id, local_date)` |
 | `generation_jobs` | `id`, `actor_id`, `source_snapshot_id`, `adventure_id nullable`, `state`, `stage`, `attempts`, `lease_token`, `lease_until`, `next_run_at`, `request_key`, `input_hash`, `intermediate JSONB nullable`, `result_version_id nullable`, `error_code nullable`, `created_at`, `updated_at` | unik `(actor_id, request_key)`; indeks `(state, next_run_at)`; dibatasi pemilik |

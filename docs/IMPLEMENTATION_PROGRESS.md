@@ -307,3 +307,76 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 ### Catatan & Tugas Terbuka Berikutnya
 - **Pengingat operasional:** Pastikan rotasi password Neon dan token/secret UploadThing sebelum staging/produksi, serta set `UPLOADTHING_PRIVATE_ACL=true` bila memakai paket UploadThing berbayar.
 - **`Z3` (Ziyad)** dan **`D3` (Dzaki)** kini **`🟡 SIAP DIKERJAKAN`**.
+---
+
+## Desain EduHub + `Z3`–`Z5` / `D3`–`D5` (`🟠 MENUNGGU CEK HAMMAD`)
+
+- **Tanggal:** 2026-12-23
+- **Dikerjakan untuk:** Hammad (izin melewati urutan tugas dan mengubah file Dzaki dicatat di `docs/15`)
+
+### Yang dikerjakan
+1. **Mesin belajar:** peta, sesi pelajaran/latihan/tantangan, penilaian di server, XP sekali per aktivitas, bukti per topik, misi pemulihan (`lib/assessment`, `lib/progression`, `lib/adventure`).
+2. **Pembuat petualangan:** lima tahap AI dengan skema ketat, soal rusak dan kembar dibuang, coba ulang, batal, dan kuota (`lib/ai`, `lib/jobs`).
+3. **Kelas dan studio guru:** kode gabung, tinjau dan ubah draft, bagikan, progres per murid dan per topik, keluarkan murid, tutup tugas (`lib/classroom`, `app/teacher`).
+4. **Profil dan peringkat:** pilih kelas, peringkat mingguan tiga cakupan, bisa dimatikan. Migrasi aditif `0010_eduhub_learner_profiles.sql`.
+5. **Tampilan:** landing, masuk/daftar, mapel, bab dari `data/kurikulum.json`, pustaka, bikin petualangan, peta, pemutar aktivitas, peringkat, kelas, profil, studio guru, dan halaman atur ujian klasik. Ilustrasi original ada di `public/eduhub`.
+
+### Hasil verifikasi (lokal, PostgreSQL 16, AI tiruan)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `npx tsc --noEmit`, `npm run lint`, `npm run build` | Lulus |
+| `npm test` | 60/60 |
+| Uji API terhadap server lokal (akses silang akun, kumpul ganda, XP ganda, undangan, publikasi) | 77/77 |
+| Klik alur murid dan guru di browser, 1280px dan 390px | Lulus, tanpa error konsol |
+
+### Belum diuji atau belum ada
+- Keluaran Gemini asli, UploadThing, login Google, dan Neon. Uji lokal memakai penggantinya.
+- Migrasi `0010` belum dijalankan di database bersama.
+- Pengingat belajar, hapus akun mandiri, tenggat tugas, dan penjadwal job.
+
+---
+
+## Dashboard superadmin dan daftar lewat Google (`🟠 MENUNGGU CEK HAMMAD`)
+
+- **Tanggal:** 2026-12-24
+- **Isi:** `/admin`, `lib/traffic`, `POST /api/traffic`, `GET /api/admin/overview`, `scripts/superadmin.ts`, migrasi `0011_eduhub_traffic_superadmin.sql`, `components/auth/GoogleSignIn.tsx`.
+- **Verifikasi:** `tsc`, `lint`, `build`, dan `npm test` (65/65) lulus. Angka dashboard dicocokkan dengan isi database lokal; murid biasa mendapat 404 dari API.
+- **Belum diuji:** login Google sungguhan, karena kuncinya belum ada.
+
+## Hitungan pengguna, riwayat UjianKu, dan grup chat kelas (`🟠 MENUNGGU CEK HAMMAD`)
+
+- **Tanggal:** 2026-12-24
+- **Isi:** `lib/traffic/people.ts`, `lib/exam/{history,weak-concepts}.ts`, `components/eduhub/ExamHistory.tsx`, `lib/classroom/{chat,chat-rules}.ts`, `components/eduhub/ClassChat.tsx`, `hooks/eduhub/useClassChat.ts`, `app/api/classes/[id]/chat`, migrasi `0012_eduhub_class_chat.sql`.
+- **Verifikasi:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, 36 cek API chat dan 77 cek API lama di Postgres lokal, serta layar 1280, 390, dan 360 px.
+- **Belum dicek:** Neon asli dan beban chat dengan banyak kelas sekaligus. Migrasi `0010` sampai `0012` belum dijalankan di Neon.
+
+## Desain dikunci dan tugas tim diperbarui
+
+- **Tanggal:** 2026-12-24, atas permintaan Hammad
+- **Isi:** `docs/DESAIN_TERKUNCI.md`, 39 gambar layar di `docs/desain`, dan pembaruan `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/TASK_BOARD.md`, serta `docs/TEAM_WORKFLOW.md`. Tidak ada perubahan kode.
+
+---
+
+## Tugas `H3` (Tahap Integrasi Redesign, Migrasi `0010`–`0012` & Audit Keamanan) (`🔵 SEDANG DIKERJAKAN`)
+
+- **Tanggal:** 2026-12-24
+- **Pemilik:** Hammad (Leader)
+- **Branch / Merge:** `feat/hammad-h3-redesign` → PR ke `main` (tanpa `Claude outputs/` & `data/kurikulum-1.json`)
+
+### Perubahan & Verifikasi yang Diselesaikan
+1. **Migrasi Neon PG `18.7` (`0010`–`0012`):** `npx drizzle-kit migrate` lulus (`13` migrasi aktif, `39` tabel `public`; terverifikasi `learner_profiles`, `traffic_daily`, `traffic_visitors`, `class_messages`, `class_message_reports`, `classrooms.chat_enabled`, `class_memberships.chat_muted_at`, `class_memberships.chat_read_at`).
+2. **Audit keamanan & kompatibilitas UjianKu klasik (`H3` langkah 5):**
+   - Nol kebocoran kunci jawaban di proyeksi aktivitas (`toPublicItem`), peta belajar, maupun draft (pemilik saja); `CHALLENGE` menolak `/check` (`409`).
+   - Isolasi kelas, chat kelas, superadmin (`/admin`, `/api/admin/**` → `404` non-superadmin), dan `/api/traffic` terverifikasi; UjianKu klasik (`/exam/*`, `/api/generate-questions`, `/api/exams/[id]/submit`, `/api/results/[id]`) tetap utuh.
+   - **4 tambalan keamanan kecil/sedang (tanpa mengubah tampilan terkunci):**
+     - `app/api/generations/[id]/retry/route.ts`: cek `assertNoActiveJob(userId)` + `checkGenerationDailyQuotas(userId)` sebelum retry.
+     - `app/api/activities/[id]/check/route.ts` & `lib/rate-limit.ts`: tambah kuota `activityCheck` (`300/jam`) untuk mencegah spam transaksi `FOR UPDATE`.
+     - `lib/progression/leaderboard.ts`: kecualikan seluruh `user_capabilities` (`teacher` & `superadmin`) dari papan peringkat murid.
+     - `app/api/admin/chat-reports/[messageId]/route.ts`: cek keberadaan pesan (`404`) dan catat `audit_events` (`admin.chat.delete` / `admin.chat.dismiss_report`).
+3. **Kebersihan repo:** menambahkan `/Claude outputs/` dan `/data/kurikulum-1.json` ke `.gitignore` agar tidak pernah ikut ter-commit.
+
+### Sisa Langkah `H3` (Tidak Memblokir `Z6` & `D6`)
+- Isi `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `GEMINI_API_KEY_1` di `.env.local`, lalu uji login Google & 1 generate petualangan live (prasyarat `Z7`).
+- Daftarkan akun `hello@hammad.studio` di EduHub, lalu jalankan `node scripts/superadmin.ts hello@hammad.studio`.
+- Konfirmasi angka final masa simpan pesan chat kelas dan penjadwal `POST /api/internal/jobs/run` (prasyarat `Z8`).

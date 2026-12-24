@@ -1,0 +1,175 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronDown, ChevronLeft } from "lucide-react";
+import type { ChapterInfo, SubjectInfo, SubjectWithCount } from "@/lib/curriculum";
+import { cn } from "@/lib/utils";
+import { Art, Segmented, StateMessage, SubjectIcon } from "./ui";
+
+/** Topik yang dikirim ke pembuat petualangan. Batas server 200 karakter. */
+function topicFor(subject: string, grade: number, chapter: ChapterInfo): string {
+  const base = `${subject} kelas ${grade}: ${chapter.title}`;
+  const detail = chapter.subtopics.reduce((text, topic) => {
+    const next = text ? `${text}, ${topic}` : topic;
+    return base.length + next.length + 3 <= 200 ? next : text;
+  }, "");
+  return (detail ? `${base} (${detail})` : base).slice(0, 200);
+}
+
+export function SubjectClient({
+  level,
+  grade,
+  subject,
+  subjects,
+  books,
+}: {
+  level: string;
+  grade: number;
+  subject: SubjectInfo;
+  subjects: SubjectWithCount[];
+  books: ChapterInfo[][];
+}) {
+  const [book, setBook] = useState(0);
+  const [semester, setSemester] = useState(1);
+  const [open, setOpen] = useState<number | null>(0);
+  const chapters = books[book] ?? [];
+  const half = Math.ceil(chapters.length / 2);
+  const shown = chapters
+    .map((chapter, index) => ({ chapter, index }))
+    .filter(({ index }) => (semester === 1 ? index < half : index >= half));
+
+  return (
+    <div>
+      <nav aria-label="Ganti mapel" className="flex gap-2.5 overflow-x-auto px-5 pb-3.5 pt-[18px] [scrollbar-width:none] md:px-6">
+        {subjects.map((item) => {
+          const on = item.id === subject.id;
+          return (
+            <Link
+              key={item.id}
+              href={`/learn/subjects/${item.id}`}
+              aria-current={on ? "page" : undefined}
+              style={on ? { background: item.tint } : undefined}
+              className={cn(
+                "flex min-h-[58px] flex-none items-center gap-2.5 whitespace-nowrap rounded-[18px] border-[2.5px] pl-2.5 pr-[18px] text-base font-extrabold",
+                on ? "border-[#24243A]" : "border-[#DADBEA] hover:border-[#24243A]"
+              )}
+            >
+              <SubjectIcon id={item.id} size={34} />
+              {item.name}
+            </Link>
+          );
+        })}
+      </nav>
+      <section
+        className="mx-5 flex items-center justify-between gap-5 rounded-[30px] px-[18px] py-[18px] md:mx-6 md:px-8 md:py-[22px]"
+        style={{ background: subject.tint }}
+      >
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <Link href="/learn" className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-white pl-2.5 pr-4 text-base font-extrabold">
+            <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
+            Semua mapel
+          </Link>
+          <h1 className="eh-title text-[clamp(32px,4.6vw,52px)]">{subject.name}</h1>
+          <p className="text-lg text-[#34355A]">
+            Kelas {grade} {level}
+            {chapters.length ? `, ${chapters.length} bab` : ""}
+          </p>
+        </div>
+        <div className="w-[104px] flex-none md:w-[210px]">
+          <Art src={`islands/${subject.id}`} className="eh-float" priority />
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[820px] px-5 pb-16 pt-[26px] md:px-6">
+        {chapters.length === 0 ? (
+          <StateMessage
+            title="Babnya belum ada"
+            action={
+              <Link href={`/learn/new?mapel=${subject.id}`} className="eh-btn eh-btn-primary">
+                Tulis topik sendiri
+              </Link>
+            }
+          >
+            Daftar bab {subject.name} kelas {grade} belum masuk ke EduHub. Kamu tetap bisa mulai dari topik atau materimu sendiri.
+          </StateMessage>
+        ) : (
+          <>
+            <div className="mb-6 flex flex-wrap gap-3">
+              {books.length > 1 ? (
+                <Segmented
+                  label="Buku"
+                  value={book}
+                  onChange={(value) => {
+                    setBook(value);
+                    setSemester(1);
+                    setOpen(0);
+                  }}
+                  options={[
+                    { value: 0, label: "Umum" },
+                    { value: 1, label: "Tingkat lanjut" },
+                  ]}
+                />
+              ) : null}
+              <Segmented
+                label="Semester"
+                value={semester}
+                onChange={(value) => {
+                  setSemester(value);
+                  setOpen(value === 1 ? 0 : half);
+                }}
+                options={[
+                  { value: 1, label: "Semester 1" },
+                  { value: 2, label: "Semester 2" },
+                ]}
+              />
+            </div>
+            <ol key={`${book}-${semester}`} className="flex flex-col gap-4">
+              {shown.map(({ chapter, index }, position) => {
+                const expanded = open === index;
+                const params = new URLSearchParams({ mapel: subject.id, topik: topicFor(subject.name, grade, chapter) });
+                return (
+                  <li key={index} className="eh-pin relative flex gap-[18px]" style={{ animationDelay: `${position * 0.07}s` }}>
+                    {position < shown.length - 1 ? (
+                      <span aria-hidden="true" className="absolute -bottom-10 left-7 top-9 w-[9px] rounded bg-[#E3E4EF]" />
+                    ) : null}
+                    <span aria-hidden="true" className={cn("eh-disc eh-title relative mt-2 text-[25px]", expanded && "eh-disc-now")}>
+                      {index + 1}
+                    </span>
+                    <div className={cn("min-w-0 flex-1 rounded-[22px] border-[2.5px] bg-white", expanded ? "border-[#24243A]" : "border-[#DADBEA]")}>
+                      <h2>
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={() => setOpen(expanded ? null : index)}
+                          className="flex min-h-[70px] w-full cursor-pointer items-center justify-between gap-3.5 rounded-[20px] px-5 py-3 text-left hover:bg-[#F7F7FC]"
+                        >
+                          <span className="eh-title text-[22px]">{chapter.title}</span>
+                          <ChevronDown aria-hidden="true" className={cn("h-6 w-6 flex-none text-[#5A5D75] transition-transform", expanded && "rotate-180")} strokeWidth={3} />
+                        </button>
+                      </h2>
+                      {expanded ? (
+                        <div className="eh-pop flex flex-col items-start gap-4 px-5 pb-6 pt-0.5">
+                          {chapter.subtopics.length ? (
+                            <ul className="flex list-disc flex-col gap-1 pl-5 text-[#4A4C66]">
+                              {chapter.subtopics.map((topic) => (
+                                <li key={topic}>{topic}</li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          <Link href={`/learn/new?${params}`} className="eh-btn eh-btn-primary max-md:w-full">
+                            Mulai bab ini
+                          </Link>
+                        </div>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

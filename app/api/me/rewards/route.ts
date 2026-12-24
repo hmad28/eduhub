@@ -49,7 +49,7 @@ export async function GET() {
       .from(xpLedger)
       .where(eq(xpLedger.userId, userId))
       .orderBy(desc(xpLedger.createdAt))
-      .limit(20);
+      .limit(100);
 
     const dayStrings = dayRows.map((r) => toIsoDay(r.localDate));
 

@@ -253,7 +253,7 @@ export const userCapabilities = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.capability], name: "user_capabilities_pk" }),
-    check("user_capabilities_check", sql`${t.capability} IN ('teacher')`),
+    check("user_capabilities_check", sql`${t.capability} IN ('teacher', 'superadmin')`),
   ]
 );
 
@@ -611,6 +611,7 @@ export const classrooms = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     description: text("description"),
+    chatEnabled: boolean("chat_enabled").notNull().default(true),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -649,6 +650,8 @@ export const classMemberships = pgTable(
     role: text("role").notNull(),
     joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    chatMutedAt: timestamp("chat_muted_at", { withTimezone: true }),
+    chatReadAt: timestamp("chat_read_at", { withTimezone: true }),
   },
   (t) => [
     primaryKey({ columns: [t.classroomId, t.userId], name: "class_memberships_pk" }),
@@ -880,4 +883,102 @@ export const learningDays = pgTable(
     firstEventAt: timestamp("first_event_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.localDate], name: "learning_days_pk" })]
+);
+
+// ============ EDUHUB LEARNER PROFILES (0010) ============
+
+// Kelas belajar pilihan murid dan pilihan tampil di papan peringkat (lihat docs/06).
+export const learnerProfiles = pgTable(
+  "learner_profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    educationLevel: text("education_level"),
+    grade: integer("grade"),
+    leaderboardVisible: boolean("leaderboard_visible").notNull().default(true),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check(
+      "learner_profiles_grade_check",
+      sql`(${t.educationLevel} IS NULL AND ${t.grade} IS NULL)
+        OR (${t.educationLevel} = 'SD' AND ${t.grade} BETWEEN 1 AND 6)
+        OR (${t.educationLevel} = 'SMP' AND ${t.grade} BETWEEN 7 AND 9)
+        OR (${t.educationLevel} = 'SMA' AND ${t.grade} BETWEEN 10 AND 12)`
+    ),
+    index("learner_profiles_grade_idx").on(t.grade),
+  ]
+);
+
+// ============ TRAFIK PENGUNJUNG (0011) ============
+
+/** Jumlah buka halaman per hari, sudah dijumlahkan. Tidak menyimpan siapa yang membuka. */
+export const trafficDaily = pgTable(
+  "traffic_daily",
+  {
+    localDay: date("local_day", { mode: "string" }).notNull(),
+    page: text("page").notNull(),
+    source: text("source").notNull(),
+    device: text("device").notNull(),
+    views: integer("views").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.localDay, t.page, t.source, t.device], name: "traffic_daily_pk" })]
+);
+
+/** Pengunjung unik per hari. Sidiknya berganti tiap hari dan tidak bisa dibalik jadi IP. */
+export const trafficVisitors = pgTable(
+  "traffic_visitors",
+  {
+    localDay: date("local_day", { mode: "string" }).notNull(),
+    visitorHash: text("visitor_hash").notNull(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.localDay, t.visitorHash], name: "traffic_visitors_pk" }),
+    index("traffic_visitors_last_seen_idx").on(t.lastSeenAt),
+  ]
+);
+
+// ============ GRUP CHAT KELAS (0012) ============
+
+export const classMessages = pgTable(
+  "class_messages",
+  {
+    // ID dibuat klien supaya kirim ulang tidak menggandakan pesan.
+    id: uuid("id").primaryKey(),
+    classroomId: uuid("classroom_id")
+      .notNull()
+      .references(() => classrooms.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    check("class_messages_body_len_check", sql`char_length(${t.body}) <= 500`),
+    index("class_messages_room_created_idx").on(t.classroomId, t.createdAt),
+  ]
+);
+
+export const classMessageReports = pgTable(
+  "class_message_reports",
+  {
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => classMessages.id, { onDelete: "cascade" }),
+    reporterId: uuid("reporter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reasonCode: text("reason_code").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.messageId, t.reporterId], name: "class_message_reports_pk" }),
+    check("class_message_reports_reason_check", sql`${t.reasonCode} IN ('rude', 'unsafe', 'spam')`),
+    index("class_message_reports_open_idx").on(t.createdAt).where(sql`${t.resolvedAt} IS NULL`),
+  ]
 );

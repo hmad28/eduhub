@@ -69,7 +69,7 @@ export interface StoredFileSummary {
 
 export type SupportedLocale = "id" | "en";
 
-export type UserCapability = "teacher";
+export type UserCapability = "teacher" | "superadmin";
 
 export interface UserPreferencesDTO {
   locale: SupportedLocale;
@@ -155,6 +155,8 @@ export interface GenerateAdventureRequestDTO {
   language: SupportedLocale;
   difficulty: DifficultyLevel;
   theme: AdventureThemeId;
+  // Panjang perjalanan pilihan murid; bawaan 4 topik.
+  topicCount?: 3 | 4 | 5;
   requestId: string;
 }
 
@@ -448,6 +450,7 @@ export interface ClassroomSummaryDTO {
   role: "owner" | "student";
   memberCount: number | null;
   publicationCount: number;
+  unreadMessages: number;
   archivedAt: string | null;
 }
 
@@ -465,4 +468,236 @@ export interface ClassProgressSummaryDTO {
     correctEquivalent: number;
     reviewNeededStudents: number;
   }[];
+}
+
+export interface ClassroomPublicationDTO {
+  publicationId: string;
+  adventureId: string;
+  versionId: string;
+  title: string;
+  theme: AdventureThemeId;
+  publishedAt: string;
+  archivedAt: string | null;
+  // Khusus siswa: konteks belajarnya sendiri bila sudah mulai.
+  contextId: string | null;
+  completedNodes: number;
+  totalRequiredNodes: number;
+  completedAt: string | null;
+}
+
+export interface ClassroomDetailDTO extends ClassroomSummaryDTO {
+  teacherName: string;
+  hasActiveInvite: boolean;
+  publications: ClassroomPublicationDTO[];
+}
+
+export interface ClassMemberProgressDTO {
+  userId: string;
+  name: string;
+  started: boolean;
+  completedNodes: number;
+  totalRequiredNodes: number;
+  weakestTopic: string | null;
+}
+
+export interface ClassProgressDTO extends ClassProgressSummaryDTO {
+  totalRequiredNodes: number;
+  members: ClassMemberProgressDTO[];
+}
+
+export interface TeacherAdventureDTO {
+  adventureId: string;
+  versionId: string;
+  title: string;
+  theme: AdventureThemeId;
+  state: AdventureVersionState;
+  revisionNo: number;
+  reviewedRevision: number | null;
+  topicCount: number;
+  updatedAt: string;
+}
+
+// ============ SESI AKTIVITAS (Z4 / D4) ============
+
+export type SubmittedAnswerDTO =
+  | { itemId: string; optionId: string }
+  | { itemId: string; value: boolean }
+  | { itemId: string; pairs: { leftId: string; rightId: string }[] };
+
+export interface ActivityResultDTO {
+  scoreNum: number;
+  scoreDen: number;
+  xpAwarded: number;
+  adventureCompleted: boolean;
+  feedback: ActivityFeedbackItem[];
+  recommendation: RecoveryRecommendationDTO | null;
+}
+
+export interface ActivitySessionDTO {
+  sessionId: string;
+  contextId: string;
+  adventureTitle: string;
+  theme: AdventureThemeId;
+  kind: NodeKind;
+  title: string;
+  state: "open" | "finalized";
+  // Latihan memberi umpan balik per soal; tantangan akhir baru sesudah dikumpulkan.
+  instantFeedback: boolean;
+  lessonBlocks: LessonBlockDTO[];
+  items: PublicActivityItem[];
+  checked: ActivityFeedbackItem[];
+  result: ActivityResultDTO | null;
+}
+
+// ============ PROFIL MURID & PAPAN PERINGKAT ============
+
+export interface LearnerProfileDTO {
+  educationLevel: Exclude<EducationLevel, "UMUM"> | null;
+  grade: number | null;
+  leaderboardVisible: boolean;
+}
+
+export type LeaderboardScope = "class" | "grade" | "all";
+
+export interface LeaderboardRowDTO {
+  rank: number;
+  // Nama panggilan saja; tanpa ID, email, atau nama sekolah.
+  nickname: string;
+  avatar: number;
+  grade: number | null;
+  xp: number;
+  isMe: boolean;
+}
+
+export interface LeaderboardDTO {
+  scope: LeaderboardScope;
+  label: string;
+  weekStart: string;
+  visible: boolean;
+  top: LeaderboardRowDTO[];
+  // Baris di sekitar murid bila ia di luar daftar teratas.
+  around: LeaderboardRowDTO[];
+  me: LeaderboardRowDTO | null;
+  xpToNext: number | null;
+}
+
+// ============ SUPERADMIN: TRAFIK DAN PENGGUNA BARU ============
+
+export type AdminRangeDays = 7 | 30 | 90;
+
+export interface AdminDayDTO {
+  /** YYYY-MM-DD menurut Asia/Jakarta. */
+  day: string;
+  visitors: number;
+  views: number;
+  signupsGoogle: number;
+  signupsEmail: number;
+}
+
+export interface AdminCountDTO {
+  label: string;
+  count: number;
+}
+
+export interface AdminNewUserDTO {
+  id: string;
+  name: string;
+  maskedEmail: string;
+  method: "google" | "email";
+  educationLevel: string | null;
+  grade: number | null;
+  createdAt: string;
+}
+
+export interface AdminPeopleDTO {
+  teachers: number;
+  classes: number;
+  emptyClasses: number;
+  students: number;
+  studentsWithoutClass: number;
+  studentsWithoutGrade: number;
+  /** Menyelesaikan aktivitas belajar atau ujian. */
+  activeToday: number;
+  activeWeek: number;
+  examsWeek: number;
+}
+
+export type ChatReportReason = "rude" | "unsafe" | "spam";
+
+export interface AdminChatReportDTO {
+  messageId: string;
+  className: string;
+  senderName: string;
+  senderIsTeacher: boolean;
+  body: string;
+  reasons: ChatReportReason[];
+  reportedAt: string;
+}
+
+export interface AdminOverviewDTO {
+  onlineNow: number;
+  totalUsers: number;
+  people: AdminPeopleDTO;
+  levels: AdminCountDTO[];
+  largestClasses: { id: string; name: string; teacherName: string; studentCount: number }[];
+  chatReports: AdminChatReportDTO[];
+  /** Urut dari hari paling lama; hari terakhir adalah hari ini. */
+  days: AdminDayDTO[];
+  pages: AdminCountDTO[];
+  sources: AdminCountDTO[];
+  devices: AdminCountDTO[];
+  newestUsers: AdminNewUserDTO[];
+}
+
+// ============ GRUP CHAT KELAS ============
+
+export interface ClassMessageDTO {
+  id: string;
+  senderName: string;
+  avatar: number;
+  isMe: boolean;
+  fromTeacher: boolean;
+  /** null bila pesannya sudah dihapus. */
+  body: string | null;
+  createdAt: string;
+  reportedByMe: boolean;
+  /** Hanya terisi untuk guru pemilik kelas, dan hanya untuk pesan murid. */
+  moderation: { senderId: string; muted: boolean; openReports: number } | null;
+}
+
+export interface ClassChatDTO {
+  classroomId: string;
+  className: string;
+  isTeacher: boolean;
+  enabled: boolean;
+  muted: boolean;
+  /** Urut dari yang paling lama. */
+  messages: ClassMessageDTO[];
+  hasOlder: boolean;
+}
+
+// ============ RIWAYAT UJIANKU ============
+
+export interface ExamHistoryItemDTO {
+  resultId: string;
+  subject: string;
+  educationLevel: string;
+  grade: number;
+  score: number;
+  passed: boolean;
+  correct: number;
+  questionCount: number;
+  createdAt: string;
+}
+
+export interface ExamHistoryDTO {
+  total: number;
+  average: number;
+  passed: number;
+  passingScore: number;
+  subjects: { subject: string; count: number; average: number }[];
+  /** Konsep dari soal pilihan ganda yang salah pada ujian terbaru. */
+  weakConcepts: { subject: string; concept: string; wrongCount: number }[];
+  /** Terbaru dulu. */
+  exams: ExamHistoryItemDTO[];
 }

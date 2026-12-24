@@ -45,4 +45,4 @@ Pengunjung melihat halaman landing dan latihan tamu yang sudah didukung. Pelajar
 
 ## Tidak Dibutuhkan di P0
 
-LMS/ERP penuh, nilai rapor resmi, chat, papan peringkat publik, admin sekolah, multiplayer real-time, proctoring berisiko tinggi. Fitur P1 menunggu prioritas owner sesudah P0 tuntas.
+LMS/ERP penuh, nilai rapor resmi, chat pribadi antar murid atau chat di luar kelas, papan peringkat yang bisa dibuka tanpa login, admin sekolah, multiplayer real-time, proctoring berisiko tinggi. Fitur P1 menunggu prioritas owner sesudah P0 tuntas.

@@ -2,6 +2,12 @@
 
 Dokumen ini adalah **satu-satunya acuan tugas aktif** untuk **Hammad**, **Ziyad**, dan **Dzaki**. Setiap orang cukup fokus pada **1 tugas yang sedang terbuka**, tidak perlu pusing membaca seluruh backlog sekaligus.
 
+> **Pengumuman Hammad, 24 Desember 2026: redesign selesai dan dikunci.**
+> - Tampilan EduHub sekarang final. Acuannya [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md).
+> - Isi `Z3`–`Z5` dan `D3`–`D5` sudah dikerjakan bareng redesign. Jangan dikerjakan ulang.
+> - **Ziyad lanjut ke `Z6`, Dzaki lanjut ke `D6`.** Isi kedua tugas itu sudah diganti, jadi baca lagi dari awal.
+> - Tarik `main` terbaru dan buat branch baru. Kalau `components/eduhub/ClassChat.tsx` belum ada, kodenya belum versi redesign.
+
 ---
 
 ## Aturan Main (Wajib Dibaca Tim & AI Agent)
@@ -30,6 +36,7 @@ flowchart TD
 - `🟠 MENUNGGU CEK HAMMAD` — PR sudah dikirim; pemilik tugas berhenti sambil menunggu review Hammad.
 - `🔴 REVISI` — Ada perbaikan dari Hammad; selesaikan revisi lalu setor ulang.
 - `✅ DISETUJUI HAMMAD` — Sudah dicek, lulus anti-slop & build, dan sudah merge ke `main`.
+- `🔁 DIGANTI REDESIGN` — Isinya sudah dikerjakan bersama redesign. Jangan dikerjakan lagi; Hammad mengeceknya di `H3`. Status ini tidak menghalangi tugas berikutnya.
 - `🔒 TERKUNCI` — Belum boleh disentuh sampai prasyaratnya disetujui Hammad.
 
 ---
@@ -41,10 +48,10 @@ flowchart TD
 | **Tahap 0: Mulai Proyek** | **`H0`** `✅ DISETUJUI HAMMAD` — Clone `rainox28/ujianku`, patch CVE produksi, pasang `zod` & `dbTx`, kontrak tipe awal | *(Siap lanjut `Z1`)* | *(Siap lanjut `D1`)* |
 | **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
-| **Tahap 3: Petualangan AI & Peta** | **`H2`** `✅ DISETUJUI HAMMAD` — Kontrak draft/job/peta, feature flags, kuota harian & guard job runner | **`Z3`** `🟡 SIAP DIKERJAKAN` — Job persisten & pipeline Generate Petualangan AI | **`D3`** `🟡 SIAP DIKERJAKAN` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia |
-| **Tahap 4: Main & Pemulihan** | **`H3`** `🔒 TERKUNCI` — Audit nol bocor kunci & cek UjianKu klasik | **`Z4`** `🔒 TERKUNCI` — API Sesi Main, Skor, XP/Streak, Pemulihan & Tantangan Akhir | **`D4`** `🔒 TERKUNCI` — UI Player Fokus (Pelajaran, PG, B/S, Menjodohkan) & Layar Hasil |
-| **Tahap 5: Kelas & Guru** | **`H4`** `🔒 TERKUNCI` — Audit IDOR lintas kelas & keamanan undangan | **`Z5`** `🔒 TERKUNCI` — API Kelas, Kode Undangan, Publikasi Guru, Progres & Hapus | **`D5`** `🔒 TERKUNCI` — Teacher Studio, Gabung Kelas, Editor Draft & Dashboard Kelas |
-| **Tahap 6: Poles & Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis penuh, smoke Gemini live & naskah demo | **`Z6`** `🔒 TERKUNCI` — Uji konkurensi, 10 fixture evaluasi AI & fix bug backend | **`D6`** `🔒 TERKUNCI` — Audit anti-slop `360–1440px`, kontras, keyboard & screenshot asli |
+| **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
+| **Tahap 6: Cek Hasil Redesign** *(sekarang)* | **`H3`** `🔵 SEDANG DIKERJAKAN` — Redesign merge ke `main`, migrasi `0010`–`0012` & audit keamanan selesai; tersisa kunci Google/Gemini, akun superadmin `hello@hammad.studio`, & finalisasi keputusan `Z8` | **`Z6`** `🟡 SIAP DIKERJAKAN` — Tes otomatis untuk backend redesign | **`D6`** `🟡 SIAP DIKERJAKAN` — Cocokkan aplikasi dengan desain terkunci |
+| **Tahap 7: Penguatan** | *(cek `Z6` & `D6`)* | **`Z7`** `🔒 TERKUNCI` — Uji AI asli dengan 10 materi | **`D7`** `🔒 TERKUNCI` — Aksesibilitas & gerak |
+| **Tahap 8: Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🔒 TERKUNCI` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🔒 TERKUNCI` — Screenshot & bahan demo |
 
 ---
 
@@ -80,23 +87,24 @@ flowchart TD
   2. Pasang helper feature flag (`EDUHUB_GENERATION_ENABLED`, `EDUHUB_TEACHER_MODE_ENABLED`) dan konfigurasi batas kuota di `lib/rate-limit.ts`.
   3. Verifikasi rotasi kredensial produksi (Neon & UploadThing) serta aktifkan `UPLOADTHING_PRIVATE_ACL=true` bila memakai paket UploadThing berbayar.
 
-### Tugas `H3` — Audit Nol Kebocoran Kunci & Kompatibilitas UjianKu Klasik
-- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z3` & `D3` disetujui)*
-- **Membuka kunci:** `Z4` (Ziyad) dan `D4` (Dzaki)
-- **Langkah kerja konkret:**
-  1. Tinjau kontrak DTO publik sesi aktivitas di `types/eduhub.ts` (pastikan tidak ada field kunci jawaban/penjelasan sebelum submit).
-  2. Pastikan `Z4` tidak mengubah perilaku rute UjianKu klasik (`/api/exams/[id]/submit`, `/exam/*`).
+### Tugas `H3` — Gabungkan Redesign, Siapkan Layanan & Cek Keamanan
+- **Status:** `🔵 SEDANG DIKERJAKAN` *(2026-12-24 — redesign & perbaikan keamanan sudah digabung ke `main`, migrasi `0010`–`0012` aktif di Neon PG `18.7`; **`Z6` & `D6` sudah bisa tarik `main` dan mulai**)*
+- **Kenapa duluan:** Ziyad dan Dzaki baru bisa mulai setelah redesign ada di `main`.
+- **Progres langkah kerja:**
+  1. [x] Commit redesign di branch `feat/hammad-h3-redesign` tanpa `Claude outputs/` dan `data/kurikulum-1.json`, lalu gabungkan ke `main`.
+  2. [x] Jalankan `npx drizzle-kit migrate` untuk migrasi `0010` sampai `0012` di Neon PG `18.7` (`13` migrasi aktif, `39` tabel `public`).
+  3. [ ] Isi `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, dan `GEMINI_API_KEY_1` di `.env.local`, lalu coba masuk lewat Google dan bikin satu petualangan live *(dibutuhkan sebelum `Z7`)*.
+  4. [ ] Daftarkan akun `hello@hammad.studio` di EduHub lalu jalankan `node scripts/superadmin.ts hello@hammad.studio` *(skrip diuji, akun belum terdaftar di DB)*.
+  5. [x] Audit keamanan & kompatibilitas UjianKu klasik lulus (nol kunci jawaban bocor, isolasi kelas/chat/superadmin terkunci, UjianKu klasik utuh) + 4 tambalan keamanan kecil/sedang diterapkan (`retry` cek job aktif & kuota harian, rate limit `activityCheck`, kecualikan semua `user_capabilities` dari papan peringkat, jejak `audit_events` + cek `404` pada resolusi laporan chat superadmin).
+  6. [ ] Konfirmasi final Hammad untuk masa simpan pesan chat kelas (usulan bawaan: `90 hari` pesan biasa, pesan terlapor ditahan sampai selesai) dan mekanisme penjadwal `POST /api/internal/jobs/run` (usulan bawaan: cron eksternal `1–5 menit` + fallback `/advance`) *(dibutuhkan sebelum `Z8`)*.
+- **Setelah sisa poin 3, 4, 6 selesai:** ubah status `H3` ke `✅ DISETUJUI HAMMAD`.
 
-### Tugas `H4` — Audit Keamanan Isolasi Kelas (IDOR) & Kebijakan Arsip
-- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z4` & `D4` disetujui)*
-- **Membuka kunci:** `Z5` (Ziyad) dan `D5` (Dzaki)
-- **Langkah kerja konkret:**
-  1. Siapkan helper hash kode undangan kelas dengan secret server & rate limit `classJoin` di `lib/rate-limit.ts`.
-  2. Review rencana pengujian akses lintas pengguna/kelas (`T19`, `T20`, `T21`) sebelum `Z5` mulai.
+### Tugas `H4` — Audit Keamanan Isolasi Kelas
+- **Status:** digabung ke `H3` langkah 5 dan `Z6`.
 
 ### Tugas `H5` — Gerbang Rilis Final, Smoke Live Gemini & Demo IDN Fest
-- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z5` & `D5` disetujui)*
-- **Membuka kunci:** `Z6` dan `D6`, lalu rilis final
+- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z8` & `D8` disetujui)*
+- **Membuka kunci:** rilis final
 - **Langkah kerja konkret:**
   1. Jalankan verifikasi akhir (`tsc`, `lint`, `test`, `build`, `npm audit`) dan 1 smoke test Gemini live beranggaran.
   2. Perbarui `docs/IMPLEMENTATION_PROGRESS.md` & `docs/15_DECISIONS_OPEN_QUESTIONS.md`.
@@ -106,7 +114,7 @@ flowchart TD
 
 ## Bagian B — Tugas Ziyad (Fitur / Backend / AI / Pengujian)
 
-> **Catatan untuk Ziyad & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh file tampilan Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`) atau file inti Hammad (`lib/db/schema.ts`, `lib/auth.ts`, `package.json`).
+> **Catatan untuk Ziyad & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. `Z3`–`Z5` sudah dikerjakan bersama redesign, jadi rinciannya di bawah dipakai sebagai daftar perilaku yang harus dibuktikan di `Z6`. Jangan menyentuh file tampilan Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`) atau file inti Hammad (`lib/db/schema.ts`, `lib/auth.ts`, `package.json`).
 
 ### Tugas `Z1` — Perbaiki Ekstraksi Materi & Buat API Materi *(Selesai)*
 - **Status:** `✅ DISETUJUI HAMMAD` *(PR #1 merge `4c9b11f` — 2026-12-17; menunggu `H1` sebelum `Z2` dibuka)*
@@ -147,7 +155,7 @@ flowchart TD
   - [x] `tsc`, `lint`, `test` (`46/46` -> `50/50`), `build` (`16/16`) lulus
 
 ### Tugas `Z3` — Pipeline Generate Petualangan AI & Job Persisten
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `Z2` & `H2` disetujui)*
+- **Status:** `🔁 DIGANTI REDESIGN` *(24 Desember 2026: sudah ada di kode, jangan dikerjakan ulang. Hammad mengeceknya di `H3`. Nama file di bawah adalah rencana lama; yang berlaku ada di kode.)*
 - **Branch:** `feat/ziyad-z3-pipeline-ai`
 - **Tujuan:** Membangun mesin utama EduHub: ubah topik/materi menjadi draft petualangan tervalidasi lewat job persisten di DB.
 - **File yang dikerjakan:** `lib/jobs/**`, `lib/ai/**`, `lib/adventure/**`, `app/api/adventures/**`, `app/api/generations/**`, `app/api/internal/jobs/run/route.ts`, `hooks/eduhub/useAdventure.ts`, `tests/adventure-pipeline.test.ts`
@@ -164,7 +172,7 @@ flowchart TD
   - [ ] `tsc`, `lint`, `test`, `build` lulus
 
 ### Tugas `Z4` — Mesin Main Aktivitas, Pemulihan Adaptif & Tantangan Akhir
-- **Status:** `🔒 TERKUNCI` *(menunggu `Z3` & `H3` disetujui Hammad)*
+- **Status:** `🔁 DIGANTI REDESIGN` *(24 Desember 2026: sudah ada di kode, jangan dikerjakan ulang. Hammad mengeceknya di `H3`. Nama file di bawah adalah rencana lama; yang berlaku ada di kode.)*
 - **Branch:** `feat/ziyad-z4-player-dan-adaptasi`
 - **Tujuan:** Menyelesaikan seluruh alur main siswa: submit jawaban aman, XP unik, bukti per topik, Misi Pemulihan adaptif, dan Tantangan Akhir terhubung UjianKu.
 - **File yang dikerjakan:** `lib/assessment/**`, `lib/progression/evidence.ts`, `lib/progression/recovery.ts`, `app/api/learning-contexts/[id]/sessions/route.ts`, `app/api/learning-contexts/[id]/progress/route.ts`, `app/api/learning-contexts/[id]/recovery/route.ts`, `app/api/activities/[id]/route.ts`, `app/api/activities/[id]/submit/route.ts`, `hooks/eduhub/useActivityPlayer.ts`, `tests/adaptation.test.ts`
@@ -182,7 +190,7 @@ flowchart TD
   - [ ] `tsc`, `lint`, `test`, `build` lulus
 
 ### Tugas `Z5` — API Kelas, Kode Undangan, Publikasi Guru & Privasi
-- **Status:** `🔒 TERKUNCI` *(menunggu `Z4` & `H4` disetujui Hammad)*
+- **Status:** `🔁 DIGANTI REDESIGN` *(24 Desember 2026: sudah ada di kode, jangan dikerjakan ulang. Hammad mengeceknya di `H3`. Nama file di bawah adalah rencana lama; yang berlaku ada di kode.)*
 - **Branch:** `feat/ziyad-z5-classroom-api`
 - **Tujuan:** Membangun seluruh backend Teacher Studio dan isolasi data kelas.
 - **File yang dikerjakan:** `lib/classroom/**`, `app/api/classes/**`, `app/api/issues/route.ts`, `app/api/adventures/[id]/route.ts`, `hooks/eduhub/useClassroom.ts`, `tests/classroom-authz.test.ts`
@@ -199,19 +207,51 @@ flowchart TD
   - [ ] Siswa dicabut langsung mendapat penolakan akses
   - [ ] `tsc`, `lint`, `test`, `build` lulus
 
-### Tugas `Z6` — Evaluasi 10 Fixture AI, Uji Konkurensi & Penguatan Backend
-- **Status:** `🔒 TERKUNCI` *(menunggu `Z5` & `H5` disetujui Hammad)*
-- **Branch:** `feat/ziyad-z6-qa-backend`
+### Tugas `Z6` — Tes Otomatis untuk Backend Redesign
+- **Status:** `🟡 SIAP DIKERJAKAN`
+- **Branch:** `feat/ziyad-z6-tes-backend`
+- **Tujuan:** Backend redesign sudah lolos uji saat dibuat, tapi uji API-nya belum disimpan di repo. Tugas ini membuatnya bisa dijalankan ulang siapa saja.
+- **File yang dikerjakan:** `tests/**`, plus perbaikan bug di area Ziyad (`lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/ai/**`, dan rute API-nya)
 - **Langkah kerja konkret:**
-  1. Jalankan 10 materi sintetis (termasuk prompt injection, sumber kosong, dan materi kontradiktif) dan catat tingkat kelulusan + temuan jujur.
-  2. Tutup seluruh bug backend atau edge case yang ditemukan saat integrasi dengan tampilan Dzaki.
-  3. Catat latensi dan estimasi pemakaian token nyata untuk laporan akhir.
+  1. Baca `docs/10_API_CONTRACTS.md` dan bagian redesign di `docs/IMPLEMENTATION_PROGRESS.md`, lalu coba alur murid dan guru memakai akun dari `scripts/seed-eduhub.ts`.
+  2. Buat tes yang berjalan ke **database uji sendiri** (Postgres lokal atau branch Neon). Jangan pakai database bersama.
+  3. Tulis tes untuk `T03`, `T08`–`T21`, `T25`, `T27`, dan `T28` di `docs/12_TESTING_RELEASE.md`, pakai AI tiruan di `lib/ai/fake.ts`.
+  4. Tambahkan tes fitur baru: peringkat dan setelan tidak ikut, riwayat ujian cuma milik sendiri, dan chat kelas (orang luar ditolak, kontak dan link murid ditolak, dibisukan, chat ditutup, laporan soal guru tidak terlihat guru).
+  5. Perbaiki bug yang ketemu di area sendiri. Bug di area lain dicatat sebagai permintaan serah terima.
+- **Bukti setor ke Hammad:** satu perintah untuk menjalankan semua tes, jumlah tes lulus, dan daftar bug yang ketemu.
+- **Checklist ACC Hammad:**
+  - [ ] Tes gagal kalau pengecekan aksesnya sengaja dilepas
+  - [ ] Tidak ada tes yang menyentuh database bersama atau memanggil Gemini
+  - [ ] Tidak ada perubahan tampilan
+  - [ ] `tsc`, `lint`, `test`, `build` lulus
+
+### Tugas `Z7` — Uji AI Asli dengan 10 Materi
+- **Status:** `🔒 TERKUNCI` *(menunggu `Z6` disetujui dan `GEMINI_API_KEY_1` diisi di `H3`)*
+- **Branch:** `feat/ziyad-z7-uji-ai`
+- **Tujuan:** Membuktikan petualangan buatan Gemini benar dan layak dipakai, karena selama ini baru diuji dengan AI tiruan.
+- **Langkah kerja konkret:**
+  1. Minta batas biaya ke Hammad sebelum memanggil Gemini.
+  2. Jalankan 10 materi buatan sendiri dari SD, SMP, dan SMA, termasuk materi kosong, materi yang saling bertentangan, dan materi berisi perintah titipan.
+  3. Periksa tiap soal: kunci benar, sesuai materi, sesuai tingkat, dan tidak kembar. Catat apa adanya.
+  4. Rapikan prompt atau pemeriksaan di `lib/ai/**` kalau ada pola salah, lalu ulangi materi yang gagal.
+  5. Catat waktu dan pemakaian token per petualangan.
+- **Bukti setor ke Hammad:** tabel 10 materi dengan hasil, jenis kesalahan, waktu, dan token.
+
+### Tugas `Z8` — Masa Simpan Chat, Penjadwal & Uji Beban
+- **Status:** `🔒 TERKUNCI` *(menunggu `Z7` disetujui dan keputusan Hammad di `H3` langkah 6)*
+- **Branch:** `feat/ziyad-z8-penguatan`
+- **Langkah kerja konkret:**
+  1. Buat penghapusan pesan chat sesuai masa simpan yang diputuskan Hammad. Pesan yang laporannya belum selesai tidak ikut terhapus.
+  2. Pastikan penyusunan petualangan tetap lanjut saat halamannya ditutup, lewat `POST /api/internal/jobs/run`.
+  3. Ukur chat dengan beberapa kelas aktif bersamaan. Tiap halaman mengambil pesan tiap 5 detik, jadi catat beban database dan usulkan jeda yang pas.
+  4. Kebutuhan kolom baru atau konfigurasi hosting diajukan ke Hammad.
+- **Bukti setor ke Hammad:** hasil tes, angka uji beban, dan perintah yang dipakai.
 
 ---
 
 ## Bagian C — Tugas Dzaki (Tampilan / Frontend / UI/UX / Aset Original)
 
-> **Catatan untuk Dzaki & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Jangan menyentuh rute API Ziyad (`app/api/**`, `lib/ai/**`, `lib/assessment/**`) atau file inti Hammad (`lib/db/**`, `lib/auth.ts`, `package.json`). Selalu sertakan **alasan 1 baris** di PR untuk pilihan warna, layout, dan animasi utama (`anti-slop`).
+> **Catatan untuk Dzaki & AI Agent-nya:** Hanya kerjakan 1 tugas yang berstatus `🟡 SIAP DIKERJAKAN`. Tampilan sudah dikunci di [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md), jadi tugasmu merapikan dan membuktikan, bukan mendesain ulang. Jangan menyentuh rute API Ziyad (`app/api/**`, `lib/ai/**`, `lib/assessment/**`) atau file inti Hammad (`lib/db/**`, `lib/auth.ts`, `package.json`). Selalu sertakan **alasan 1 baris** di PR untuk pilihan warna, layout, dan animasi utama (`anti-slop`).
 
 ### Tugas `D1` — Perbaiki Fondasi Layout, Token Desain EduHub & Aset SVG Original *(Selesai)*
 - **Status:** `✅ DISETUJUI HAMMAD` *(PR #2 merge `fa183bb` — 2026-12-21; menunggu `H1` sebelum `D2` dibuka)*
@@ -251,7 +291,7 @@ flowchart TD
   - [x] `tsc`, `lint`, `test` (`35/35`), `build` (`16/16`) lulus
 
 ### Tugas `D3` — UI Buat Petualangan, Status Generate, Pratinjau Draft & Peta Dunia
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka oleh Hammad setelah `D2` & `H2` disetujui)*
+- **Status:** `🔁 DIGANTI REDESIGN` *(24 Desember 2026: sudah ada di kode, jangan dikerjakan ulang. Hammad mengeceknya di `H3`. Nama file di bawah adalah rencana lama; yang berlaku ada di kode.)*
 - **Branch:** `feat/dzaki-d3-buat-dan-peta-dunia`
 - **Tujuan:** Menyambungkan UI kreasi petualangan dan Peta Dunia interaktif ke kontrak final `types/eduhub.ts` (sehingga paralel dengan `Z3`, lalu otomatis tersambung ke API & hook Ziyad).
 - **File yang dikerjakan:** `app/learn/new/page.tsx`, `app/learn/generations/[id]/page.tsx`, `app/learn/adventures/[id]/page.tsx`, `components/eduhub/GenerationStatus.tsx`, `components/eduhub/JourneyMap.tsx`, `components/eduhub/JourneyNode.tsx` (serta link/integrasi kartu dunia di `components/eduhub/LearnHomeClient.tsx`)
@@ -268,7 +308,7 @@ flowchart TD
   - [ ] `tsc`, `lint`, `build` lulus
 
 ### Tugas `D4` — UI Player Aktivitas Fokus, Menjodohkan Aksesibel & Layar Hasil
-- **Status:** `🔒 TERKUNCI` *(menunggu `D3` & `H3` disetujui Hammad)*
+- **Status:** `🔁 DIGANTI REDESIGN` *(24 Desember 2026: sudah ada di kode, jangan dikerjakan ulang. Hammad mengeceknya di `H3`. Nama file di bawah adalah rencana lama; yang berlaku ada di kode.)*
 - **Branch:** `feat/dzaki-d4-player-dan-hasil`
 - **Tujuan:** Menciptakan pengalaman bermain belajar yang seru, taktil, responsif, dan terhubung ke API `Z4`.
 - **File yang dikerjakan:** `app/learn/adventures/[id]/play/[nodeId]/page.tsx`, `app/learn/adventures/[id]/results/page.tsx`, `components/eduhub/PlayerShell.tsx`, `components/eduhub/AnswerOption.tsx`, `components/eduhub/MatchingBoard.tsx`, `components/eduhub/FeedbackPanel.tsx`, `components/eduhub/CompletionPanel.tsx`
@@ -285,7 +325,7 @@ flowchart TD
   - [ ] `tsc`, `lint`, `build` lulus
 
 ### Tugas `D5` — Teacher Studio Tenang, Gabung Kelas & Dashboard Progres Kelas
-- **Status:** `🔒 TERKUNCI` *(menunggu `D4` & `H4` disetujui Hammad)*
+- **Status:** `🔁 DIGANTI REDESIGN` *(24 Desember 2026: sudah ada di kode, jangan dikerjakan ulang. Hammad mengeceknya di `H3`. Nama file di bawah adalah rencana lama; yang berlaku ada di kode.)*
 - **Branch:** `feat/dzaki-d5-teacher-studio`
 - **Tujuan:** Membangun pengalaman guru yang tenang dan efisien (ENERGY 1, tanpa gamifikasi guru) serta halaman gabung kelas untuk siswa, terhubung ke API `Z5`.
 - **File yang dikerjakan:** `app/learn/classes/page.tsx`, `app/teacher/layout.tsx`, `app/teacher/page.tsx`, `app/teacher/adventures/[id]/review/page.tsx`, `app/teacher/classes/[id]/page.tsx`, `components/eduhub/DraftEditor.tsx`, `components/eduhub/TeacherClassCard.tsx`
@@ -301,13 +341,44 @@ flowchart TD
   - [ ] Layar belah rapi di desktop `1440px` dan tidak pecah di mobile `360px`
   - [ ] `tsc`, `lint`, `build` lulus
 
-### Tugas `D6` — Audit Anti-Slop Penuh, Aksesibilitas & Screenshot Demo Asli
-- **Status:** `🔒 TERKUNCI` *(menunggu `D5` & `H5` disetujui Hammad)*
-- **Branch:** `feat/dzaki-d6-poles-dan-a11y`
+### Tugas `D6` — Cocokkan Aplikasi dengan Desain Terkunci
+- **Status:** `🟡 SIAP DIKERJAKAN`
+- **Branch:** `feat/dzaki-d6-cocokkan-desain`
+- **Tujuan:** Memastikan semua layar di aplikasi sama dengan desain yang dikunci dan rapi di semua ukuran.
+- **File yang dikerjakan:** `components/eduhub/**`, `components/home/**`, `components/auth/**`, `app/globals.css`, `public/eduhub/**`, dan tampilan di `app/learn/**`, `app/teacher/**`, `app/settings/**`
 - **Langkah kerja konkret:**
-  1. Jalankan Delivery Gate `anti-slop` di seluruh halaman pada ukuran `360px`, `390px`, `768px`, `1024px`, dan `1440px`.
-  2. Klik-uji setiap tombol, tab, modal (`Escape`), form, dan navigasi keyboard secara berurutan; perbaiki semua cacat.
-  3. Verifikasi kontras WCAG AA, *reduced motion*, dan ambil screenshot asli aplikasi untuk dokumentasi & presentasi IDN Fest.
+  1. Baca [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md) sampai habis, termasuk tabel *Beda yang disengaja*.
+  2. Buka tiap alamat di tabel layar pada `360`, `390`, `768`, `1024`, dan `1440px`, lalu bandingkan dengan gambarnya.
+  3. Cek juga keadaan yang jarang kelihatan: kosong, lagi dimuat, gagal, nama panjang, kelas dengan 40 murid, dan soal yang panjang.
+  4. Klik semua tombol, tab, dan dialog di tiap layar.
+  5. Perbaiki yang beda atau pecah. Kalau ada bagian yang menurutmu perlu diubah desainnya, tulis usulannya dan tunggu jawaban Hammad.
+- **Larangan:** jangan mengganti warna, font, tata letak, ikon, atau ilustrasi, dan jangan membuat ulang komponen yang sudah ada.
+- **Bukti setor ke Hammad:** tabel per layar (ukuran yang dicek, temuan, perbaikan) dan screenshot sebelum serta sesudah untuk yang diubah.
+- **Checklist ACC Hammad:**
+  - [ ] Semua layar di tabel desain sudah dicek
+  - [ ] Tidak ada scroll ke samping atau teks kepotong di `360px`
+  - [ ] Tidak ada perubahan desain tanpa izin
+  - [ ] `tsc`, `lint`, `test`, `build` lulus
+
+### Tugas `D7` — Aksesibilitas & Gerak
+- **Status:** `🔒 TERKUNCI` *(menunggu `D6` disetujui)*
+- **Branch:** `feat/dzaki-d7-aksesibilitas`
+- **Langkah kerja konkret:**
+  1. Selesaikan alur murid dan guru cuma pakai keyboard, termasuk Menjodohkan, dialog, dan chat (`T23`).
+  2. Coba dengan pembaca layar di peta, latihan, dan chat. Pastikan benar, salah, dan pesan baru terbaca.
+  3. Cek kontras WCAG AA dan target sentuh minimal `44px`.
+  4. Pastikan semua gerak berhenti lewat setelan sistem maupun setelan Kurangi animasi, dan animasinya tetap mulus di HP biasa.
+  5. Perbaiki tanpa mengubah desain.
+- **Bukti setor ke Hammad:** daftar alur yang dicoba, temuan, dan perbaikannya.
+
+### Tugas `D8` — Screenshot & Bahan Demo
+- **Status:** `🔒 TERKUNCI` *(menunggu `D7` & `Z7` disetujui)*
+- **Branch:** `feat/dzaki-d8-bahan-demo`
+- **Langkah kerja konkret:**
+  1. Siapkan akun demo dari `scripts/seed-eduhub.ts` dengan isi yang wajar dan tanpa data orang asli.
+  2. Ambil screenshot dari aplikasi asli untuk alur demo di `docs/13_ROADMAP_COMPETITION.md`, versi laptop dan HP.
+  3. Perbarui gambar di README supaya sesuai tampilan sekarang.
+- **Bukti setor ke Hammad:** folder screenshot dan urutan demo yang sudah dicoba dari awal sampai akhir.
 
 ---
 

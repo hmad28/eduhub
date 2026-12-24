@@ -47,7 +47,7 @@ export default function ExamResultPage() {
           setIsLoaded(true);
         })
         .catch(() => {
-          if (active) router.replace("/dashboard");
+          if (active) router.replace("/settings?tab=ujian");
         });
       return () => {
         active = false;

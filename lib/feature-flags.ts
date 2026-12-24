@@ -75,3 +75,9 @@ export function getJobRunnerConfig(
     maxAttempts: parseBoundedInt(env.EDUHUB_JOB_MAX_ATTEMPTS, 3, 1, 5),
   };
 }
+
+export function isGoogleLoginConfigured(
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  return Boolean(env.AUTH_GOOGLE_ID?.trim() && env.AUTH_GOOGLE_SECRET?.trim());
+}
