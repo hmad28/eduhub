@@ -45,7 +45,11 @@ function MessageActions({
   const { moderation } = message;
 
   useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
   }, []);
 
   async function run(note: string, action: () => Promise<unknown>) {

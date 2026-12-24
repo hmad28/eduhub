@@ -148,7 +148,7 @@ function ItemCard({ item, editable, save }: { item: DraftItemDTO; editable: bool
               {item.options.map((option) => (
                 <li key={option.id} className={option.id === item.correctOptionId ? "font-black text-[#167A4B]" : "text-[#4A4C66]"}>
                   {option.text}
-                  {option.id === item.correctOptionId ? " (tepat)" : ""}
+                  {option.id === item.correctOptionId ? ` (${t("tepat")})` : ""}
                 </li>
               ))}
             </ul>

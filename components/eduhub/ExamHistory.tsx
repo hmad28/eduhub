@@ -123,9 +123,9 @@ function History({ data }: { data: ExamHistoryDTO }) {
   ];
   return (
     <div className="flex flex-col gap-10">
-      <dl className="flex gap-x-9 rounded-[26px] bg-[#F4F1FF] px-6 sm:gap-x-14 py-5">
+      <dl className="flex flex-wrap gap-x-6 gap-y-4 rounded-[26px] bg-[#F4F1FF] px-5 py-5 sm:gap-x-14 sm:px-6">
         {stats.map((item) => (
-          <div key={item.label} className="flex flex-col-reverse">
+          <div key={item.label} className="flex min-w-0 flex-col-reverse">
             <dt className="text-base text-[#4A4C66]">{item.label}</dt>
             <dd className="eh-title text-[40px] text-[#4830A9]">{item.value}</dd>
           </div>

@@ -92,9 +92,9 @@ export function AppShell({
           ))}
         </nav>
         <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] flex-none bg-[#ECEDF5]" />
-        <SideLink href="/exam/setup" label={t("UjianKu klasik")} icon={FileText} active={pathname.startsWith("/exam")} />
-        {isTeacher ? <SideLink href="/teacher" label={t("Studio guru")} icon={School} /> : null}
-        {isSuperadmin ? <SideLink href="/admin" label={t("Superadmin")} icon={ChartColumn} /> : null}
+        <SideLink href="/exam/setup" label="UjianKu klasik" icon={FileText} active={pathname.startsWith("/exam")} />
+        {isTeacher ? <SideLink href="/teacher" label="Studio guru" icon={School} /> : null}
+        {isSuperadmin ? <SideLink href="/admin" label="Superadmin" icon={ChartColumn} /> : null}
       </aside>
 
       <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
@@ -119,12 +119,12 @@ export function AppShell({
             href={href}
             aria-current={href === active ? "page" : undefined}
             className={cn(
-              "eh-up flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold",
+              "eh-up flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-extrabold",
               href === active ? "text-[#4830A9]" : "text-[#5A5D75]"
             )}
           >
             <Icon aria-hidden="true" className="h-[25px] w-[25px]" strokeWidth={2.6} />
-            {t(label)}
+            <span className="max-w-full truncate">{t(label)}</span>
           </Link>
         ))}
       </nav>
