@@ -6,6 +6,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TrafficBeacon } from "@/components/eduhub/TrafficBeacon";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { getLocale, getT } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -39,6 +40,10 @@ const nunito = Nunito({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
+  metadataBase: new URL(SITE_URL),
+  manifest: "/manifest.json",
+  openGraph: { type: "website", siteName: "EduHub", images: [{ url: "/og.png", width: 1200, height: 630, alt: "EduHub" }] },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
   title: t("EduHub: petualangan belajar untuk SD, SMP, dan SMA"),
   description: t(
     "Pelajaran singkat, latihan dengan penjelasan, dan ujian untuk siswa SD, SMP, dan SMA. Bisa dari catatanmu sendiri."

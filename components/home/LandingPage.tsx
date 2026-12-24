@@ -490,6 +490,14 @@ export async function LandingPage() {
         <div className="mx-auto max-w-[1120px] px-5 md:px-6">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t-2 border-[#4B35A8] pt-3 text-base text-[#C9BEFF]">
             <span>© 2026 EduHub</span>
+            <div className="flex flex-wrap items-center gap-x-6">
+              <Link href="/privacy" className="inline-flex min-h-11 items-center font-extrabold text-white hover:text-[#FFD98A]">
+                {t("Kebijakan privasi")}
+              </Link>
+              <Link href="/terms" className="inline-flex min-h-11 items-center font-extrabold text-white hover:text-[#FFD98A]">
+                {t("Syarat pakai")}
+              </Link>
+            </div>
             <a href="#atas" className="inline-flex min-h-11 items-center font-extrabold text-white hover:text-[#FFD98A]">
               {t("Kembali ke atas")}
             </a>

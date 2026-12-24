@@ -28,10 +28,14 @@ export function createGeminiClient() {
   return new GoogleGenerativeAI(apiKey);
 }
 
+// Default model: Gemini 3.5 Flash-Lite (bisa dioverride via EDUHUB_GEMINI_MODEL, mis. gemini-3.1-flash-lite).
+export const DEFAULT_GEMINI_MODEL =
+  process.env.EDUHUB_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+
 // Model configurations
 export const MODEL_CONFIG = {
   soalGenerator: {
-    model: "gemini-2.5-flash",
+    model: DEFAULT_GEMINI_MODEL,
     generationConfig: {
       temperature: 0.7,
       topP: 0.8,
@@ -40,7 +44,7 @@ export const MODEL_CONFIG = {
     },
   },
   penilaiJawaban: {
-    model: "gemini-2.5-flash",
+    model: DEFAULT_GEMINI_MODEL,
     generationConfig: {
       temperature: 0.3,
       topP: 0.8,
@@ -49,7 +53,7 @@ export const MODEL_CONFIG = {
     },
   },
   pembahasanGenerator: {
-    model: "gemini-2.5-flash",
+    model: DEFAULT_GEMINI_MODEL,
     generationConfig: {
       temperature: 0.5,
       topP: 0.8,

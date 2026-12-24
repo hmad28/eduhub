@@ -328,9 +328,14 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
         <p className="text-[#4A4C66]">
           {t("Materi yang kamu unggah cuma bisa kamu lihat. Waktu kamu bikin petualangan, isinya dikirim ke layanan AI buat disusun jadi pelajaran. Guru cuma lihat progres tugas kelas, dan nggak melihat riwayat ujianmu. Pesan di chat kelas bisa dibaca guru dan semua anggota kelas. EduHub menghitung jumlah kunjungan halaman tanpa cookie dan tanpa mencatat siapa yang membuka.")}
         </p>
-        <Link href="/learn/library" className="eh-link mt-2 inline-flex min-h-11 items-center">
-          {t("Kelola atau hapus materi")}
-        </Link>
+        <div className="mt-2 flex flex-wrap gap-x-6">
+          <Link href="/learn/library" className="eh-link inline-flex min-h-11 items-center">
+            {t("Kelola atau hapus materi")}
+          </Link>
+          <Link href="/privacy" className="eh-link inline-flex min-h-11 items-center">
+            {t("Kebijakan privasi")}
+          </Link>
+        </div>
       </section>
       {isTeacher || isSuperadmin ? (
         <section className="flex flex-wrap gap-3">

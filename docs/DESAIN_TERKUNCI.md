@@ -20,6 +20,8 @@
 |---|---|---|---|
 | Landing | [main](desain/main.webp), [HP](desain/main-hp.webp), [Inggris](desain/main-en.webp), [HP](desain/main-en-hp.webp) | `/`, `/en`, `/id` | `components/home/**` |
 | Masuk dan daftar | [masuk](desain/masuk.webp), [HP](desain/masuk-hp.webp) | `/login`, `/register` | `components/auth/**` |
+| Kebijakan privasi | [privasi](desain/privasi.webp), [HP](desain/privasi-hp.webp) | `/privacy` | `components/legal/**` |
+| Syarat pakai | [syarat](desain/syarat.webp), [HP](desain/syarat-hp.webp) | `/terms` | `components/legal/**` |
 | Pilih kelas | [pilih-kelas](desain/pilih-kelas.webp), [HP](desain/pilih-kelas-hp.webp) | `/learn/start` | `GradePicker.tsx` |
 | Pilih mapel | [mapel](desain/mapel.webp), [HP](desain/mapel-hp.webp) | `/learn` | `LearnHomeClient.tsx` |
 | Pilih bab | [bab](desain/bab.webp), [HP](desain/bab-hp.webp) | `/learn/subjects/[subject]` | `SubjectClient.tsx` |

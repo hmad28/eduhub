@@ -36,6 +36,8 @@ Target pengguna mencakup pelajar di bawah umur; hindari mengumpulkan tanggal lah
 
 **Grup chat kelas:** hanya anggota aktif yang bisa membaca, dicek ke database di tiap permintaan. Sesama murid cuma terlihat nama panggilan. Murid tidak bisa mengirim nomor HP, email, atau link; filter ini berbasis pola, jadi bisa saja ada yang lolos dan guru tetap perlu memantau. Murid bisa melaporkan pesan. Guru melihat laporan soal murid, menghapus pesan, membisukan murid, dan menutup chat. Laporan soal guru hanya terlihat superadmin. Superadmin tidak bisa membuka isi chat, kecuali pesan yang dilaporkan. Tindakan moderasi guru tercatat di `audit_events` tanpa isi pesan. Riwayat UjianKu hanya terlihat oleh pemilik akun, tidak oleh guru.
 
+**Halaman publik:** `/privacy` dan `/terms`, isinya di `components/legal/content.ts`. Setiap perubahan data yang disimpan, penyedia layanan, atau siapa yang bisa melihatnya wajib ikut diubah di sana.
+
 ## Usulan Kebijakan Retensi (Perlu Persetujuan Owner)
 
 - **Teks sumber pribadi:** disimpan hingga pengguna menghapus materi/akun atau sesuai masa retensi yang ditetapkan.

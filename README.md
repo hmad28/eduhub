@@ -130,7 +130,7 @@ Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yan
 - **Styling & Motion:** Tailwind CSS 4 + token CSS semantik + Framer Motion + aset SVG statis original
 - **Autentikasi:** NextAuth v5 (Google OAuth + Credentials JWT) + cek `user_capabilities` & keanggotaan kelas di DB
 - **Database:** Neon PostgreSQL + Drizzle ORM (migrasi aditif + `neon-serverless` Pool transaksional)
-- **Validasi & AI:** Skema Zod ketat + Google Gemini (`gemini-2.5-flash`) lewat adapter terstruktur
+- **Validasi & AI:** Skema Zod ketat + Google Gemini (`gemini-3.5-flash-lite`, opsi `gemini-3.1-flash-lite`) lewat adapter terstruktur
 - **Pengujian:** Runner tes bawaan Node (`node --test`) + adapter Gemini palsu + matriks keamanan/IDOR + Playwright E2E
 
 ---

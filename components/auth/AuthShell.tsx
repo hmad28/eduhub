@@ -4,6 +4,7 @@ import { Logo } from "@/components/eduhub/Logo";
 import { Art, Cloud, FoxShow } from "@/components/eduhub/ui";
 import { Reveal } from "@/components/eduhub/Reveal";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { LegalNote } from "./LegalNote";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 export function AuthShell({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
@@ -34,6 +35,7 @@ export function AuthShell({ title, children, footer }: { title: string; children
           <h1 className="eh-title text-[40px]">{title}</h1>
           {children}
           <p className="text-center">{footer}</p>
+          <LegalNote />
         </div>
       </main>
     </div>

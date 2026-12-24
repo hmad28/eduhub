@@ -1,12 +1,13 @@
 // lib/metadata.ts
 import { Metadata } from "next";
+import { SITE_URL } from "./site";
 
 const siteConfig = {
   name: "EduHub",
   description:
     "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan mode latihan UjianKu klasik.",
-  url: "https://eduhub.vercel.app",
-  ogImage: "https://eduhub.vercel.app/og.png",
+  url: SITE_URL,
+  ogImage: `${SITE_URL}/og.png`,
   creator: "EduHub Team",
   keywords: [
     "EduHub",
@@ -27,17 +28,17 @@ export function constructMetadata({
   description = siteConfig.description,
   image = siteConfig.ogImage,
   noIndex = false,
+  path = "/",
 }: {
   title?: string;
   description?: string;
   image?: string;
   noIndex?: boolean;
+  /** Alamat halaman ini, misalnya "/privacy". */
+  path?: string;
 } = {}): Metadata {
   return {
-    title: {
-      default: title,
-      template: `%s | ${siteConfig.name}`,
-    },
+    title: title === siteConfig.name ? title : `${title} | ${siteConfig.name}`,
     description,
     keywords: siteConfig.keywords,
     authors: [{ name: siteConfig.creator }],
@@ -45,7 +46,7 @@ export function constructMetadata({
     openGraph: {
       type: "website",
       locale: "id_ID",
-      url: siteConfig.url,
+      url: `${siteConfig.url}${path}`,
       title,
       description,
       siteName: siteConfig.name,
@@ -71,12 +72,6 @@ export function constructMetadata({
         index: !noIndex,
         follow: !noIndex,
       },
-    },
-    manifest: "/manifest.json",
-    icons: {
-      icon: "/favicon.ico",
-      shortcut: "/favicon-16x16.png",
-      apple: "/apple-touch-icon.png",
     },
   };
 }
