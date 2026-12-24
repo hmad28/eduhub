@@ -1,7 +1,7 @@
 // app/exam/setup/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -11,6 +11,7 @@ import type { LearnerProfileDTO } from "@/types/eduhub";
 import { useApi, failureMessage, uploadMaterial } from "@/components/eduhub/api";
 import { Logo } from "@/components/eduhub/Logo";
 import { FormError, Segmented, StateMessage, SubjectIcon } from "@/components/eduhub/ui";
+import { readOngoingExam } from "@/hooks/useExamStore";
 import { useGenerateExam } from "@/hooks/useGenerateExam";
 import { EXAM_CONFIG, MATA_PELAJARAN, calculateDuration } from "@/lib/constants";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
@@ -75,6 +76,12 @@ export default function ExamSetupPage() {
   const [material, setMaterial] = useState<{ id: string; name: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [ongoing, setOngoing] = useState("");
+  // Dibaca setelah tampil karena sessionStorage cuma ada di browser.
+  useEffect(() => {
+    const timer = setTimeout(() => setOngoing(readOngoingExam()?.metadata.mataPelajaran ?? ""));
+    return () => clearTimeout(timer);
+  }, []);
 
   const grade = chosenGrade ?? profile.data?.grade ?? 7;
   const jenjang = levelOf(grade);
@@ -156,7 +163,7 @@ export default function ExamSetupPage() {
       )}
       <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-6 md:px-7">
         <div className="flex flex-wrap items-center justify-between gap-x-5">
-          <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("UjianKu klasik")}</h1>
+          <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("Latihan ujian")}</h1>
           {signedIn ? (
             <Link href="/settings?tab=ujian" className="eh-link flex min-h-11 items-center">
               {t("Riwayat ujian")}
@@ -164,7 +171,18 @@ export default function ExamSetupPage() {
           ) : null}
         </div>
         <p className="text-[#4A4C66]">{t("Latihan soal ulangan, sesuai kelas dan semestermu.")}</p>
-        {locale === "en" ? <p className="mt-1 font-extrabold text-[#4830A9]">{t("Soal dan pembahasan UjianKu ditulis dalam bahasa Indonesia.")}</p> : null}
+        {locale === "en" ? <p className="mt-1 font-extrabold text-[#4830A9]">{t("Soal dan pembahasannya ditulis dalam bahasa Indonesia.")}</p> : null}
+        {ongoing ? (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl bg-[#FFF1D8] px-6 py-4">
+            <p className="min-w-0 flex-[1_1_260px]">
+              <span className="block font-black">{t("Ujian {subject} belum selesai", { subject: t(ongoing) })}</span>
+              {t("Waktunya masih jalan. Jawabanmu yang tadi masih ada.")}
+            </p>
+            <Link href="/exam/start" className="eh-btn eh-btn-gold max-sm:w-full">
+              {t("Lanjutkan")}
+            </Link>
+          </div>
+        ) : null}
         <div className="mt-7 flex flex-wrap items-start gap-x-14 gap-y-10">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-8">
             <div className="flex flex-wrap items-end gap-x-6 gap-y-5">

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Inter, Nunito, Plus_Jakarta_Sans } from "next/font/google";
 import { SessionProvider } from "@/components/providers/SessionProvider";
-import { ToastProvider } from "@/components/ui/Toast";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TrafficBeacon } from "@/components/eduhub/TrafficBeacon";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
@@ -50,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
   ),
   keywords: [
     "EduHub",
-    "UjianKu",
+    "latihan ujian",
     "belajar interaktif",
     "latihan soal",
     "SD",
@@ -78,12 +77,12 @@ export default async function RootLayout({
       className={`${plusJakartaSans.variable} ${inter.variable} ${baloo.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 antialiased">
+      <body className="min-h-screen bg-white antialiased">
         <TrafficBeacon />
         <LocaleProvider locale={locale}>
           <ErrorBoundary>
             <SessionProvider>
-              <ToastProvider>{children}</ToastProvider>
+              {children}
             </SessionProvider>
           </ErrorBoundary>
         </LocaleProvider>

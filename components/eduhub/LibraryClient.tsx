@@ -324,7 +324,7 @@ export function LibraryClient() {
           <Art src="paper" />
         </div>
         <div className="flex-1">
-          <h2 className="eh-title text-[28px]">{t("UjianKu klasik")}</h2>
+          <h2 className="eh-title text-[28px]">{t("Latihan ujian")}</h2>
           <p className="text-[#3A3B57]">{t("Mau langsung latihan soal ulangan? Pilih mapel, atur jumlah soalnya, kerjakan.")}</p>
         </div>
         <Link href="/exam/setup" className="eh-btn eh-btn-white">

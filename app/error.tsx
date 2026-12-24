@@ -1,54 +1,33 @@
-// app/error.tsx
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
+import { FullScreen } from "@/components/eduhub/FullScreen";
 import { useT } from "@/components/i18n/LocaleProvider";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useT();
   useEffect(() => {
     console.error("Application error:", error);
   }, [error]);
-
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-white to-blue-50">
-      <div className="card p-8 max-w-md w-full text-center">
-        <div className="w-16 h-16 bg-danger-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <AlertTriangle className="w-8 h-8 text-danger-600" />
-        </div>
-
-        <h2 className="text-display text-2xl text-gray-900 mb-2">
-          {t("Terjadi Kesalahan")}
-        </h2>
-        <p className="text-gray-600 mb-6">
-          {t("Maaf, terjadi kesalahan yang tidak terduga. Silakan coba lagi.")}
-        </p>
-
-        {error.digest && (
-          <p className="text-xs text-gray-400 mb-6 font-mono">
-            Error ID: {error.digest}
-          </p>
-        )}
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={reset} className="btn-primary">
-            <RefreshCw className="w-4 h-4" />
+    <FullScreen
+      role="alert"
+      mood="encourage"
+      title={t("Ada yang macet")}
+      action={
+        <>
+          <button type="button" onClick={reset} className="eh-btn eh-btn-primary">
             {t("Coba lagi")}
           </button>
-          <Link href="/" className="btn-secondary">
-            <Home className="w-4 h-4" />
-            {t("Ke Beranda")}
+          <Link href="/" className="eh-btn eh-btn-white">
+            {t("Ke beranda")}
           </Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p>{t("Halaman ini gagal dibuka. Coba lagi, ya.")}</p>
+      {error.digest ? <p className="mt-1 text-base">{t("Kode masalah: {code}", { code: error.digest })}</p> : null}
+    </FullScreen>
   );
 }

@@ -1,5 +1,6 @@
 // app/exam/result/layout.tsx
 import { constructMetadata } from "@/lib/metadata";
+import { ExamShell } from "@/components/exam/ExamShell";
 import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata() {
@@ -11,10 +12,6 @@ export async function generateMetadata() {
   });
 }
 
-export default function ResultLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return children;
+export default function ResultLayout({ children }: { children: React.ReactNode }) {
+  return <ExamShell>{children}</ExamShell>;
 }

@@ -104,7 +104,7 @@ const FOOTER = [
       { href: "/learn", label: msg("Semua mapel") },
       { href: "/learn/library", label: msg("Peta petualangan") },
       { href: "/learn/new", label: msg("Bikin petualangan") },
-      { href: "/exam/setup", label: msg("UjianKu klasik") },
+      { href: "/exam/setup", label: msg("Latihan ujian") },
     ],
   },
   {
@@ -394,10 +394,10 @@ export async function LandingPage() {
         </Reveal>
         <div className="min-w-0 flex-1">
           <h2 className="eh-title text-[36px]">{t("Mau langsung latihan ujian?")}</h2>
-          <p className="mt-1.5 text-[19px] text-[#4A4C66]">{t("Mode UjianKu klasik masih ada: pilihan ganda, esai, timer, dan pembahasan.")}</p>
+          <p className="mt-1.5 text-[19px] text-[#4A4C66]">{t("Latihan ujian dengan pilihan ganda, esai, timer, dan pembahasan.")}</p>
         </div>
         <Link href="/exam/setup" className="eh-btn eh-btn-white eh-btn-lg max-md:w-full">
-          {t("Buka UjianKu")}
+          {t("Mulai latihan")}
         </Link>
       </section>
 

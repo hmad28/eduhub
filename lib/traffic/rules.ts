@@ -22,7 +22,7 @@ const PAGES: [RegExp, string][] = [
   [/^\/learn\/classes$/, "Kelas"],
   [/^\/settings$/, "Profil"],
   [/^\/teacher(\/|$)/, "Studio guru"],
-  [/^\/(exam|dashboard)(\/|$)/, "UjianKu klasik"],
+  [/^\/(exam|dashboard)(\/|$)/, "Latihan ujian"],
 ];
 
 const SOURCES: [RegExp, string][] = [

@@ -9,7 +9,7 @@ import { findWeakConcepts } from "./weak-concepts";
 const LIST_LIMIT = 100;
 const REVIEWED_EXAMS = 10;
 
-/** Riwayat UjianKu milik satu pengguna. */
+/** Riwayat ujian milik satu pengguna. */
 export async function getExamHistory(userId: string): Promise<ExamHistoryDTO> {
   const [stats, rows, reviewed] = await Promise.all([
     getUserStats(userId, 1),

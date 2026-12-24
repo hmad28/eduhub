@@ -174,7 +174,7 @@ function People({ people, levels, largestClasses }: Pick<AdminOverviewDTO, "peop
     { label: t("Murid aktif 7 hari"), value: (data) => data.activeWeek, note: percent(t, people.activeWeek, people.students) },
     { label: t("Murid aktif hari ini"), value: (data) => data.activeToday, note: t("Belajar atau ujian") },
     { label: t("Belum pilih tingkat"), value: (data) => data.studentsWithoutGrade, note: percent(t, people.studentsWithoutGrade, people.students) },
-    { label: t("Ujian 7 hari"), value: (data) => data.examsWeek, note: t("Selesai dikerjakan di UjianKu") },
+    { label: t("Ujian 7 hari"), value: (data) => data.examsWeek, note: t("Selesai dikerjakan") },
   ];
   return (
     <section aria-labelledby="orang" className="flex flex-col gap-5">

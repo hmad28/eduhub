@@ -8,7 +8,7 @@ export async function generateMetadata() {
   const t = await getT();
   return constructMetadata({
     title: t("Masuk"),
-    description: t("Masuk ke EduHub untuk melanjutkan petualangan belajar dan latihan UjianKu"),
+    description: t("Masuk ke EduHub untuk melanjutkan petualangan belajar dan latihan ujian"),
     noIndex: true,
   });
 }

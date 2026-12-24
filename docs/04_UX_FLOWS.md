@@ -17,7 +17,7 @@
 | `/teacher/classes/[id]` | Progres kelas dan dunia terbit | Guru pemilik |
 | `/teacher/adventures/[id]/review` | Editor draft, referensi sumber, publikasi | Pemilik |
 | `/settings` | Profil, privasi, suara, pengurangan gerak | Wajib login |
-| `/exam/*`, `/dashboard` lama | Rute UjianKu klasik; tautkan dari Learn | Kebijakan lama |
+| `/exam/*`, `/dashboard` lama | Latihan ujian (dulu UjianKu klasik), tampilan EduHub; tautkan dari Learn | Kebijakan lama |
 
 Rute di atas bersifat konseptual, bukan klaim implementasi yang sudah ada. Jangan merusak tautan lama atau middleware rute. Jika memakai URL perjalanan bersama, sertakan ID konteks/penugasan secara eksplisit dan verifikasi keterkaitannya dengan versi yang dikunci serta keanggotaan pengguna. Jangan menebak konteks pribadi vs kelas yang ambigu.
 
@@ -25,7 +25,7 @@ Rute di atas bersifat konseptual, bukan klaim implementasi yang sudah ada. Janga
 
 | Layar | Tata letak / CTA utama | State kunci yang wajib ada |
 |---|---|---|
-| Landing | Hero dengan penjelajah original, pratinjau perjalanan singkat, penjelasan alur, CTA mulai belajar / masuk guru, tautan ke latihan klasik | Tidak wajib login untuk melihat ringkasan, fallback statis, fokus keyboard terlihat |
+| Landing | Hero dengan penjelajah original, pratinjau perjalanan singkat, penjelasan alur, CTA mulai belajar / masuk guru, tautan ke Latihan ujian | Tidak wajib login untuk melihat ringkasan, fallback statis, fokus keyboard terlihat |
 | Beranda Learn | Kartu hero Lanjutkan Petualangan, ringkasan XP/streak ringkas, daftar perjalanan pribadi/kelas, tombol buat cepat; nav Petualangan, Pustaka, Kelas, Profil | State kosong pelajar baru dengan contoh; lanjut dari progres nyata; tidak wajib gabung kelas |
 | Buat petualangan | Langkah 1 sumber (topik/file/materi hasil ekstraksi milik sendiri); langkah 2 jenjang/bahasa; langkah 3 pratinjau & info kuota gratis | Format tak didukung, gagal ekstraksi, kuota habis, batal/kembali, cegah klik ganda |
 | Status generate | Maskot ramah + tahapan status aktual, tahap perkiraan nyata (bukan persen/waktu palsu), bisa ditinggal dan kembali | queued, running, validating, error bisa diulang, gagal terminal, ready |
@@ -37,7 +37,7 @@ Rute di atas bersifat konseptual, bukan klaim implementasi yang sudah ada. Janga
 | Beranda Guru | Studio bersih, tombol utama Buat Petualangan, kartu kelas, draft menunggu tinjauan | Belum ada kelas, belum ada draft, atur undangan, error generate |
 | Tinjauan Guru | Layar belah sumber/topik dan pratinjau; tab di mobile; edit soal & penjelasan, dialog publikasi | Revisi usang, kunci tidak valid, belum punya kelas, konfirmasi revisi persis yang ditinjau |
 | Dashboard Kelas | Judul kelas, rotasi kode gabung, daftar penugasan, angka penyelesaian, agregasi topik & status siswa | Belum ada siswa, belum ada percobaan, publikasi diarsipkan, bukti belum cukup |
-| Profil / Pengaturan | Preferensi gerak/suara, opsi hapus data pribadi, tautan latihan klasik | Konfirmasi hapus, pemberitahuan retensi, sukses/error; nol notifikasi menghukum |
+| Profil / Pengaturan | Preferensi gerak/suara, opsi hapus data pribadi, tautan Latihan ujian | Konfirmasi hapus, pemberitahuan retensi, sukses/error; nol notifikasi menghukum |
 
 ### Navigasi Siswa
 Desktop memakai sidebar ringkas (Petualangan, Pustaka, Kelas, Profil) ditambah ringkasan XP/streak dan pengaturan di atas. Mobile memakai bottom nav untuk 4 menu inti yang sama; saat masuk Player, sembunyikan navigasi utama agar fokus. Hindari merender kedua nav bersamaan dalam urutan Tab. Latihan UjianKu klasik tersedia di Pustaka dan tombol cepat yang terlihat jelas, tidak disembunyikan. Workspace guru memakai header/navigasi netral tersendiri: Beranda, Petualangan, Kelas — tanpa XP gamifikasi palsu untuk guru.

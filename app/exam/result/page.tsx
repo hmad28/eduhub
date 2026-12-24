@@ -1,381 +1,301 @@
-// app/exam/result/page.tsx - Full updated file
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import Link from "next/link";
-import {
-  ArrowLeft,
-  FileText,
-  PenLine,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ExamResult } from "@/types/result";
-import { ScoreCard } from "@/components/result/ScoreCard";
-import { StatisticsCard } from "@/components/result/StatisticsCard";
-import { PembahasanPG } from "@/components/result/PembahasanPG";
-import { PembahasanEssay } from "@/components/result/PembahasanEssay";
-import { LearningRecommendations } from "@/components/result/LearningRecommendations";
-import { ResultActions } from "@/components/result/ResultActions";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { ArrowLeft, Printer, Share2 } from "lucide-react";
+import { Burst } from "@/components/eduhub/Confetti";
+import { FullScreen } from "@/components/eduhub/FullScreen";
+import { Logo } from "@/components/eduhub/Logo";
+import { Reveal } from "@/components/eduhub/Reveal";
+import { Fox, FormError, Segmented } from "@/components/eduhub/ui";
+import { ReviewEssay, ReviewPG } from "@/components/exam/ReviewItem";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { useCountUp } from "@/hooks/eduhub/useCountUp";
+import { EXAM_CONFIG } from "@/lib/constants";
 import { localeTag } from "@/lib/i18n/dates";
+import { SITE_URL } from "@/lib/site";
+import type { ExamResult } from "@/types/result";
 
-type TabType = "overview" | "pg" | "essay";
+type Kind = "pg" | "essay";
+type Filter = "all" | "wrong" | "right";
+
+const RING = 2 * Math.PI * 54;
+
+function ScoreRing({ score, passed }: { score: number; passed: boolean }) {
+  const t = useT();
+  const shown = Math.min(score, useCountUp(score));
+  return (
+    <div className="relative w-[clamp(150px,40vw,196px)] flex-none">
+      <svg aria-hidden="true" viewBox="0 0 128 128" className="block w-full -rotate-90">
+        <circle cx="64" cy="64" r="54" fill="#fff" stroke="#24243A" strokeWidth="19" />
+        <circle cx="64" cy="64" r="54" fill="none" stroke="#DCD4FB" strokeWidth="14" />
+        <circle
+          cx="64"
+          cy="64"
+          r="54"
+          fill="none"
+          stroke={passed ? "#3CCB82" : "#F8B83E"}
+          strokeWidth="14"
+          strokeLinecap={shown ? "round" : "butt"}
+          strokeDasharray={`${(shown / 100) * RING} ${RING}`}
+          className="transition-[stroke-dasharray] duration-200"
+        />
+      </svg>
+      <p className="absolute inset-0 flex flex-col items-center justify-center text-[#24243A]">
+        <span className="sr-only">{t("Nilaimu {score} dari 100", { score })}</span>
+        <span aria-hidden="true" className="eh-title text-[clamp(48px,13vw,66px)] !leading-none">
+          {shown}
+        </span>
+        <span aria-hidden="true" className="text-base text-[#4A4C66]">
+          {t("dari 100")}
+        </span>
+      </p>
+    </div>
+  );
+}
 
 export default function ExamResultPage() {
   const t = useT();
   const router = useRouter();
+  const { status } = useSession();
   const [result, setResult] = useState<ExamResult | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabType>("overview");
-  const [expandAllPG, setExpandAllPG] = useState(false);
-  const [expandAllEssay, setExpandAllEssay] = useState(false);
+  const [kind, setKind] = useState<Kind>("pg");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
 
-  // A fresh submit is in sessionStorage; a past result is fetched by ?id= from the dashboard.
+  // Hasil yang baru dikumpulkan ada di sessionStorage; hasil lama diambil lewat ?id= dari riwayat.
   useEffect(() => {
     let active = true;
     const id = new URLSearchParams(window.location.search).get("id");
-
-    if (id) {
-      fetch(`/api/results/${encodeURIComponent(id)}`)
-        .then(async (res) => {
-          if (!res.ok) throw new Error("not found");
-          const data = (await res.json()).data;
-          if (!active) return;
-          setResult(data);
-          setIsLoaded(true);
-        })
-        .catch(() => {
-          if (active) router.replace("/settings?tab=ujian");
-        });
-      return () => {
-        active = false;
-      };
-    }
-
-    Promise.resolve().then(() => {
-      if (!active) return;
-      const resultStr = sessionStorage.getItem("examResult");
-      if (!resultStr) {
-        router.replace("/exam/setup");
-        return;
-      }
-
-      try {
-        setResult(JSON.parse(resultStr));
-        setIsLoaded(true);
-      } catch {
-        router.replace("/exam/setup");
-      }
-    });
-
+    const load = async () => {
+      if (!id) return JSON.parse(sessionStorage.getItem("examResult") || "null") as ExamResult | null;
+      const response = await fetch(`/api/results/${encodeURIComponent(id)}`);
+      return response.ok ? ((await response.json()).data as ExamResult) : null;
+    };
+    load()
+      .catch(() => null)
+      .then((data) => {
+        if (!active) return;
+        if (!data) return router.replace(id ? "/settings?tab=ujian" : "/exam/setup");
+        setResult(data);
+        if (!data.examData.pilihanGanda.length) setKind("essay");
+      });
     return () => {
       active = false;
     };
   }, [router]);
 
-  // A submitted exam is locked, so a retry starts a new attempt with the same questions.
-  const handleRetry = async () => {
-    if (!result?.examId) {
-      router.push("/exam/setup");
-      return;
-    }
+  if (!result) return <FullScreen role="status" mood="read" title={t("Membuka hasil")} />;
+
+  const { examData, penilaian, pembahasan } = result;
+  const { ringkasan } = penilaian;
+  const { metadata } = examData;
+  const score = Math.round(ringkasan.nilaiTotal);
+  const passed = ringkasan.status === "LULUS";
+  const totalPG = examData.pilihanGanda.length;
+  const totalEssay = examData.essay.length;
+  const subject = t(metadata.mataPelajaran);
+
+  const rows =
+    kind === "essay"
+      ? examData.essay.map((soal, index) => ({ key: `essay-${soal.nomor}`, index }))
+      : examData.pilihanGanda
+          .map((soal, index) => ({ key: `pg-${soal.nomor}`, index, right: penilaian.pilihanGanda[index]?.benar ?? false }))
+          .filter((row) => filter === "all" || row.right === (filter === "right"));
+  const allOpen = rows.length > 0 && rows.every((row) => open.has(row.key));
+  const setRow = (key: string, value: boolean) =>
+    setOpen((old) => {
+      if (old.has(key) === value) return old;
+      const next = new Set(old);
+      if (value) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+
+  const facts = [
+    ...(totalPG ? [{ label: t("pilihan ganda tepat"), value: `${ringkasan.benarPG}/${totalPG}`, tone: "text-[#167A4B]" }] : []),
+    ...(totalEssay ? [{ label: t("rata-rata esai"), value: String(Math.round(ringkasan.nilaiEssay)), tone: "text-[#4830A9]" }] : []),
+    { label: t("nilai lulus"), value: String(EXAM_CONFIG.PASSING_GRADE), tone: "text-[#8B530C]" },
+  ];
+
+  // Ujian yang sudah dikumpulkan terkunci, jadi mengulang membuat percobaan baru dengan soal yang sama.
+  async function retry() {
+    if (!result) return;
+    setBusy(true);
+    setError("");
     try {
-      const res = await fetch(`/api/exams/${result.examId}/retake`, { method: "POST" });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error);
+      const response = await fetch(`/api/exams/${result.examId}/retake`, { method: "POST" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error);
       sessionStorage.setItem("examData", JSON.stringify(body.data));
       sessionStorage.removeItem("examResult");
       sessionStorage.removeItem("examAnswers");
       router.push("/exam/start");
-    } catch (e) {
-      console.error("Retake error:", e);
-      router.push("/exam/setup");
+    } catch (failure) {
+      setError(failure instanceof Error && failure.message ? t(failure.message) : t("Belum bisa diulang. Coba lagi."));
+      setBusy(false);
     }
-  };
-
-  if (!isLoaded || !result) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="loading-spinner w-8 h-8 text-primary-600" />
-      </div>
-    );
   }
 
-  const { penilaian, pembahasan, examData, jawabanUser } = result;
-  const { ringkasan } = penilaian;
-  
-  const totalPG = examData.pilihanGanda.length;
-  const totalEssay = examData.essay.length;
+  async function share() {
+    const text = t("Aku dapat nilai {score} di latihan ujian {subject} di EduHub.", { score, subject });
+    try {
+      if (navigator.share) return await navigator.share({ text, url: SITE_URL });
+      await navigator.clipboard.writeText(`${text} ${SITE_URL}`);
+      setNote(t("Teksnya sudah disalin. Tinggal tempel."));
+    } catch {
+      // Jendela berbagi ditutup.
+    }
+  }
+
+  function print() {
+    setOpen(new Set(rows.map((row) => row.key)));
+    setTimeout(() => window.print(), 100);
+  }
+
+  const back = status === "authenticated" ? { href: "/settings?tab=ujian", label: t("Riwayat ujian") } : { href: "/exam/setup", label: t("Latihan ujian") };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-lg border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-16 gap-20">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              <span className="hidden sm:inline">{t("Kembali")}</span>
+    <div className="eh min-h-dvh bg-white pb-16">
+      <section className="relative overflow-hidden bg-[#6346D9] text-white print:bg-white print:text-[#24243A]">
+        <Image src="/eduhub/finish-sky.svg" alt="" width={1280} height={820} unoptimized className="absolute inset-0 h-full w-full object-cover print:hidden" />
+        <div className="relative mx-auto max-w-[980px] px-5 pb-[76px] pt-4 md:px-7">
+          <div className="flex items-center justify-between gap-4 print:hidden">
+            <Link href={back.href} className="eh-up inline-flex min-h-11 items-center gap-1.5 font-extrabold">
+              <ArrowLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
+              {back.label}
             </Link>
-
-            <div className="flex items-center gap-2 w-full justify-center">
-              <span className="font-bold gradient-text flex items-center gap-2">{t("Hasil")} 
-                <Image
-                  src="/images/17.png"
-                  alt={t("Logo Ujian Digital AI")}
-                  width={100}
-                  height={10}
-                />
-              </span>
+            {status === "unauthenticated" ? (
+              <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center">
+                <Logo size={32} tone="onDark" />
+              </Link>
+            ) : null}
+          </div>
+          <div data-scene className="mt-5 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+            <div className="flex items-end">
+              <Reveal now from="pop" className="relative z-10">
+                <ScoreRing score={score} passed={passed} />
+              </Reveal>
+              <div className="relative -ml-5 w-[clamp(96px,26vw,136px)] flex-none print:hidden">
+                {passed ? <Burst /> : null}
+                <Reveal now from="drop" delay={0.3}>
+                  <Fox mood={passed ? "celebrate" : "encourage"} />
+                </Reveal>
+              </div>
             </div>
-
-            <div className="w-20" />
+            <div className="min-w-0 flex-[1_1_320px] max-md:text-center">
+              <h1 className="eh-title text-[clamp(38px,6vw,56px)] !leading-[1.02]">{passed ? t("Lulus, mantap!") : t("Belum lulus, yuk ulang")}</h1>
+              <p className="mt-2 text-balance text-[19px]">
+                {t("{subject}, kelas {grade}, semester {semester}", { subject, grade: metadata.kelas, semester: metadata.semester })}
+              </p>
+              <p className="text-[#E2DBFF] print:text-inherit">
+                {new Date(metadata.tanggalGenerate).toLocaleDateString(localeTag(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3.5 max-md:justify-center print:hidden">
+                <button type="button" disabled={busy} onClick={() => void retry()} className="eh-btn eh-btn-gold max-sm:w-full">
+                  {busy ? t("Menyiapkan soal") : t("Ulangi ujian ini")}
+                </button>
+                <Link href="/exam/setup" className="eh-btn eh-btn-white max-sm:w-full">
+                  {t("Ujian baru")}
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
-      </header>
+      </section>
 
-      {/* Tab Navigation */}
-      <div className="sticky top-16 z-30 bg-white border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex gap-1 py-2 overflow-x-auto">
-            {[
-              { id: "overview" as TabType, label: t("Ringkasan"), icon: null },
-              { id: "pg" as TabType, label: t("Pilihan Ganda"), icon: FileText },
-              { id: "essay" as TabType, label: t("Essay"), icon: PenLine },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-all",
-                  activeTab === tab.id
-                    ? "bg-primary-100 text-primary-700"
-                    : "text-gray-500 hover:bg-gray-100"
-                )}
-              >
-                {tab.icon && <tab.icon className="w-4 h-4" />}
-                {tab.label}
+      <div className="relative mx-auto max-w-[980px] px-5 md:px-7">
+        <dl className="-mt-10 flex divide-x-[2.5px] divide-[#ECEDF5] rounded-3xl border-[2.5px] border-[#24243A] bg-white shadow-[0_6px_0_#24243A] print:mt-0 print:shadow-none">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex min-w-0 flex-1 flex-col-reverse justify-end px-2 py-4 text-center">
+              <dt className="text-base leading-tight text-[#4A4C66]">{fact.label}</dt>
+              <dd className={`eh-title text-[clamp(26px,7.5vw,38px)] !leading-none ${fact.tone}`}>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <FormError>{error}</FormError>
+
+        <div className="mt-11 flex flex-wrap items-start gap-x-14 gap-y-11">
+          <section aria-labelledby="pembahasan" className="min-w-0 flex-[999_1_520px]">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <h2 id="pembahasan" className="eh-title text-[31px]">
+                {t("Pembahasan")}
+              </h2>
+              <button type="button" onClick={() => setOpen(allOpen ? new Set() : new Set(rows.map((row) => row.key)))} disabled={!rows.length} className="eh-link min-h-11 cursor-pointer print:hidden">
+                {allOpen ? t("Tutup semua") : t("Buka semua")}
               </button>
-            ))}
-          </div>
+            </div>
+            <div className="mb-3 mt-3 flex flex-wrap gap-3 print:hidden">
+              {totalPG && totalEssay ? (
+                <Segmented
+                  label={t("Bentuk soal")}
+                  value={kind}
+                  onChange={setKind}
+                  options={[
+                    { value: "pg", label: t("Pilihan ganda") },
+                    { value: "essay", label: t("Esai") },
+                  ]}
+                />
+              ) : null}
+              {kind === "pg" ? (
+                <Segmented
+                  label={t("Saring jawaban")}
+                  value={filter}
+                  onChange={setFilter}
+                  options={[
+                    { value: "all", label: t("Semua") },
+                    { value: "wrong", label: t("Salah") },
+                    { value: "right", label: t("Benar") },
+                  ]}
+                />
+              ) : null}
+            </div>
+            {rows.length ? (
+              rows.map((row) => {
+                const props = { result, index: row.index, open: open.has(row.key), onToggle: (value: boolean) => setRow(row.key, value) };
+                return kind === "pg" ? <ReviewPG key={row.key} {...props} /> : <ReviewEssay key={row.key} {...props} />;
+              })
+            ) : (
+              <p className="py-8 text-[#4A4C66]">{filter === "wrong" ? t("Nggak ada yang salah. Keren!") : t("Belum ada yang tepat di sini. Baca pembahasannya, terus coba lagi.")}</p>
+            )}
+          </section>
+
+          <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-9">
+            {pembahasan.saranBelajar?.length ? (
+              <section className="rounded-3xl bg-[#FFF1D8] px-6 py-5">
+                <h2 className="eh-title text-[25px]">{t("Yang perlu kamu ulang")}</h2>
+                <ul className="mt-2 flex flex-col gap-2.5 text-[#3A3B57]">
+                  {pembahasan.saranBelajar.map((saran) => (
+                    <li key={saran} className="border-t-2 border-[#F3DDB3] pt-2.5 first:border-0 first:pt-0">
+                      {saran}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            <section className="flex flex-col gap-3 print:hidden">
+              <button type="button" onClick={() => void share()} className="eh-btn eh-btn-white w-full">
+                <Share2 aria-hidden="true" className="h-5 w-5" strokeWidth={2.8} />
+                {t("Bagikan nilai")}
+              </button>
+              <button type="button" onClick={print} className="eh-btn eh-btn-white w-full">
+                <Printer aria-hidden="true" className="h-5 w-5" strokeWidth={2.8} />
+                {t("Cetak pembahasan")}
+              </button>
+              <p role="status" className="text-center text-base text-[#4A4C66]">
+                {note}
+              </p>
+            </section>
+            <p className="text-base text-[#4A4C66]">{t("Soal, nilai esai, dan pembahasannya dibuat AI. Kalau ada yang aneh, cek lagi ke buku atau gurumu.")}</p>
+          </aside>
         </div>
       </div>
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        {/* Overview Tab */}
-        {activeTab === "overview" && (
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Left Column - Score & Stats */}
-            <div className="lg:col-span-2 space-y-6">
-              <ScoreCard
-                ringkasan={ringkasan}
-                mataPelajaran={t(examData.metadata.mataPelajaran)}
-                jenjang={examData.metadata.jenjang}
-                kelas={examData.metadata.kelas}
-                totalPG={totalPG}
-                totalEssay={totalEssay}
-              />
-
-              <StatisticsCard
-                benarPG={ringkasan.benarPG}
-                salahPG={ringkasan.salahPG}
-                totalPG={totalPG}
-                essayScores={penilaian.essay.map((e) => e.nilai)}
-              />
-
-              <LearningRecommendations
-                saranBelajar={pembahasan.saranBelajar || []}
-              />
-            </div>
-
-            {/* Right Column - Actions */}
-            <div className="space-y-6">
-              <ResultActions onRetry={handleRetry} />
-
-              {/* Quick Summary */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="card p-6"
-              >
-                <h3 className="font-bold text-gray-900 mb-4">
-                  {t("Info Ujian")}
-                </h3>
-                <div className="space-y-3">
-                  <div className="text-center">
-                    <p className="text-sm text-gray-500">{t("Tanggal Ujian")}</p>
-                    <p className="font-medium text-gray-900">
-                      {new Date(
-                        examData.metadata.tanggalGenerate
-                      ).toLocaleDateString(localeTag(), {
-                        weekday: "long",
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </p>
-                  </div>
-                  <div className="text-center pt-3 border-t border-gray-100">
-                    <p className="text-sm text-gray-500">{t("Jumlah Soal")}</p>
-                    <p className="font-medium text-gray-900">
-                      {t("{totalPG} PG + {totalEssay} Essay", { totalPG, totalEssay })}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        )}
-
-        {/* Pilihan Ganda Tab */}
-        {activeTab === "pg" && (
-          <div className="max-w-4xl mx-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-display text-2xl text-gray-900">
-                  {t("Pembahasan Pilihan Ganda")}
-                </h2>
-                <p className="text-gray-500">
-                  {t("{benarPG} benar dari {totalPG} soal", { benarPG: ringkasan.benarPG, totalPG })}
-                </p>
-              </div>
-              <button
-                onClick={() => setExpandAllPG(!expandAllPG)}
-                className="btn-secondary py-2 px-4 text-sm"
-              >
-                {expandAllPG ? (
-                  <>
-                    <ChevronUp className="w-4 h-4" />
-                    {t("Tutup Semua")}
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="w-4 h-4" />
-                    {t("Buka Semua")}
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Filter Buttons */}
-            <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-              {[t("Semua"), t("Dijawab benar"), t("Dijawab salah")].map((filter) => (
-                <button
-                  key={filter}
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors whitespace-nowrap"
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
-
-            {/* Questions List */}
-            <div className="space-y-4">
-              {examData.pilihanGanda.map((soal, index) => {
-                const hasil = penilaian.pilihanGanda[index];
-                const pembahasanData = pembahasan.pilihanGanda[index];
-
-                return (
-                  <PembahasanPG
-                    key={soal.nomor}
-                    nomor={soal.nomor}
-                    pertanyaan={soal.pertanyaan}
-                    opsi={soal.opsi}
-                    jawabanUser={jawabanUser.pilihanGanda[soal.nomor] || null}
-                    jawabanBenar={soal.jawabanBenar}
-                    benar={hasil?.benar || false}
-                    pembahasan={pembahasanData?.pembahasan || ""}
-                    konsepTerkait={pembahasanData?.konsepTerkait || ""}
-                    tips={pembahasanData?.tips || ""}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Essay Tab */}
-        {activeTab === "essay" && (
-          <div className="max-w-4xl mx-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-display text-2xl text-gray-900">
-                  {t("Pembahasan Essay")}
-                </h2>
-                <p className="text-gray-500">
-                  {t("Rata-rata nilai: {nilaiEssay}%", { nilaiEssay: Math.round(ringkasan.nilaiEssay) })}
-                </p>
-              </div>
-              <button
-                onClick={() => setExpandAllEssay(!expandAllEssay)}
-                className="btn-secondary py-2 px-4 text-sm"
-              >
-                {expandAllEssay ? (
-                  <>
-                    <ChevronUp className="w-4 h-4" />
-                    {t("Tutup Semua")}
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="w-4 h-4" />
-                    {t("Buka Semua")}
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Questions List */}
-            <div className="space-y-4">
-              {examData.essay.map((soal, index) => {
-                const hasil = penilaian.essay[index];
-                const pembahasanData = pembahasan.essay[index];
-
-                return (
-                  <PembahasanEssay
-                    key={soal.nomor}
-                    nomor={soal.nomor}
-                    nomorUrut={totalPG + index + 1} 
-                    pertanyaan={soal.pertanyaan}
-                    jawabanUser={jawabanUser.essay[soal.nomor] || ""}
-                    nilai={hasil?.nilai || 0}
-                    feedback={hasil?.feedback || ""}
-                    pembahasan={pembahasanData?.pembahasan || ""}
-                    contohJawabanIdeal={
-                      pembahasanData?.contohJawabanIdeal || soal.kunciJawaban || ""
-                    }
-                    konsepTerkait={pembahasanData?.konsepTerkait || ""}
-                    konsepBenar={hasil?.konsepBenar || []}
-                    konsepKurang={hasil?.konsepKurang || []}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </main>
-
-      {/* Footer */}
-      <footer className="py-8 border-t border-gray-100 mt-12 no-print">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-gray-500 text-sm">
-            {t("Hasil ujian ini digenerate dan dinilai oleh AI.")}
-            <br />
-            {t("Gunakan sebagai referensi belajar dan terus tingkatkan kemampuanmu!")}
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

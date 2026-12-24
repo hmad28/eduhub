@@ -10,7 +10,7 @@ test("nama halaman tidak pernah memuat ID atau isi alamat", () => {
   assert.equal(pageLabel("/learn/adventures/55555555-5555-4555-8555-555555555555"), "Peta petualangan");
   assert.equal(pageLabel("/learn/adventures/abc/play/def"), "Latihan");
   assert.equal(pageLabel("/learn/subjects/ipa"), "Bab");
-  assert.equal(pageLabel("/exam/start"), "UjianKu klasik");
+  assert.equal(pageLabel("/exam/start"), "Latihan ujian");
   assert.equal(pageLabel("/nama@contoh.id"), "Lainnya");
 });
 

@@ -14,7 +14,7 @@ import type {
   SubmittedAnswerDTO,
 } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
-import { useReducedMotionPref } from "@/hooks/eduhub/useReducedMotionPref";
+import { useCountUp } from "@/hooks/eduhub/useCountUp";
 import { api, failureMessage, newRequestId, useApi } from "./api";
 import { readLocalPreferences } from "./client-api";
 import { RecoveryButton, recoveryText } from "./JourneyMapClient";
@@ -389,18 +389,6 @@ function Result({
       </div>
     </main>
   );
-}
-
-/** Angka naik dari nol sampai nilainya. Langsung penuh saat gerak dikurangi. */
-function useCountUp(goal: number): number {
-  const reduced = useReducedMotionPref();
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (reduced || value >= goal) return;
-    const timer = setTimeout(() => setValue(value + Math.ceil(goal / 12)), value ? 75 : 900);
-    return () => clearTimeout(timer);
-  }, [goal, reduced, value]);
-  return reduced ? goal : Math.min(goal, value);
 }
 
 function Player({ session, mapHref, onRepeat }: { session: ActivitySessionDTO; mapHref: string; onRepeat: () => void }) {

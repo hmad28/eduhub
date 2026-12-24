@@ -5,13 +5,13 @@ import { SITE_URL } from "./site";
 const siteConfig = {
   name: "EduHub",
   description:
-    "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan mode latihan UjianKu klasik.",
+    "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan latihan ujian.",
   url: SITE_URL,
   ogImage: `${SITE_URL}/og.png`,
   creator: "EduHub Team",
   keywords: [
     "EduHub",
-    "UjianKu",
+    "latihan ujian",
     "belajar interaktif",
     "ujian online",
     "pendidikan",

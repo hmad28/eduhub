@@ -82,7 +82,7 @@ export function AppShell({
       <a href="#isi" className="eh-btn eh-btn-white fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
         {t("Lewati navigasi")}
       </a>
-      <aside className="sticky top-0 hidden h-dvh w-[236px] flex-none flex-col gap-2 overflow-y-auto border-r-[2.5px] border-[#ECEDF5] px-[18px] py-[26px] md:flex">
+      <aside className="print:!hidden sticky top-0 hidden h-dvh w-[236px] flex-none flex-col gap-2 overflow-y-auto border-r-[2.5px] border-[#ECEDF5] px-[18px] py-[26px] md:flex">
         <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="mb-4 self-start rounded-xl px-3">
           <Logo size={38} />
         </Link>
@@ -92,13 +92,13 @@ export function AppShell({
           ))}
         </nav>
         <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] flex-none bg-[#ECEDF5]" />
-        <SideLink href="/exam/setup" label={msg("UjianKu klasik")} icon={FileText} active={pathname.startsWith("/exam")} />
+        <SideLink href="/exam/setup" label={msg("Latihan ujian")} icon={FileText} active={pathname.startsWith("/exam")} />
         {isTeacher ? <SideLink href="/teacher" label={msg("Studio guru")} icon={School} /> : null}
         {isSuperadmin ? <SideLink href="/admin" label={msg("Superadmin")} icon={ChartColumn} /> : null}
       </aside>
 
       <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 rounded-b-3xl bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(36,36,58,0.1)] md:hidden">
+        <header className="print:!hidden sticky top-0 z-20 flex items-center justify-between gap-2 rounded-b-3xl bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(36,36,58,0.1)] md:hidden">
           <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="flex min-h-11 items-center rounded-xl">
             <Logo size={30} />
           </Link>
@@ -111,7 +111,7 @@ export function AppShell({
 
       <nav
         aria-label={t("Navigasi bawah")}
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t-[2.5px] border-[#DADBEA] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="print:!hidden fixed inset-x-0 bottom-0 z-30 flex border-t-[2.5px] border-[#DADBEA] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link

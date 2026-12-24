@@ -35,7 +35,9 @@
 | Profil | [profil](desain/profil.webp), [HP](desain/profil-hp.webp) | `/settings` | `SettingsClient.tsx` |
 | Riwayat ujian | [riwayat](desain/riwayat.webp), [HP](desain/riwayat-hp.webp) | `/settings?tab=ujian` | `ExamHistory.tsx` |
 | Pengaturan | [pengaturan](desain/pengaturan.webp), [HP](desain/pengaturan-hp.webp) | `/settings?tab=pengaturan` | `SettingsClient.tsx` |
-| Atur ujian klasik | [klasik](desain/klasik.webp), [HP](desain/klasik-hp.webp) | `/exam/setup` | `app/exam/setup/page.tsx` |
+| Pilih ujian | [klasik](desain/klasik.webp), [HP](desain/klasik-hp.webp) | `/exam/setup` | `app/exam/setup/page.tsx` |
+| Mengerjakan ujian | [ujian](desain/ujian.webp), [HP](desain/ujian-hp.webp) | `/exam/start` | `app/exam/start/page.tsx`, `components/exam/**` |
+| Hasil ujian | [hasil-ujian](desain/hasil-ujian.webp), [HP](desain/hasil-ujian-hp.webp) | `/exam/result` | `app/exam/result/page.tsx`, `components/exam/ReviewItem.tsx` |
 | Studio guru | [studio](desain/studio.webp), [HP](desain/studio-hp.webp) | `/teacher`, `/teacher/classes/[id]`, `/teacher/adventures/[id]/review` | `components/eduhub/teacher/**` |
 | Superadmin | [admin](desain/admin.webp), [HP](desain/admin-hp.webp) | `/admin` | `components/eduhub/admin/AdminDashboard.tsx` |
 | Logo | [logo](desain/logo.webp) | Semua halaman | `components/eduhub/Logo.tsx` |
@@ -68,7 +70,7 @@ Aplikasi jalan dalam bahasa Indonesia dan Inggris. Aturannya:
 2. Tambahkan terjemahannya di `lib/i18n/en.ts`. Kuncinya teks Indonesia yang sama persis. `tests/i18n.test.ts` gagal kalau ada yang kelewat.
 3. Isian memakai `{nama}`. Bentuk jamak Inggris ditulis `{n|stop|stops}`.
 4. Pesan galat API ditulis dalam bahasa Indonesia dan diterjemahkan di klien, jadi pesannya juga harus ada di `en.ts`.
-5. Isi pelajaran tidak diterjemahkan. Petualangan baru disusun dalam bahasa yang sedang dipakai, sedangkan soal UjianKu klasik tetap berbahasa Indonesia.
+5. Isi pelajaran tidak diterjemahkan. Petualangan baru disusun dalam bahasa yang sedang dipakai, sedangkan soal Latihan ujian tetap berbahasa Indonesia.
 
 Bahasa dipilih dari kue `LanguageSwitch`, lalu bahasa peramban. `/en` dan `/id` menyetel bahasanya langsung.
 

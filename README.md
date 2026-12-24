@@ -46,7 +46,7 @@ Catatan statis sering terasa berat untuk dimulai, nilai ujian mentah jarang memb
 | **Mode Kelas (Classroom)** | Gabung kelas guru menggunakan kode undangan yang di-hash | Guru meninjau/mengedit revisi draft persis sebelum terbit permanen | Progres dan denominator nyata tingkat kelas hanya terlihat oleh guru pemilik kelas |
 
 **Batas Produk Utama:**
-- Rute latihan klasik UjianKu (`/exam/*`, `/dashboard`) tetap berjalan dengan tenggat waktu server, kunci jawaban tersembunyi, dan penguncian submit tunggal.
+- Rute Latihan ujian (dulu UjianKu klasik, `/exam/*`, `/dashboard`) tetap berjalan dengan tenggat waktu server, kunci jawaban tersembunyi, dan penguncian submit tunggal.
 - JSON terstruktur dari AI divalidasi dengan skema ketat dan dirender lewat komponen React/SVG deterministik, bukan HTML mentah atau kode buatan AI.
 - Latihan bersifat rendah risiko (*low-stakes*): jawaban salah tidak pernah mengunci progres belajar, XP tidak pernah ditampilkan sebagai nilai rapor resmi, dan tidak ada nyawa berbayar atau streak yang menghukum.
 

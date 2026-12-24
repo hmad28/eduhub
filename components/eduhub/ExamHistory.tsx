@@ -193,7 +193,7 @@ function History({ data }: { data: ExamHistoryDTO }) {
   );
 }
 
-/** Riwayat UjianKu di profil: hanya terlihat oleh pemilik akun. */
+/** Riwayat ujian di profil: hanya terlihat oleh pemilik akun. */
 export function ExamHistory() {
   const t = useT();
   const history = useApi<ExamHistoryDTO>("/me/exams");
@@ -212,7 +212,7 @@ export function ExamHistory() {
               </Link>
             }
           >
-            {t("Habis ngerjain UjianKu, nilai dan bagian yang perlu diulang muncul di sini.")}
+            {t("Habis latihan ujian, nilai dan bagian yang perlu diulang muncul di sini.")}
           </StateMessage>
         )
       }

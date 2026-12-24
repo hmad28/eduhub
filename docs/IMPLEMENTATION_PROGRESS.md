@@ -433,3 +433,13 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
    - `LandingHeader`: `Escape` menutup menu mobile dan mengembalikan fokus ke tombol hamburger.
    - `ClassChat`: live region `role="status" aria-live="polite"` ter-mount permanen untuk mengumumkan `"Pesan baru"`.
 3. **Verifikasi:** `typecheck` (`0`), `lint` (`0`), `npm test` (`73/73`), `build` (`28/28`), plus bukti `10/10` live headless Chrome rute publik dan inspeksi bundle CSS produksi.
+
+---
+
+## Latihan ujian versi EduHub (`🟠 MENUNGGU CEK HAMMAD`)
+
+- **Tanggal:** 2026-12-24, atas permintaan Hammad
+- **Mengerjakan:** satu soal per layar, lembar nomor soal, tanda soal, dialog kumpulkan dan keluar, serta tombol lanjutkan di halaman pilih ujian.
+- **Hasil:** nilai, saran, pembahasan yang bisa disaring dan dibuka semua, bagikan nilai, dan cetak.
+- **Dibuang:** `components/result/**`, `components/ui/**`, `public/images/**`, dan gaya UjianKu lama di `app/globals.css`.
+- **Verifikasi:** typecheck, lint, `npm test` (73/73), build, dan alur ujian di 1280, 390, dan 360 px termasuk gagal kirim dan waktu habis. API pembuat soal dan penilaian ditiru saat dites.

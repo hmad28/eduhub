@@ -10,9 +10,9 @@ interface ExamState {
   examData: PublicExam | null;
   jawabanPG: JawabanPG;
   jawabanEssay: JawabanEssay;
-  currentSection: "pg" | "essay";
+  /** Soal yang ditandai untuk dicek lagi, berupa kunci seperti "pg-3" atau "essay-1". */
+  ditandai: string[];
   isSubmitting: boolean;
-  isSubmitted: boolean;
 }
 
 export class SubmitError extends Error {
@@ -24,14 +24,25 @@ export class SubmitError extends Error {
 const STORAGE_KEY = "examAnswers";
 const EXAM_DATA_KEY = "examData";
 
+/** Ujian yang belum dikumpulkan dan waktunya masih ada, supaya bisa dilanjutkan dari halaman pilih ujian. */
+export function readOngoingExam(): PublicExam | null {
+  try {
+    const exam: PublicExam | null = JSON.parse(sessionStorage.getItem(EXAM_DATA_KEY) || "null");
+    const result = JSON.parse(sessionStorage.getItem("examResult") || "null");
+    if (!exam?.examId || new Date(exam.expiresAt).getTime() <= Date.now() || result?.examId === exam.examId) return null;
+    return exam;
+  } catch {
+    return null;
+  }
+}
+
 export function useExamStore() {
   const [state, setState] = useState<ExamState>({
     examData: null,
     jawabanPG: {},
     jawabanEssay: {},
-    currentSection: "pg",
+    ditandai: [],
     isSubmitting: false,
-    isSubmitted: false,
   });
 
   const loadExam = useCallback((): boolean => {
@@ -44,11 +55,13 @@ export function useExamStore() {
 
       let jawabanPG: JawabanPG = {};
       let jawabanEssay: JawabanEssay = {};
+      let ditandai: string[] = [];
       try {
         const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
         if (saved?.examId === examData.examId) {
           jawabanPG = saved.jawabanPG || {};
           jawabanEssay = saved.jawabanEssay || {};
+          ditandai = Array.isArray(saved.ditandai) ? saved.ditandai : [];
         } else if (saved) {
           sessionStorage.removeItem(STORAGE_KEY);
         }
@@ -56,7 +69,7 @@ export function useExamStore() {
         sessionStorage.removeItem(STORAGE_KEY);
       }
 
-      setState((prev) => ({ ...prev, examData, jawabanPG, jawabanEssay }));
+      setState((prev) => ({ ...prev, examData, jawabanPG, jawabanEssay, ditandai }));
       return true;
     } catch {
       return false;
@@ -71,9 +84,10 @@ export function useExamStore() {
         examId: state.examData.examId,
         jawabanPG: state.jawabanPG,
         jawabanEssay: state.jawabanEssay,
+        ditandai: state.ditandai,
       })
     );
-  }, [state.jawabanPG, state.jawabanEssay, state.examData]);
+  }, [state.jawabanPG, state.jawabanEssay, state.ditandai, state.examData]);
 
   const setJawabanPG = useCallback(
     (nomor: number, jawaban: OpsiJawaban) => {
@@ -92,8 +106,11 @@ export function useExamStore() {
     }));
   }, []);
 
-  const setCurrentSection = useCallback((section: "pg" | "essay") => {
-    setState((prev) => ({ ...prev, currentSection: section }));
+  const toggleTanda = useCallback((kunci: string) => {
+    setState((prev) => ({
+      ...prev,
+      ditandai: prev.ditandai.includes(kunci) ? prev.ditandai.filter((item) => item !== kunci) : [...prev.ditandai, kunci],
+    }));
   }, []);
 
   const getProgress = useCallback(() => {
@@ -116,22 +133,6 @@ export function useExamStore() {
     };
   }, [state.examData, state.jawabanPG, state.jawabanEssay]);
 
-  const getProgressPG = useCallback(() => {
-    const total = state.examData?.pilihanGanda.length || 0;
-    const answered = Object.values(state.jawabanPG).filter(
-      (v) => v !== null
-    ).length;
-    return { answered, total };
-  }, [state.examData, state.jawabanPG]);
-
-  const getProgressEssay = useCallback(() => {
-    const total = state.examData?.essay.length || 0;
-    const answered = Object.values(state.jawabanEssay).filter((v) =>
-      v?.trim()
-    ).length;
-    return { answered, total };
-  }, [state.examData, state.jawabanEssay]);
-
   const submitExam = useCallback(async () => {
     if (!state.examData) return null;
 
@@ -152,7 +153,7 @@ export function useExamStore() {
       }
 
       sessionStorage.setItem("examResult", JSON.stringify(body.data));
-      setState((prev) => ({ ...prev, isSubmitting: false, isSubmitted: true }));
+      setState((prev) => ({ ...prev, isSubmitting: false }));
       return body.data;
     } catch (error) {
       setState((prev) => ({ ...prev, isSubmitting: false }));
@@ -160,33 +161,13 @@ export function useExamStore() {
     }
   }, [state.examData, state.jawabanPG, state.jawabanEssay]);
 
-  const clearExam = useCallback(() => {
-    sessionStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem("examStartTime");
-    sessionStorage.removeItem(EXAM_DATA_KEY);
-    sessionStorage.removeItem("examSetup");
-    sessionStorage.removeItem("examResult");
-
-    setState({
-      examData: null,
-      jawabanPG: {},
-      jawabanEssay: {},
-      currentSection: "pg",
-      isSubmitting: false,
-      isSubmitted: false,
-    });
-  }, []);
-
   return {
     ...state,
     loadExam,
     setJawabanPG,
     setJawabanEssay,
-    setCurrentSection,
+    toggleTanda,
     getProgress,
-    getProgressPG,
-    getProgressEssay,
     submitExam,
-    clearExam,
   };
 }
