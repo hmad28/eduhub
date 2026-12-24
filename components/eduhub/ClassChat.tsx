@@ -408,6 +408,9 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
             </ol>
           )}
         </div>
+        <span className="sr-only" role="status" aria-live="polite">
+          {unseen ? t("Pesan baru") : ""}
+        </span>
         {unseen ? (
           <button type="button" onClick={toBottom} className="eh-btn eh-btn-gold eh-btn-sm eh-pop absolute bottom-3 left-1/2 -translate-x-1/2">
             {t("Pesan baru")}

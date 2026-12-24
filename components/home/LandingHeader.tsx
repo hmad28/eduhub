@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { applyReducedMotionToDocument, readLocalPreferences } from "@/components/eduhub/client-api";
@@ -52,6 +52,7 @@ function useScrollState() {
 export function LandingHeader() {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
   const { stuck, section } = useScrollState();
   useEffect(() => {
     applyReducedMotionToDocument(readLocalPreferences().reducedMotion);
@@ -62,7 +63,10 @@ export function LandingHeader() {
     <header
       className="sticky top-3 z-40 mx-4 h-0 md:top-4"
       onKeyDown={(event) => {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          menuBtnRef.current?.focus();
+        }
       }}
     >
       <div data-stuck={stuck} className="eh-bar mx-auto flex h-16 items-center justify-between md:h-[72px] gap-3 rounded-full bg-white pl-[18px] pr-2 md:pl-6 md:pr-3">
@@ -88,6 +92,7 @@ export function LandingHeader() {
             {t("Mulai")}
           </Link>
           <button
+            ref={menuBtnRef}
             type="button"
             aria-expanded={open}
             aria-controls="menu-utama"
