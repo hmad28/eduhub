@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini (24 Desember 2026):** Redesign selesai dan tampilannya dikunci di **[docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md)**. Isi `Z3`–`Z5` dan `D3`–`D5` sudah ikut dikerjakan dan menunggu cek Hammad di `H3`. Tugas aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: `H3` (Hammad), `Z6` (Ziyad), dan `D6` (Dzaki).
+> **Status Saat Ini (24 Desember 2026):** Redesign terkunci ([docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md)), mode Inggris (`/en`, `/id`), migrasi `0010`–`0012`, dan audit keamanan sudah masuk `main`, serta `D6` sudah di-ACC. Tugas aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: `H3` sisa layanan/superadmin/keputusan `Z8` (Hammad), `Z6` (Ziyad), dan `D7` (Dzaki).
 
 ---
 
@@ -30,9 +30,9 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H3`** `🟡 SIAP DIKERJAKAN` | Gabungkan redesign ke `main`, jalankan migrasi `0010`–`0012`, isi kunci Google dan Gemini, lalu cek keamanan. |
+| **Hammad (Leader)** | **`H3`** `🔵 SEDANG DIKERJAKAN` | Redesign, migrasi `0010`–`0012` & audit keamanan sudah masuk `main`; tersisa isi kunci Google/Gemini, aktifkan superadmin `hello@hammad.studio`, dan kunci keputusan `Z8`. |
 | **Ziyad (Fitur / Backend / AI)** | **`Z6`** `🟡 SIAP DIKERJAKAN` | Buat tes otomatis untuk backend redesign, termasuk kelas, peringkat, riwayat ujian, dan chat. |
-| **Dzaki (Tampilan / UI / UX)** | **`D6`** `🟡 SIAP DIKERJAKAN` | Cocokkan semua layar dengan desain terkunci di `360`–`1440px` dan perbaiki yang beda atau pecah. |
+| **Dzaki (Tampilan / UI / UX)** | **`D7`** `🟡 SIAP DIKERJAKAN` | Aksesibilitas keyboard/screen reader, kontras, reduced motion (termasuk `.eh-btn:active`), dan cek visual layar login di preview/staging tanpa ubah desain (`D6` sudah ACC). |
 
 ---
 
@@ -171,7 +171,7 @@ git clone https://github.com/hmad28/eduhub.git
 cd eduhub
 
 # 2. Cek tugas aktifmu di docs/TASK_BOARD.md, lalu buat branch sesuai kode tugas
-git checkout -b feat/ziyad-z1-materi      # atau feat/dzaki-d1-design-system
+git checkout -b feat/ziyad-z6-tes-backend   # atau feat/dzaki-d7-aksesibilitas
 ```
 
 Alur saat memakai AI Agent:
