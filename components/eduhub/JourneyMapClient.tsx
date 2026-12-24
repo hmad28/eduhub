@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronLeft, Flag, Play, RotateCcw, Star } from "lucide-react";
@@ -61,7 +61,12 @@ function NodeCard({ node, playHref, arrow }: { node: JourneyMapNodeDTO; playHref
   const t = useT();
   const done = isDone(node);
   return (
-    <div className="eh-pop relative z-[3] mx-auto mt-3 flex max-w-[400px] flex-col gap-1.5 rounded-[22px] border-[2.5px] border-[#24243A] bg-white px-[22px] pb-6 pt-5">
+    <div
+      id={`node-card-${node.nodeId}`}
+      role="region"
+      aria-label={t(node.title)}
+      className="eh-pop relative z-[3] mx-auto mt-3 flex max-w-[400px] flex-col gap-1.5 rounded-[22px] border-[2.5px] border-[#24243A] bg-white px-[22px] pb-6 pt-5"
+    >
       <span aria-hidden="true" className="absolute -top-[11px] h-[18px] w-[18px] -translate-x-1/2 rotate-45 border-l-[2.5px] border-t-[2.5px] border-[#24243A] bg-white" style={{ left: arrow }} />
       <h3 className="eh-title text-[23px]">{t(node.title)}</h3>
       <p className="text-[#4A4C66]">{describe(t, node)}</p>
@@ -105,6 +110,7 @@ function toIslands(t: Translate, map: JourneyMapDTO): Island[] {
 function MapView({ map, islands }: { map: JourneyMapDTO; islands: Island[] }) {
   const t = useT();
   const [selected, setSelected] = useState(map.recommendedNodeId);
+  const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   return (
     <ol className="relative mx-auto max-w-[520px] px-3.5 pb-[72px]">
       {islands.map((island, index) => {
@@ -115,7 +121,16 @@ function MapView({ map, islands }: { map: JourneyMapDTO; islands: Island[] }) {
         const walked = island.nodes.every(isDone);
         return (
           <li key={island.key}>
-            <section aria-label={`${island.eyebrow}: ${island.title}`}>
+            <section
+              aria-label={`${island.eyebrow}: ${island.title}`}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && open) {
+                  event.stopPropagation();
+                  setSelected(null);
+                  nodeRefs.current[open.nodeId]?.focus();
+                }
+              }}
+            >
               <Reveal from="rise" className={cn("relative w-[86%] md:w-[72%]", final ? "mx-auto" : left ? "mr-auto" : "ml-auto")}>
                 <div className={cn("relative z-[2] -mb-1 px-2", left && !final ? "text-right" : "text-left")}>
                   <span className="block text-base font-extrabold text-[#2D5570]">{island.eyebrow}</span>
@@ -138,8 +153,12 @@ function MapView({ map, islands }: { map: JourneyMapDTO; islands: Island[] }) {
                             <span aria-hidden="true" className="eh-ring absolute -inset-x-2.5 -bottom-4 -top-2.5 rounded-full border-[5px] border-[#6346D9]" />
                           ) : null}
                           <button
+                            ref={(el) => {
+                              nodeRefs.current[node.nodeId] = el;
+                            }}
                             type="button"
                             aria-expanded={selected === node.nodeId}
+                            aria-controls={`node-card-${node.nodeId}`}
                             aria-label={`${t(KIND_LABEL[node.kind])} ${island.title}, ${t(STATE_LABEL[node.visualState])}`}
                             onClick={() => setSelected(selected === node.nodeId ? null : node.nodeId)}
                             className={cn(

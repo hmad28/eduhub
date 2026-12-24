@@ -78,6 +78,10 @@ function MatchingBoard({
   const cell = "eh-option !min-h-[66px] !px-3 !text-[17px] leading-tight";
 
   function pickLeft(id: string) {
+    if (active === id) {
+      setActive(null);
+      return;
+    }
     const rest = { ...draft };
     delete rest[id];
     onChange(rest);
@@ -98,8 +102,15 @@ function MatchingBoard({
     );
 
   return (
-    <div>
-      <p className="mb-3 text-[#4A4C66]">
+    <div
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && active !== null) {
+          event.stopPropagation();
+          setActive(null);
+        }
+      }}
+    >
+      <p role="status" aria-live="polite" className="mb-3 text-[#4A4C66]">
         {locked ? t("Pasanganmu:") : active === null ? t("Pilih satu di kiri dulu.") : t("Sekarang pilih pasangannya di kanan.")}
       </p>
       <div className="grid grid-cols-2 gap-3.5">

@@ -683,7 +683,7 @@
   .eh-field::placeholder { color: #686A82; font-weight: 700; opacity: 1; }
 
   .eh-seg { display: flex; flex-wrap: wrap; gap: 6px; width: max-content; max-width: 100%; padding: 6px; border-radius: 18px; background: #F1F1F8; }
-  .eh-seg > button { min-height: 46px; padding: 0 20px; border-radius: 13px; color: var(--soft); font-weight: 900; font-size: 16px; cursor: pointer; transition: background .15s, color .15s, translate .2s cubic-bezier(.3, 1.9, .5, 1); }
+  .eh-seg > button { min-width: 44px; min-height: 46px; padding: 0 20px; border-radius: 13px; color: var(--soft); font-weight: 900; font-size: 16px; cursor: pointer; transition: background .15s, color .15s, translate .2s cubic-bezier(.3, 1.9, .5, 1); }
   @media (max-width: 420px) { .eh-seg { gap: 4px; } .eh-seg > button { padding: 0 11px; } }
   .eh-seg > button:is([aria-pressed="true"], [aria-selected="true"]) { background: #fff; color: var(--eduhub-primary-pressed); }
 
@@ -851,12 +851,24 @@
     scroll-behavior: auto !important;
   }
 
-  .eh :is(.eh-reveal, .eh-part, .eh-draw, .eh-wipe, .eh-burst) { animation: none !important; }
+  .eh :is(.eh-reveal, .eh-part, .eh-draw, .eh-wipe, .eh-burst, .eh-float, .eh-drift, .eh-hang, .eh-hop, .eh-medal, .eh-ring, .eh-rail, .eh-bob),
+  .eh-fox-idle :is(.fx-tail, .fx-wave, .fx-blink, .fx-head) {
+    animation: none !important;
+  }
 
+  .eh :is(.eh-bit, .eh-burst) {
+    display: none !important;
+  }
+
+  .eh :is(.eh-btn:active, .eh-btn-sm:active, button.eh-disc:active, .eh-option:not(:disabled):hover, .eh-lift:hover .eh-book),
   .eduhub-tactile-press:active {
     --tw-translate-x: 0px !important;
     --tw-translate-y: 0px !important;
     transform: none !important;
+  }
+
+  .eh .eh-lift:hover .eh-isle {
+    translate: none !important;
   }
 }
 
@@ -870,10 +882,22 @@
   scroll-behavior: auto !important;
 }
 
-[data-reduced-motion="true"] .eh :is(.eh-reveal, .eh-part, .eh-draw, .eh-wipe, .eh-burst) { animation: none !important; }
+[data-reduced-motion="true"] .eh :is(.eh-reveal, .eh-part, .eh-draw, .eh-wipe, .eh-burst, .eh-float, .eh-drift, .eh-hang, .eh-hop, .eh-medal, .eh-ring, .eh-rail, .eh-bob),
+[data-reduced-motion="true"] .eh-fox-idle :is(.fx-tail, .fx-wave, .fx-blink, .fx-head) {
+  animation: none !important;
+}
 
+[data-reduced-motion="true"] .eh :is(.eh-bit, .eh-burst) {
+  display: none !important;
+}
+
+[data-reduced-motion="true"] .eh :is(.eh-btn:active, .eh-btn-sm:active, button.eh-disc:active, .eh-option:not(:disabled):hover, .eh-lift:hover .eh-book),
 [data-reduced-motion="true"] .eduhub-tactile-press:active {
   --tw-translate-x: 0px !important;
   --tw-translate-y: 0px !important;
   transform: none !important;
+}
+
+[data-reduced-motion="true"] .eh .eh-lift:hover .eh-isle {
+  translate: none !important;
 }
