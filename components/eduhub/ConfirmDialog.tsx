@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+
+/** Kotak konfirmasi di atas <dialog> bawaan: fokus terkunci dan Escape menutup tanpa kode tambahan. */
+export function ConfirmDialog({
+  title,
+  children,
+  confirmLabel,
+  busy,
+  onConfirm,
+  onClose,
+}: {
+  title: string;
+  children: ReactNode;
+  confirmLabel: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      }}
+      className="eh eh-pop m-auto w-[min(440px,calc(100vw-32px))] rounded-[28px] border-[2.5px] border-[#24243A] bg-white p-6 backdrop:bg-[#24243A]/50"
+    >
+      <h2 className="eh-title text-[27px]">{title}</h2>
+      <div className="mt-2 text-[#4A4C66]">{children}</div>
+      <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <button type="button" className="eh-btn eh-btn-white max-sm:w-full" disabled={busy} onClick={onClose}>
+          Batal
+        </button>
+        <button type="button" className="eh-btn eh-btn-danger max-sm:w-full" disabled={busy} onClick={onConfirm}>
+          {busy ? "Sebentar" : confirmLabel}
+        </button>
+      </div>
+    </dialog>
+  );
+}

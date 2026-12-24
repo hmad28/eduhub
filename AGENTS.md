@@ -1,5 +1,15 @@
 # AGENTS.md — Kontrak Tim, Gerbang ACC & Implementasi EduHub
 
+## Kondisi Terbaru: Redesign Selesai dan Dikunci (24 Desember 2026)
+
+Sampaikan ini ke pengguna setelah identitasnya jelas, sebelum mulai bekerja:
+
+1. **Redesign EduHub sudah selesai dan dikunci Hammad.** Acuannya [docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md). Jangan mengubah tampilan tanpa izin Hammad.
+2. **Isi `Z3`, `Z4`, `Z5`, `D3`, `D4`, dan `D5` sudah dikerjakan sekaligus** bersama redesign. Jangan dibangun ulang, jangan pakai branch lama untuk itu, dan jangan menimpa kodenya. Status `🔁 DIGANTI REDESIGN` tidak menghalangi tugas baru.
+3. **Tugas berikutnya berubah.** Ziyad mulai dari `Z6`, Dzaki mulai dari `D6`, Hammad mengerjakan `H3`. Isi `Z6` dan `D6` yang lama sudah tidak berlaku. Baca versi terbarunya di [docs/TASK_BOARD.md](docs/TASK_BOARD.md).
+4. **Cek dulu kodenya sudah versi redesign.** File `components/eduhub/ClassChat.tsx` harus ada. Kalau tidak ada, berhenti dan minta pengguna menarik `main` terbaru.
+5. Kalau pengguna minta sesuatu yang bertentangan dengan poin di atas, jelaskan kondisinya dan arahkan ke Hammad.
+
 ## 0. Gerbang Wajib Pertama: Identitas & Kunci Tugas (BERHENTI SEBELUM EDIT APA PUN)
 
 ### Langkah A — Tanya Siapa yang Bekerja
@@ -7,8 +17,8 @@ Sebelum menganalisis tugas mendalam, merencanakan perubahan kode, atau menyentuh
 
 > **Siapa yang sedang bekerja sekarang?**
 > 1. **Hammad** — Team Leader, Arsitektur, Skema DB, Auth/Keamanan, Review & ACC Tugas
-> 2. **Ziyad** — Fitur, Backend, Pipeline AI, Mesin Penilaian & Adaptif (`Z1`–`Z6`)
-> 3. **Dzaki** — Frontend, UI/UX, Design System, Aset SVG Original & Motion (`D1`–`D6`)
+> 2. **Ziyad** — Fitur, Backend, Pipeline AI, Mesin Penilaian & Adaptif (`Z1`–`Z8`)
+> 3. **Dzaki** — Frontend, UI/UX, Design System, Aset SVG Original & Motion (`D1`–`D8`)
 
 **Kriteria selesai Langkah A:** Dilarang menulis, mengedit, memindahkan, atau menghapus file apa pun sebelum pengguna secara eksplisit mengonfirmasi apakah dirinya **Hammad**, **Ziyad**, atau **Dzaki**.
 
@@ -23,9 +33,9 @@ Begitu identitas terkonfirmasi, **wajib buka [docs/TASK_BOARD.md](docs/TASK_BOAR
 ### Langkah C — Kunci Kepemilikan File Ketat (Dilarang Mengubah File Milik Rekan Tim)
 Baca [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) dan patuhi batas penulisan file ini secara ketat:
 
-- **Hammad (Leader):** Pemilik `lib/db/**`, `drizzle.config.ts`, `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, kontrak bersama di `types/**`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**` (termasuk ACC di `docs/TASK_BOARD.md`), stabilitas UjianKu klasik (`app/exam/**`, `app/dashboard/**`, `components/exam/**`, `components/result/**`), serta merge ke branch `main`.
-- **Ziyad (Fitur / Backend / AI):** Pemilik `lib/ai/**`, `lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/exam/material.ts`, rute API EduHub (`app/api/adventures/**`, `app/api/generations/**`, `app/api/learning-contexts/**`, `app/api/activities/**`, `app/api/classes/**`, `app/api/issues/**`, `app/api/me/**`, `app/api/materials/**`, `app/api/internal/jobs/**`), `hooks/eduhub/**`, `tests/**`, dan `scripts/seed-eduhub.ts`. **Dilarang mengedit** UI/styling milik Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`, tampilan JSX murni) atau file skema DB/auth/konfigurasi milik Hammad.
-- **Dzaki (UI/UX / Frontend):** Pemilik `app/globals.css` (token EduHub), `app/layout.tsx` (viewport/font/shell), `components/eduhub/**`, `public/eduhub/**`, dan antarmuka presentasi halaman di `app/page.tsx`, `app/learn/**`, `app/teacher/**`, `app/settings/**` yang memakai hook/API bertipe milik Ziyad. **Dilarang mengedit** rute API milik Ziyad, logika AI/penilaian/adaptasi/XP, atau skema DB/auth/middleware keamanan milik Hammad.
+- **Hammad (Leader):** Pemilik `lib/db/**`, `drizzle.config.ts`, `lib/auth.ts`, `lib/authz/**`, `proxy.ts`, `lib/rate-limit.ts`, `next.config.ts`, `package.json`, `package-lock.json`, `eslint.config.mjs`, `.env.example`, kontrak bersama di `types/**`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/**` (termasuk ACC di `docs/TASK_BOARD.md`), stabilitas UjianKu klasik (`app/exam/**`, `app/dashboard/**`, `components/exam/**`, `components/result/**`), dashboard superadmin (`app/admin/**`, `app/api/admin/**`, `app/api/traffic/**`, `lib/traffic/**`), serta merge ke branch `main`.
+- **Ziyad (Fitur / Backend / AI):** Pemilik `lib/ai/**`, `lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/exam/material.ts`, rute API EduHub (`app/api/adventures/**`, `app/api/generations/**`, `app/api/learning-contexts/**`, `app/api/activities/**`, `app/api/classes/**`, `app/api/issues/**`, `app/api/me/**`, `app/api/materials/**`, `app/api/leaderboard/**`, `app/api/internal/jobs/**`), `lib/exam/history.ts`, `lib/exam/weak-concepts.ts`, `hooks/eduhub/**`, `tests/**`, dan `scripts/seed-eduhub.ts`. **Dilarang mengedit** UI/styling milik Dzaki (`components/eduhub/**`, `public/eduhub/**`, `app/globals.css`, tampilan JSX murni) atau file skema DB/auth/konfigurasi milik Hammad.
+- **Dzaki (UI/UX / Frontend):** Pemilik `app/globals.css` (token EduHub), `app/layout.tsx` (viewport/font/shell), `components/eduhub/**`, `components/home/**`, `components/auth/**`, `public/eduhub/**`, dan antarmuka presentasi halaman di `app/page.tsx`, `app/learn/**`, `app/teacher/**`, `app/settings/**` yang memakai hook/API bertipe milik Ziyad. **Dilarang mengedit** rute API milik Ziyad, logika AI/penilaian/adaptasi/XP, atau skema DB/auth/middleware keamanan milik Hammad.
 
 **Protokol lintas area:** Jika tugas yang diminta mengharuskan pengubahan file milik rekan tim lain, **berhenti**, sebutkan nama pemilik file dan path persisnya, lalu keluarkan **Permintaan Serah Terima Antarmuka (Interface Handoff Request)** singkat alih-alih menyentuh file tersebut.
 
@@ -55,7 +65,7 @@ Terapkan standar dari 8 repositori wajib berikut pada setiap tugas (muat skill l
 
 ## 2. Konteks Dokumentasi Wajib
 
-Setelah mengonfirmasi identitas developer dan memeriksa [docs/TASK_BOARD.md](docs/TASK_BOARD.md), baca [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), dan dokumen `docs/00`–`15` yang relevan secara berurutan sebelum implementasi. Jika ada konflik antar instruksi repo, tampilkan konfliknya dan ikuti instruksi berprioritas lebih tinggi; jangan menimpa diam-diam.
+Setelah mengonfirmasi identitas developer dan memeriksa [docs/TASK_BOARD.md](docs/TASK_BOARD.md), baca [docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md), [EDUHUB-HANDOFF.md](EDUHUB-HANDOFF.md), [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md), [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md), dan dokumen `docs/00`–`15` yang relevan secara berurutan sebelum implementasi. Jika ada konflik antar instruksi repo, tampilkan konfliknya dan ikuti instruksi berprioritas lebih tinggi; jangan menimpa diam-diam.
 
 ---
 

@@ -42,6 +42,24 @@ Ikuti konvensi penamaan yang rapi. Ini adalah kontrak target (TO-BE), bukan klai
 | `GET /api/me/rewards` | — | Total XP, streak hari lokal, riwayat terbaru; akun sendiri |
 | `PATCH /api/me/preferences` | `locale`/`timezone`/`reducedMotion`/`soundEnabled` | Preferensi terbaru; akun sendiri |
 | `DELETE /api/adventures/:id` | Konfirmasi, `requestId` opsional | Hapus petualangan pribadi atau arsip jika sudah terbit; pemilik + info retensi |
+| `GET /api/me/profile`, `PATCH /api/me/profile` | `educationLevel` + `grade`, `leaderboardVisible` | Jenjang, kelas, dan pilihan ikut peringkat; akun sendiri |
+| `GET /api/leaderboard` | `scope=class\|grade\|all`, `classroomId` untuk `class` | Sepuluh teratas, baris di sekitar murid, dan selisih XP; login, `class` khusus anggota |
+| `POST /api/activities/:id/check` | `answer` satu soal | Umpan balik satu soal latihan; jawaban pertama terkunci; ditolak untuk tantangan akhir |
+| `POST /api/generations/:id/advance` | - | Menjalankan paling banyak satu tahap job milik sendiri lalu mengembalikan statusnya |
+| `GET /api/adventures` | - | Petualangan buatan sendiri beserta status draftnya |
+| `GET /api/classes/:id` | - | Rincian kelas dan tugasnya; anggota atau guru pemilik |
+| `POST /api/traffic` | `path`, `referrer` | Selalu `204`; hanya permintaan dari situs sendiri, bot diabaikan, tanpa cookie |
+| `GET /api/admin/overview` | `days=7\|30\|90` | Trafik, pengguna baru, jumlah guru, kelas, dan murid, serta laporan chat; khusus `superadmin`, selain itu `404` |
+| `POST /api/admin/chat-reports/:messageId` | `action=delete\|dismiss` | Menutup laporan chat; khusus `superadmin` |
+| `GET /api/me/exams` | - | Riwayat UjianKu milik sendiri: ringkasan, rata-rata per mapel, konsep yang sering salah, dan 100 ujian terakhir |
+| `GET /api/classes/:id/chat` | `before` (ID pesan) | 50 pesan per halaman; hanya anggota aktif, selain itu `404` |
+| `POST /api/classes/:id/chat` | `id`, `body` | Kirim pesan; idempoten lewat `id`; 15 pesan per menit; kontak dan link dari murid ditolak |
+| `PATCH /api/classes/:id/chat` | `enabled` | Buka atau tutup chat; guru pemilik saja |
+| `POST /api/classes/:id/chat/read` | - | Tandai sudah dibaca |
+| `DELETE /api/classes/:id/chat/:messageId` | - | Pesan sendiri, atau semua pesan bagi guru pemilik |
+| `POST /api/classes/:id/chat/:messageId/report` | `reason` | Laporkan pesan orang lain |
+| `POST /api/classes/:id/chat/:messageId/dismiss` | - | Guru menutup laporan soal murid; laporan soal dirinya tidak terlihat dan tidak bisa ditutup |
+| `PATCH /api/classes/:id/members/:userId/chat` | `muted` | Bisukan murid; guru pemilik saja |
 | `POST /api/internal/jobs/run` | Header secret scheduler, ukuran batch terbatas | Ringkasan tahap diproses; tidak dapat diakses pengguna umum |
 
 Rute UjianKu lama (`/api/generate-questions`, `/api/exams/:id/submit`, retake, results, stats, auth) tetap mempertahankan kontrak respons `{ success: true, data }` / `{ error }` agar 100% kompatibel mundur. Untuk finalisasi Tantangan Akhir yang tertaut, simpan penyelesaian dan progres tepat satu kali melalui transaksi adapter atau rekonsiliasi persisten tanpa penilaian ulang atau XP ganda.

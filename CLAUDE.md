@@ -2,6 +2,8 @@
 
 Ikuti [AGENTS.md](AGENTS.md) sebagai satu-satunya sumber aturan utama untuk semua pekerjaan di repositori ini.
 
+> **Kondisi terbaru (24 Desember 2026):** redesign sudah selesai dan dikunci Hammad di [docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md). `Z3`–`Z5` dan `D3`–`D5` sudah ikut dikerjakan, jadi jangan dibangun ulang. Tugas aktif sekarang `H3`, `Z6`, dan `D6`. Baca bagian *Kondisi Terbaru* di [AGENTS.md](AGENTS.md) dulu.
+
 ## Urutan Wajib Pertama (Sebelum Edit Apa Pun)
 
 1. **Tanyakan siapa yang sedang bekerja saat ini** dan tunggu konfirmasinya:

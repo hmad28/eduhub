@@ -11,6 +11,7 @@ EduHub mengembangkan proyek UjianKu yang sudah ada menjadi platform belajar berb
 | File | Wewenang / tujuan |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Instruksi agent, gerbang identitas tim, proses audit-first, batasan & gerbang rilis |
+| [docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md) | Tampilan final yang dikunci Hammad, gambar tiap layar, dan aturan perubahannya |
 | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Pembagian tim 3 orang, batas file ketat, standar anti-slop & alur PR |
 | [00_PRODUCT_CONCEPT](docs/00_PRODUCT_CONCEPT.md) | Visi, posisi produk, mekanik inti, dan diferensiasi |
 | [01_PROBLEM_VALIDATION](docs/01_PROBLEM_VALIDATION.md) | Hipotesis masalah, riset pengguna, dan ukuran dampak |

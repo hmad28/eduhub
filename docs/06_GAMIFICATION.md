@@ -37,7 +37,7 @@ Satu hari lokal terhitung bila terdapat minimal satu aktivitas ternilai yang val
 
 ## Hadiah P1 Opsional
 
-Misi harian (*daily quest*) dari aktivitas yang direkomendasikan, avatar kosmetik original, dan lencana sederhana (petualangan pertama, comeback pertama). Nol pembelian koin, loot box, atau peringkat publik kompetitif di P0. Jika kelak menambah papan peringkat: wajib opt-in, khusus privat kelas, memakai pseudonim, tanpa memajang nilai akademik atau menghukum penggunaan rendah, dan wajib melewati tinjauan privasi anak.
+Misi harian (*daily quest*) dari aktivitas yang direkomendasikan, avatar kosmetik original, dan lencana sederhana (petualangan pertama, comeback pertama). Nol pembelian koin, loot box, atau papan peringkat di P0. Papan peringkat (keputusan Hammad, 2026-12-23) masuk sesudah P0 dengan tiga cakupan: kelas sendiri, sesama tingkat kelas, dan semua EduHub. Isinya XP minggu berjalan yang mulai dari nol tiap Senin. Yang tampil hanya nama panggilan, avatar, dan tingkat kelas; tanpa nama sekolah, nilai akademik, atau hukuman untuk penggunaan rendah. Peringkat menyala otomatis; murid bisa mematikannya di Pengaturan, dan namanya langsung hilang dari semua cakupan. Wajib melewati tinjauan privasi anak sebelum dirilis.
 
 ## Mekanik Interaksi
 

@@ -40,6 +40,8 @@ pnpm-debug.log*
 /downloads/
 /__pycache__/
 /scripts/__pycache__/
+/Claude outputs/
+/data/kurikulum-1.json
 /data/kurikulum-raw.json
 /data/bank-soal/
 /data/*.log

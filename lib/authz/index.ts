@@ -89,6 +89,13 @@ export async function requireTeacherCapability(
   return { userId, capability: "teacher" };
 }
 
+/** Dijawab 404 supaya keberadaan dashboard superadmin tidak bocor. */
+export async function requireSuperadmin(userId: string): Promise<void> {
+  if (!(await hasCapability(userId, "superadmin"))) {
+    throw new AuthzError(404, "NOT_FOUND", "Halaman tidak ditemukan.");
+  }
+}
+
 export async function getActiveClassroomMembership(
   classroomId: string,
   userId: string,

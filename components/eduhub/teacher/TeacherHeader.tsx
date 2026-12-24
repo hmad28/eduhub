@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { signOut } from "next-auth/react";
+import { applyReducedMotionToDocument, readLocalPreferences } from "../client-api";
+import { Logo } from "../Logo";
+
+/** Kepala halaman kerja, dipakai studio guru dan superadmin. */
+export function TeacherHeader({
+  name,
+  homeHref = "/teacher",
+  homeLabel = "Studio guru EduHub",
+  linkHref = "/learn/library",
+  linkLabel = "Pustaka",
+}: {
+  name: string;
+  homeHref?: string;
+  homeLabel?: string;
+  linkHref?: string;
+  linkLabel?: string;
+}) {
+  useEffect(() => {
+    applyReducedMotionToDocument(readLocalPreferences().reducedMotion);
+  }, []);
+  return (
+    <header className="border-b-[2.5px] border-[#ECEDF5]">
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3 md:px-7">
+        <Link href={homeHref} aria-label={homeLabel} className="flex min-h-11 items-center rounded-xl">
+          <Logo size={34} />
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-5 font-extrabold">
+          <span className="max-sm:hidden">{name}</span>
+          <Link href={linkHref} className="flex min-h-11 items-center underline underline-offset-4">
+            {linkLabel}
+          </Link>
+          <button type="button" onClick={() => void signOut({ callbackUrl: "/" })} className="min-h-11 cursor-pointer underline underline-offset-4">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

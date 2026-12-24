@@ -29,7 +29,9 @@ export const LIMITS = {
   mediaUpload: { user: { max: 20, windowSec: 3600 } },
   adventureGenerate: { user: { max: 10, windowSec: 3600 } },
   classJoin: { user: { max: 10, windowSec: 900 } },
+  activityCheck: { user: { max: 300, windowSec: 3600 } },
   activitySubmit: { user: { max: 120, windowSec: 3600 } },
+  chatSend: { user: { max: 15, windowSec: 60 } },
   issueReport: { user: { max: 20, windowSec: 3600 } },
 } as const;
 

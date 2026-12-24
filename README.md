@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini:** Tahap 0–2 (`H0`, `Z1`, `D1`, `H1` + UploadThing `Q13`, `D2`, `Z2`) dan **`H2`** (kontrak draft/job/peta, feature flags, kuota harian AI, guard job runner) selesai dan lolos verifikasi penuh ([docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)). Status aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z3` (Ziyad)** & **`D3` (Dzaki)** `🟡 SIAP DIKERJAKAN`.
+> **Status Saat Ini (24 Desember 2026):** Redesign selesai dan tampilannya dikunci di **[docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md)**. Isi `Z3`–`Z5` dan `D3`–`D5` sudah ikut dikerjakan dan menunggu cek Hammad di `H3`. Tugas aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: `H3` (Hammad), `Z6` (Ziyad), dan `D6` (Dzaki).
 
 ---
 
@@ -30,9 +30,9 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H2`** `✅ DISETUJUI HAMMAD` *(siap review `Z3`/`D3`)* | `Z2` (`2033b26`) di-ACC + `H2` selesai (kontrak `types/eduhub.ts`, `lib/feature-flags.ts`, `requireJobRunnerRequest`, `checkGenerationDailyQuotas`). Berikutnya review `Z3`/`D3`, lalu `H3`. |
-| **Ziyad (Fitur / Backend / AI)** | **`Z3`** `🟡 SIAP DIKERJAKAN` | Bangun job persisten `generation_jobs`, pipeline Gemini terstruktur + validator DAG/buta, `POST /api/internal/jobs/run` (`requireJobRunnerRequest`), endpoint generate/draft/activate/map, & tes `T05`–`T08` + `T22`. |
-| **Dzaki (Tampilan / UI / UX)** | **`D3`** `🟡 SIAP DIKERJAKAN` | Bangun `/learn/new`, `/learn/generations/[id]`, Pratinjau Draft, dan Peta Dunia interaktif `/learn/adventures/[id]` (SVG + `<button>` + tampilan daftar aksesibel) sesuai kontrak `types/eduhub.ts`. |
+| **Hammad (Leader)** | **`H3`** `🟡 SIAP DIKERJAKAN` | Gabungkan redesign ke `main`, jalankan migrasi `0010`–`0012`, isi kunci Google dan Gemini, lalu cek keamanan. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z6`** `🟡 SIAP DIKERJAKAN` | Buat tes otomatis untuk backend redesign, termasuk kelas, peringkat, riwayat ujian, dan chat. |
+| **Dzaki (Tampilan / UI / UX)** | **`D6`** `🟡 SIAP DIKERJAKAN` | Cocokkan semua layar dengan desain terkunci di `360`–`1440px` dan perbaiki yang beda atau pecah. |
 
 ---
 
@@ -139,7 +139,7 @@ Setiap AI coding agent (Claude Code, Antigravity, Cursor, Codex, Gemini CLI) yan
 
 | Dokumen | Kegunaan |
 |---|---|
-| **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)** | **Papan tugas bertahap (`H0`–`H5`, `Z1`–`Z6`, `D1`–`D6`), langkah konkret & Gerbang ACC Hammad** |
+| **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)** | **Papan tugas bertahap (`H0`–`H5`, `Z1`–`Z8`, `D1`–`D8`), langkah konkret & Gerbang ACC Hammad** |
 | [AGENTS.md](AGENTS.md) & [CLAUDE.md](CLAUDE.md) | Aturan wajib AI agent, Gerbang Identitas, Gerbang ACC, kunci file, anti-slop |
 | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Matriks kepemilikan file ketat, 7 repo anti-slop, standar kualitas, protokol Git/PR |
 | [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md) | Audit Fase 0 codebase UjianKu, hasil baseline build/tes/CVE, konflik spesifikasi, rencana migrasi |

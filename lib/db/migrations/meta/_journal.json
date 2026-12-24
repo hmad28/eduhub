@@ -71,6 +71,27 @@
       "when": 1797997357015,
       "tag": "0009_eduhub_storage_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798039989313,
+      "tag": "0010_eduhub_learner_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798072505317,
+      "tag": "0011_eduhub_traffic_superadmin",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798073827588,
+      "tag": "0012_eduhub_class_chat",
+      "breakpoints": true
     }
   ]
 }
