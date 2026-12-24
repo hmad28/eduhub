@@ -22,8 +22,10 @@ import { ExamNavigation } from "@/components/exam/ExamNavigation";
 import { SubmitModal } from "@/components/exam/SubmitModal";
 import { TimeUpModal } from "@/components/exam/TimeUpModal";
 import Image from "next/image";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 export default function ExamStartPage() {
+  const t = useT();
   const router = useRouter();
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showTimeUpModal, setShowTimeUpModal] = useState(false);
@@ -81,9 +83,9 @@ export default function ExamStartPage() {
     } catch (error) {
       console.error("Submit error:", error);
       if (error instanceof SubmitError && (error.status === 409 || error.status === 410)) {
-        setSubmitError(`${error.message}. Silakan mulai ujian baru.`);
+        setSubmitError(t("{message}. Silakan mulai ujian baru.", { message: t(error.message) }));
       } else {
-        setSubmitError("Gagal mengirim. Coba lagi.");
+        setSubmitError(t("Gagal mengirim. Coba lagi."));
       }
     }
   };
@@ -119,7 +121,7 @@ export default function ExamStartPage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-primary-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Memuat soal...</p>
+          <p className="text-gray-600">{t("Memuat soal...")}</p>
         </div>
       </div>
     );
@@ -141,17 +143,17 @@ export default function ExamStartPage() {
               </div>
               <div className="truncate">
                 <p className="font-bold text-gray-900 text-sm sm:text-base truncate">
-                  {examData.metadata.mataPelajaran}
+                  {t(examData.metadata.mataPelajaran)}
                 </p>
                 <p className="text-xs text-gray-500 truncate hidden sm:block">
-                  {examData.metadata.jenjang} Kelas {examData.metadata.kelas}
+                  {t("{jenjang} Kelas {kelas}", { jenjang: examData.metadata.jenjang, kelas: examData.metadata.kelas })}
                 </p>
               </div>
             </div>
 
             <Image
               src="/images/17.png"
-              alt="Logo Ujian Digital AI"
+              alt={t("Logo Ujian Digital AI")}
               width={100}
               height={10}
             />
@@ -180,14 +182,14 @@ export default function ExamStartPage() {
                 onClick={() => setShowSubmitModal(true)}
                 disabled={isSubmitting}
                 className="btn-primary p-2 sm:py-2 sm:px-4 text-sm h-9 w-9 sm:w-auto sm:h-auto flex items-center justify-center"
-                title="Kumpulkan Jawaban"
+                title={t("Kumpulkan Jawaban")}
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <Send className="w-4 h-4" />
                 )}
-                <span className="hidden sm:inline ml-2">Kumpulkan</span>
+                <span className="hidden sm:inline ml-2">{t("Kumpulkan")}</span>
               </button>
 
               {/* Burger Menu */}
@@ -228,14 +230,14 @@ export default function ExamStartPage() {
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
                     <span className="bg-primary-100 text-primary-700 text-xs px-2 py-1 rounded uppercase tracking-wider font-bold">
-                      Bagian {currentSection === "pg" ? "1" : "2"}
+                      {t("Bagian {number}", { number: currentSection === "pg" ? 1 : 2 })}
                     </span>
-                    {currentSection === "pg" ? "Pilihan Ganda" : "Essay"}
+                    {currentSection === "pg" ? t("Pilihan Ganda") : t("Essay")}
                   </h2>
                   <p className="text-sm text-gray-500 mt-1">
                     {currentSection === "pg"
-                      ? "Pilihlah satu jawaban yang paling tepat."
-                      : "Jawablah pertanyaan berikut dengan jelas."}
+                      ? t("Pilihlah satu jawaban yang paling tepat.")
+                      : t("Jawablah pertanyaan berikut dengan jelas.")}
                   </p>
                 </div>
               </div>
@@ -267,7 +269,7 @@ export default function ExamStartPage() {
                         }}
                         className="w-full sm:w-auto btn-primary flex items-center justify-center gap-2 py-3 sm:py-2.5 text-base"
                       >
-                        Lanjut ke Soal Essay
+                        {t("Lanjut ke Soal Essay")}
                         <ArrowRight className="w-5 h-5" />
                       </button>
                     </div>
@@ -299,7 +301,7 @@ export default function ExamStartPage() {
                         className="w-full sm:w-auto btn-secondary flex items-center justify-center gap-2 py-3 sm:py-2.5 text-base"
                       >
                         <ArrowLeft className="w-5 h-5" />
-                        Kembali ke PG
+                        {t("Kembali ke PG")}
                       </button>
 
                       <button
@@ -312,7 +314,7 @@ export default function ExamStartPage() {
                         ) : (
                           <Send className="w-5 h-5" />
                         )}
-                        Kumpulkan Ujian
+                        {t("Kumpulkan Ujian")}
                       </button>
                     </div>
                   </>
@@ -325,7 +327,7 @@ export default function ExamStartPage() {
               <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
                 <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
                   <div className="w-1.5 h-5 bg-primary-500 rounded-full" />
-                  Navigasi Soal
+                  {t("Navigasi Soal")}
                 </h3>
                 <ExamNavigation
                   totalPG={examData.pilihanGanda.length}
@@ -362,7 +364,7 @@ export default function ExamStartPage() {
                 <div className="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center text-primary-600 font-bold">
                   <Menu className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-gray-900">Daftar Soal</h3>
+                <h3 className="font-bold text-gray-900">{t("Daftar Soal")}</h3>
               </div>
               <button
                 onClick={() => setShowMobileNav(false)}
@@ -409,7 +411,7 @@ export default function ExamStartPage() {
                 className="w-full btn-primary py-3 flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
-                Kumpulkan Ujian
+                {t("Kumpulkan Ujian")}
               </button>
             </div>
           </div>
@@ -448,7 +450,7 @@ export default function ExamStartPage() {
             <div className="flex gap-3">
               <div className="text-red-500 mt-0.5">⚠️</div>
               <div>
-                <h4 className="font-bold text-gray-900">Terjadi Kesalahan</h4>
+                <h4 className="font-bold text-gray-900">{t("Terjadi Kesalahan")}</h4>
                 <p className="text-sm text-gray-600 mt-1">{submitError}</p>
               </div>
             </div>

@@ -4,6 +4,7 @@
 import { memo } from "react";
 import { cn } from "@/lib/utils";
 import { FileText, PenLine } from "lucide-react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   totalPG: number;
@@ -24,6 +25,7 @@ export const ExamNavigation = memo(function ExamNavigation({
   onSectionChange,
   onNavigate,
 }: Props) {
+  const t = useT();
   const scrollToQuestion = (type: "pg" | "essay", nomor: number) => {
     const id = type === "pg" ? `pg-${nomor}` : `essay-${nomor}`;
     const element = document.getElementById(id);
@@ -47,7 +49,7 @@ export const ExamNavigation = memo(function ExamNavigation({
           )}
         >
           <FileText className="w-4 h-4" />
-          PG
+          {t("PG")}
         </button>
         <button
           onClick={() => onSectionChange("essay")}
@@ -59,7 +61,7 @@ export const ExamNavigation = memo(function ExamNavigation({
           )}
         >
           <PenLine className="w-4 h-4" />
-          Essay
+          {t("Essay")}
         </button>
       </div>
 
@@ -67,8 +69,7 @@ export const ExamNavigation = memo(function ExamNavigation({
       {currentSection === "pg" && (
         <div>
           <p className="text-xs text-gray-500 mb-2 font-medium">
-            Pilihan Ganda ({Object.values(jawabanPG).filter((v) => v).length}/
-            {totalPG})
+            {t("Pilihan Ganda ({length}/{totalPG})", { length: Object.values(jawabanPG).filter((v) => v).length, totalPG })}
           </p>
           <div className="grid grid-cols-5 gap-2">
             {Array.from({ length: totalPG }, (_, i) => i + 1).map((nomor) => {
@@ -97,9 +98,7 @@ export const ExamNavigation = memo(function ExamNavigation({
       {currentSection === "essay" && (
         <div>
           <p className="text-xs text-gray-500 mb-2 font-medium">
-            Essay (
-            {Object.values(jawabanEssay).filter((v) => v && v.trim()).length}/
-            {totalEssay})
+            {t("Essay ({length}/{totalEssay})", { length: Object.values(jawabanEssay).filter((v) => v && v.trim()).length, totalEssay })}
           </p>
           <div className="grid grid-cols-5 gap-2">
             {Array.from({ length: totalEssay }, (_, i) => i + 1).map(
@@ -131,11 +130,11 @@ export const ExamNavigation = memo(function ExamNavigation({
         <div className="flex items-center gap-4 text-xs">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-success-500" />
-            <span className="text-gray-600">Terjawab</span>
+            <span className="text-gray-600">{t("Terjawab")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-gray-100" />
-            <span className="text-gray-600">Belum</span>
+            <span className="text-gray-600">{t("Belum")}</span>
           </div>
         </div>
       </div>

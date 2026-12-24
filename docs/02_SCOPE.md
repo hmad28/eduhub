@@ -13,7 +13,7 @@ P0 = wajib untuk MVP kompetisi; P1 = hanya dikerjakan setelah seluruh gerbang P0
 | Guru | Buat kelas, kode undangan, generate/edit/terbitkan perjalanan, dashboard progres | P1 duplikasi publikasi kelas; P2 admin sekolah |
 | Mandiri | Pembuatan pribadi, bermain, hasil, riwayat latihan | P1 pustaka/pencarian lebih lengkap |
 | Legacy UjianKu | Generate ujian klasik, timer, submit, uji ulang, statistik | Tanpa rewrite kecuali audit mewajibkan |
-| Aksesibilitas | Keyboard, kontras, umpan balik screen reader, mobile, reduced motion | P1 bahasa tambahan bila sempat |
+| Aksesibilitas | Keyboard, kontras, umpan balik screen reader, mobile, reduced motion | Bahasa Inggris sudah ada di semua layar |
 | Keandalan | Persistensi job, error/coba lagi, rate limit, log, tes keamanan, demo seed | P1 observabilitas lebih lanjut |
 
 ## Pengecualian Eksplisit (Di Luar Scope)

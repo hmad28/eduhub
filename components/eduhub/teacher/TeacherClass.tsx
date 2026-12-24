@@ -9,45 +9,47 @@ import { api, failureMessage, newRequestId, useApi } from "../api";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { FormError, Loaded, Meter, Segmented, UnreadBadge } from "../ui";
 import { ClassCode } from "./ClassCode";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 type Pending = { kind: "rotate" } | { kind: "archive"; item: ClassroomPublicationDTO } | { kind: "revoke"; member: ClassMemberProgressDTO };
 
 function Progress({ classId, publicationId, onRevoke }: { classId: string; publicationId: string; onRevoke: (member: ClassMemberProgressDTO) => void }) {
+  const t = useT();
   const progress = useApi<ClassProgressDTO>(`/classes/${classId}/publications/${publicationId}/progress`);
   const [filter, setFilter] = useState<"semua" | "bantu">("semua");
   return (
-    <Loaded state={progress} loading="Memuat progres">
+    <Loaded state={progress} loading={t("Memuat progres")}>
       {(data) => {
         const members = data.members.filter((member) => filter === "semua" || member.weakestTopic !== null);
         const measured = data.topicAggregates.filter((topic) => topic.observedResponses > 0);
         return (
           <div className="flex flex-wrap items-start gap-x-[52px] gap-y-9">
-            <section aria-label="Progres murid" className="min-w-0 flex-[999_1_480px]">
+            <section aria-label={t("Progres murid")} className="min-w-0 flex-[999_1_480px]">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3">
-                <h3 className="eh-title text-[27px]">Progres murid</h3>
+                <h3 className="eh-title text-[27px]">{t("Progres murid")}</h3>
                 <Segmented
-                  label="Saring murid"
+                  label={t("Saring murid")}
                   value={filter}
                   onChange={setFilter}
                   options={[
-                    { value: "semua", label: "Semua" },
-                    { value: "bantu", label: "Perlu dibantu" },
+                    { value: "semua", label: t("Semua") },
+                    { value: "bantu", label: t("Perlu dibantu") },
                   ]}
                 />
               </div>
               <p className="mb-2 text-[#4A4C66]">
-                {data.startedCount} dari {data.enrolledCount} murid sudah mulai, {data.completedCount} selesai.
+                {t("{startedCount} dari {enrolledCount} murid sudah mulai, {completedCount} selesai.", { startedCount: data.startedCount, enrolledCount: data.enrolledCount, completedCount: data.completedCount })}
               </p>
               {members.length ? (
                 <div className="relative overflow-x-auto">
                   <table className="w-full min-w-[520px] border-collapse text-base">
                     <thead>
                       <tr className="text-left text-[#4A4C66]">
-                        <th scope="col" className="py-2 pr-3 font-extrabold">Nama</th>
-                        <th scope="col" className="px-3 py-2 font-extrabold">Aktivitas</th>
-                        <th scope="col" className="px-3 py-2 font-extrabold">Kesulitan</th>
+                        <th scope="col" className="py-2 pr-3 font-extrabold">{t("Nama")}</th>
+                        <th scope="col" className="px-3 py-2 font-extrabold">{t("Aktivitas")}</th>
+                        <th scope="col" className="px-3 py-2 font-extrabold">{t("Kesulitan")}</th>
                         <th scope="col" className="py-2 pl-3">
-                          <span className="sr-only">Tindakan</span>
+                          <span className="sr-only">{t("Tindakan")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -58,23 +60,23 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                           <td className="w-[38%] px-3 py-3">
                             <div className="flex items-center gap-3">
                               <Meter
-                                label={`Aktivitas ${member.name}`}
+                                label={t("Aktivitas {name}", { name: member.name })}
                                 value={member.completedNodes}
                                 max={member.totalRequiredNodes}
                                 tone={member.weakestTopic ? "#FF7D92" : member.completedNodes === member.totalRequiredNodes ? "#3CCB82" : "#8E78EC"}
                                 className="!h-3.5 min-w-[50px] flex-1"
                               />
                               <span className="whitespace-nowrap font-extrabold">
-                                {member.completedNodes} dari {member.totalRequiredNodes}
+                                {t("{completedNodes} dari {totalRequiredNodes}", { completedNodes: member.completedNodes, totalRequiredNodes: member.totalRequiredNodes })}
                               </span>
                             </div>
                           </td>
                           <td className={cn("px-3 py-3", member.weakestTopic ? "text-[#96203A]" : "text-[#4A4C66]")}>
-                            {member.weakestTopic ?? (member.started ? "Belum terlihat" : "Belum mulai")}
+                            {member.weakestTopic ?? (member.started ? t("Belum terlihat") : t("Belum mulai"))}
                           </td>
                           <td className="py-1 pl-3 text-right">
-                            <button type="button" aria-label={`Keluarkan ${member.name}`} onClick={() => onRevoke(member)} className="min-h-11 cursor-pointer font-extrabold text-[#96203A] underline underline-offset-4">
-                              Keluarkan
+                            <button type="button" aria-label={t("Keluarkan {name}", { name: member.name })} onClick={() => onRevoke(member)} className="min-h-11 cursor-pointer font-extrabold text-[#96203A] underline underline-offset-4">
+                              {t("Keluarkan")}
                             </button>
                           </td>
                         </tr>
@@ -84,12 +86,12 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                 </div>
               ) : (
                 <p className="rounded-3xl bg-[#F7F7FC] px-6 py-5 text-[#4A4C66]">
-                  {filter === "bantu" ? "Belum ada murid yang terlihat kesulitan." : "Belum ada murid. Bagikan kode kelasnya dulu."}
+                  {filter === "bantu" ? t("Belum ada murid yang terlihat kesulitan.") : t("Belum ada murid. Bagikan kode kelasnya dulu.")}
                 </p>
               )}
             </section>
-            <section aria-label="Jawaban tepat sekelas" className="flex-[1_1_280px]">
-              <h3 className="eh-title mb-4 text-[27px]">Jawaban tepat sekelas</h3>
+            <section aria-label={t("Jawaban tepat sekelas")} className="flex-[1_1_280px]">
+              <h3 className="eh-title mb-4 text-[27px]">{t("Jawaban tepat sekelas")}</h3>
               {measured.length ? (
                 <ul className="flex flex-col gap-3.5">
                   {measured.map((topic) => {
@@ -100,7 +102,7 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                         <span>
                           {topic.title}
                           <span className="block text-base text-[#4A4C66]">
-                            {topic.observedResponses} jawaban dari {topic.attemptedStudents} murid
+                            {t("{observedResponses} jawaban dari {attemptedStudents} murid", { observedResponses: topic.observedResponses, attemptedStudents: topic.attemptedStudents })}
                           </span>
                         </span>
                       </li>
@@ -108,7 +110,7 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                   })}
                 </ul>
               ) : (
-                <p className="text-[#4A4C66]">Belum ada jawaban latihan.</p>
+                <p className="text-[#4A4C66]">{t("Belum ada jawaban latihan.")}</p>
               )}
             </section>
           </div>
@@ -119,6 +121,7 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
 }
 
 export function TeacherClass({ classId }: { classId: string }) {
+  const t = useT();
   const detail = useApi<ClassroomDetailDTO>(`/classes/${classId}`);
   const [chosen, setChosen] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -152,14 +155,14 @@ export function TeacherClass({ classId }: { classId: string }) {
 
   const dialog = pending
     ? {
-        rotate: { title: "Ganti kode kelas?", label: "Ganti kode", text: "Kode lama langsung nggak berlaku. Murid yang sudah masuk tetap di kelas." },
-        archive: { title: "Tutup tugas ini?", label: "Tutup tugas", text: "Murid yang sudah mulai masih bisa menyelesaikan. Yang belum mulai nggak bisa masuk lagi." },
-        revoke: { title: "Keluarkan murid ini?", label: "Keluarkan", text: `${pending.kind === "revoke" ? pending.member.name : ""} nggak bisa membuka tugas kelas ini lagi.` },
+        rotate: { title: t("Ganti kode kelas?"), label: t("Ganti kode"), text: t("Kode lama langsung nggak berlaku. Murid yang sudah masuk tetap di kelas.") },
+        archive: { title: t("Tutup tugas ini?"), label: t("Tutup tugas"), text: t("Murid yang sudah mulai masih bisa menyelesaikan. Yang belum mulai nggak bisa masuk lagi.") },
+        revoke: { title: t("Keluarkan murid ini?"), label: t("Keluarkan"), text: t("{name} nggak bisa membuka tugas kelas ini lagi.", { name: pending.kind === "revoke" ? pending.member.name : "" }) },
       }[pending.kind]
     : null;
 
   return (
-    <Loaded state={detail} loading="Memuat kelas">
+    <Loaded state={detail} loading={t("Memuat kelas")}>
       {(data) => {
         const current = data.publications.find((item) => item.publicationId === chosen) ?? data.publications[0];
         return (
@@ -168,34 +171,34 @@ export function TeacherClass({ classId }: { classId: string }) {
               <div className="min-w-0">
                 <Link href="/teacher" className="-ml-1 flex min-h-11 items-center gap-1 font-extrabold text-[#4A4C66]">
                   <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
-                  Semua kelas
+                  {t("Semua kelas")}
                 </Link>
                 <h1 className="eh-title break-words text-[clamp(34px,4.4vw,48px)]">{data.name}</h1>
                 <p className="text-[#4A4C66]">
-                  {data.memberCount ?? 0} murid{data.hasActiveInvite ? "" : ", belum ada kode aktif"}
+                  {t("{value} murid{extra}", { value: data.memberCount ?? 0, extra: data.hasActiveInvite ? "" : t(", belum ada kode aktif") })}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
                 <Link href={`/teacher/classes/${classId}/chat`} className="eh-btn eh-btn-primary max-sm:w-full">
                   <MessagesSquare aria-hidden="true" className="h-6 w-6" />
-                  Chat kelas
+                  {t("Chat kelas")}
                   <UnreadBadge count={data.unreadMessages} />
                 </Link>
                 {code ? (
                   <ClassCode code={code} />
                 ) : (
                   <button type="button" onClick={() => setPending({ kind: "rotate" })} className="eh-btn eh-btn-white max-sm:w-full">
-                    {data.hasActiveInvite ? "Ganti kode kelas" : "Buat kode kelas"}
+                    {data.hasActiveInvite ? t("Ganti kode kelas") : t("Buat kode kelas")}
                   </button>
                 )}
               </div>
             </div>
             <FormError>{error}</FormError>
             {current ? (
-              <section aria-label="Tugas" className="flex flex-col gap-6">
+              <section aria-label={t("Tugas")} className="flex flex-col gap-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 rounded-[28px] bg-[#FFF1D8] px-6 py-5">
                   <label className="min-w-0 flex-[1_1_300px]">
-                    <span className="mb-1.5 block font-extrabold">Tugas</span>
+                    <span className="mb-1.5 block font-extrabold">{t("Tugas")}</span>
                     <select value={current.publicationId} onChange={(event) => setChosen(event.target.value)} className="eh-field">
                       {data.publications.map((item) => (
                         <option key={item.publicationId} value={item.publicationId}>
@@ -206,10 +209,10 @@ export function TeacherClass({ classId }: { classId: string }) {
                     </select>
                   </label>
                   {current.archivedAt ? (
-                    <p className="py-3 font-extrabold text-[#6E3F05]">Tugas ini sudah ditutup.</p>
+                    <p className="py-3 font-extrabold text-[#6E3F05]">{t("Tugas ini sudah ditutup.")}</p>
                   ) : (
                     <button type="button" onClick={() => setPending({ kind: "archive", item: current })} className="eh-btn eh-btn-white max-sm:w-full">
-                      Tutup tugas
+                      {t("Tutup tugas")}
                     </button>
                   )}
                 </div>
@@ -217,10 +220,10 @@ export function TeacherClass({ classId }: { classId: string }) {
               </section>
             ) : (
               <section className="rounded-[28px] bg-[#FFF1D8] px-6 py-6">
-                <h2 className="eh-title text-[27px]">Belum ada tugas</h2>
-                <p className="mb-4 text-[#3A3B57]">Tinjau satu petualangan di studio, lalu bagikan ke kelas ini.</p>
+                <h2 className="eh-title text-[27px]">{t("Belum ada tugas")}</h2>
+                <p className="mb-4 text-[#3A3B57]">{t("Tinjau satu petualangan di studio, lalu bagikan ke kelas ini.")}</p>
                 <Link href="/teacher" className="eh-btn eh-btn-primary">
-                  Pilih petualangan
+                  {t("Pilih petualangan")}
                 </Link>
               </section>
             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
 import type {
@@ -9,13 +10,25 @@ import type {
   ActivitySessionDTO,
   LessonBlockDTO,
   PublicActivityItem,
+  RewardsSummaryDTO,
   SubmittedAnswerDTO,
 } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
-import { api, failureMessage, newRequestId } from "./api";
+import { useReducedMotionPref } from "@/hooks/eduhub/useReducedMotionPref";
+import { api, failureMessage, newRequestId, useApi } from "./api";
 import { readLocalPreferences } from "./client-api";
-import { RecoveryButton } from "./JourneyMapClient";
+import { RecoveryButton, recoveryText } from "./JourneyMapClient";
+import { Reveal } from "./Reveal";
 import { Fox, FormError, Meter, StateMessage, type FoxMood } from "./ui";
+import { Burst, Confetti } from "./Confetti";
+import { useT } from "@/components/i18n/LocaleProvider";
+import { msg, type Translate } from "@/lib/i18n/translate";
+
+/** Judul dari server memakai bahasa Indonesia untuk misi pemulihan dan tantangan akhir. */
+function sessionTitle(t: Translate, title: string): string {
+  const topic = title.split("Misi pemulihan: ")[1];
+  return topic ? t("Misi pemulihan: {topicTitle}", { topicTitle: topic }) : t(title);
+}
 
 /** Isian murid untuk satu soal: ID pilihan, benar/salah, atau pasangan kiri ke kanan. */
 type Draft = string | boolean | Record<string, string>;
@@ -47,26 +60,6 @@ function chime() {
   setTimeout(() => void audio.close(), 700);
 }
 
-const BITS = Array.from({ length: 16 }, (_, index) => ({
-  x: Math.round(Math.cos((index / 16) * Math.PI * 2) * (90 + (index % 3) * 34)),
-  y: Math.round(Math.sin((index / 16) * Math.PI * 2) * (70 + (index % 4) * 22) - 50),
-  color: ["#F8B83E", "#FF7D92", "#6FD39A", "#59B9F2", "#8E78EC"][index % 5],
-}));
-
-function Confetti() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[40%]">
-      {BITS.map((bit, index) => (
-        <span
-          key={index}
-          className={cn("eh-bit absolute h-3 w-3", index % 2 ? "rounded-full" : "rounded-[3px]")}
-          style={{ background: bit.color, "--x": `${bit.x}px`, "--y": `${bit.y}px` } as React.CSSProperties}
-        />
-      ))}
-    </div>
-  );
-}
-
 const PAIR_TONES = ["#0369A1", "#8B530C", "#6346D9", "#167A4B", "#B52E47"];
 
 function MatchingBoard({
@@ -80,6 +73,7 @@ function MatchingBoard({
   locked: boolean;
   onChange: (draft: Record<string, string>) => void;
 }) {
+  const t = useT();
   const [active, setActive] = useState<string | null>(null);
   const cell = "eh-option !min-h-[66px] !px-3 !text-[17px] leading-tight";
 
@@ -106,10 +100,10 @@ function MatchingBoard({
   return (
     <div>
       <p className="mb-3 text-[#4A4C66]">
-        {locked ? "Pasanganmu:" : active === null ? "Pilih satu di kiri dulu." : "Sekarang pilih pasangannya di kanan."}
+        {locked ? t("Pasanganmu:") : active === null ? t("Pilih satu di kiri dulu.") : t("Sekarang pilih pasangannya di kanan.")}
       </p>
       <div className="grid grid-cols-2 gap-3.5">
-        <div role="group" aria-label="Kiri" className="flex flex-col gap-3.5">
+        <div role="group" aria-label={t("Kiri")} className="flex flex-col gap-3.5">
           {item.left.map((left) => (
             <button
               key={left.id}
@@ -126,7 +120,7 @@ function MatchingBoard({
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Kanan" className="flex flex-col gap-3.5">
+        <div role="group" aria-label={t("Kanan")} className="flex flex-col gap-3.5">
           {item.right.map((right) => {
             const owner = Object.keys(draft).find((leftId) => draft[leftId] === right.id);
             const ownerText = item.left.find((left) => left.id === owner)?.text;
@@ -141,7 +135,7 @@ function MatchingBoard({
               >
                 {badge(owner)}
                 <span className="min-w-0 break-words">{right.text}</span>
-                {ownerText ? <span className="sr-only">, dipasangkan dengan {ownerText}</span> : null}
+                {ownerText ? <span className="sr-only">{t(", dipasangkan dengan {ownerText}", { ownerText })}</span> : null}
               </button>
             );
           })}
@@ -162,6 +156,7 @@ function AnswerArea({
   feedback?: ActivityFeedbackItem;
   onChange: (draft: Draft) => void;
 }) {
+  const t = useT();
   if (item.kind === "matching") {
     return <MatchingBoard item={item} draft={(draft as Record<string, string>) ?? {}} locked={Boolean(feedback)} onChange={onChange} />;
   }
@@ -169,14 +164,14 @@ function AnswerArea({
     item.kind === "mcq"
       ? item.options.map((option) => ({ value: option.id, label: option.text }))
       : [
-          { value: true, label: "Benar" },
-          { value: false, label: "Salah" },
+          { value: true, label: t("Benar") },
+          { value: false, label: t("Salah") },
         ];
   return (
-    <div role="group" aria-label="Pilihan jawaban" className="flex flex-col gap-3.5">
+    <div role="group" aria-label={t("Pilihan jawaban")} className="flex flex-col gap-3.5">
       {options.map((option) => {
         const on = draft === option.value;
-        const right = feedback?.correctAnswerDisplay === option.label;
+        const right = feedback !== undefined && feedback !== null && t(feedback.correctAnswerDisplay) === t(option.label);
         const look = right ? "yes" : feedback && on ? "no" : on ? "on" : undefined;
         return (
           <button
@@ -190,7 +185,7 @@ function AnswerArea({
           >
             <span className="min-w-0 break-words">{option.label}</span>
             {feedback && !feedback.correct && (right || on) ? (
-              <span className="whitespace-nowrap text-base font-black">{right ? "Jawaban tepat" : "Pilihanmu"}</span>
+              <span className="whitespace-nowrap text-base font-black">{right ? t("Jawaban tepat") : t("Pilihanmu")}</span>
             ) : null}
           </button>
         );
@@ -200,12 +195,13 @@ function AnswerArea({
 }
 
 const REPORT_REASONS = [
-  { value: "wrong_answer", label: "Jawabannya salah" },
-  { value: "confusing", label: "Soalnya membingungkan" },
-  { value: "inappropriate", label: "Isinya nggak pantas" },
+  { value: "wrong_answer", label: msg("Jawabannya salah") },
+  { value: "confusing", label: msg("Soalnya membingungkan") },
+  { value: "inappropriate", label: msg("Isinya nggak pantas") },
 ] as const;
 
 function ReportItem({ contextId, itemId }: { contextId: string; itemId: string }) {
+  const t = useT();
   const [state, setState] = useState<"closed" | "open" | "sending" | "sent">("closed");
   const [error, setError] = useState("");
   async function send(reason: string) {
@@ -219,16 +215,16 @@ function ReportItem({ contextId, itemId }: { contextId: string; itemId: string }
       setState("open");
     }
   }
-  if (state === "sent") return <p role="status" className="text-base font-extrabold">Makasih, laporanmu sudah masuk.</p>;
+  if (state === "sent") return <p role="status" className="text-base font-extrabold">{t("Makasih, laporanmu sudah masuk.")}</p>;
   if (state === "closed") {
     return (
       <button type="button" onClick={() => setState("open")} className="min-h-11 cursor-pointer text-base font-extrabold underline underline-offset-4">
-        Laporkan soal ini
+        {t("Laporkan soal ini")}
       </button>
     );
   }
   return (
-    <div role="group" aria-label="Alasan laporan" className="mt-1 flex flex-wrap gap-2">
+    <div role="group" aria-label={t("Alasan laporan")} className="mt-1 flex flex-wrap gap-2">
       {REPORT_REASONS.map((reason) => (
         <button
           key={reason.value}
@@ -237,7 +233,7 @@ function ReportItem({ contextId, itemId }: { contextId: string; itemId: string }
           onClick={() => void send(reason.value)}
           className="min-h-11 cursor-pointer rounded-full border-2 border-current bg-white px-4 text-base font-extrabold"
         >
-          {reason.label}
+          {t(reason.label)}
         </button>
       ))}
       <FormError>{error}</FormError>
@@ -246,7 +242,8 @@ function ReportItem({ contextId, itemId }: { contextId: string; itemId: string }
 }
 
 function Lesson({ block, index }: { block: LessonBlockDTO; index: number }) {
-  const heading = { paragraph: "Baca dulu, yuk", example: "Contohnya begini", callout: "Yang perlu diingat" }[block.kind];
+  const t = useT();
+  const heading = { paragraph: t("Baca dulu, yuk"), example: t("Contohnya begini"), callout: t("Yang perlu diingat") }[block.kind];
   return (
     <div className="flex items-start gap-3.5 sm:gap-5">
       <div className="hidden w-[118px] flex-none sm:block">
@@ -260,7 +257,7 @@ function Lesson({ block, index }: { block: LessonBlockDTO; index: number }) {
       >
         <h1 className="eh-title text-[clamp(24px,3.4vw,30px)]">{heading}</h1>
         <p className="mt-3 whitespace-pre-line text-[19px] leading-[1.65]">{block.text}</p>
-        {block.sourceRefs.length ? <p className="mt-4 text-base text-[#4A4C66]">Sumber: {block.sourceRefs.join(", ")}</p> : null}
+        {block.sourceRefs.length ? <p className="mt-4 text-base text-[#4A4C66]">{t("Sumber: {list}", { list: block.sourceRefs.map((ref) => t(ref)).join(", ") })}</p> : null}
       </div>
     </div>
   );
@@ -270,74 +267,133 @@ function Result({
   session,
   result,
   mapHref,
+  onRepeat,
 }: {
   session: ActivitySessionDTO;
   result: ActivityResultDTO;
   mapHref: string;
+  onRepeat: () => void;
 }) {
+  const t = useT();
+  const { data: rewards } = useApi<RewardsSummaryDTO>("/me/rewards");
+  const xp = useCountUp(result.xpAwarded);
   const review = session.kind === "CHALLENGE" ? result.feedback : [];
-  const good = result.scoreDen === 0 || result.scoreNum / result.scoreDen >= 0.6;
+  const ratio = result.scoreDen === 0 ? 1 : result.scoreNum / result.scoreDen;
+  const good = ratio >= 0.6;
+  const stars = ratio >= 1 ? 3 : good ? 2 : 1;
+  const facts = [
+    { label: t("XP"), value: `+${xp}`, tone: "text-[#8B530C]" },
+    ...(result.scoreDen > 0 ? [{ label: t("tepat"), value: `${result.scoreNum}/${result.scoreDen}`, tone: "text-[#167A4B]" }] : []),
+    ...(rewards ? [{ label: t("hari belajar"), value: String(rewards.currentStreakDays), tone: "text-[#B52E47]" }] : []),
+  ];
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[680px] flex-col items-center justify-center gap-6 px-5 py-10 text-center">
-      <div className="relative w-[clamp(140px,30vw,190px)]">
-        <Fox mood={good ? "celebrate" : "encourage"} />
-        {good ? <Confetti /> : null}
-      </div>
-      <div>
-        <h1 className="eh-title text-[clamp(36px,6vw,54px)]">
-          {result.adventureCompleted ? "Petualangan selesai!" : good ? "Pos selesai!" : "Selesai, keren sudah nyoba"}
-        </h1>
-        <p className="mt-1 text-[19px] text-[#4A4C66]">{session.title}</p>
-      </div>
-      <dl className="flex w-full flex-wrap justify-center gap-4">
-        <div className="min-w-[150px] flex-1 rounded-3xl bg-[#FFF1D8] px-5 py-4 text-[#6E3F05]">
-          <dd className="eh-title text-[38px]">+{result.xpAwarded}</dd>
-          <dt className="font-extrabold">XP</dt>
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#6346D9] px-5 py-9 text-white">
+      <Image src="/eduhub/finish-sky.svg" alt="" width={1280} height={820} unoptimized className="absolute inset-0 h-full w-full" />
+      <div data-scene className="relative flex w-full max-w-[640px] flex-col items-center gap-[18px] text-center">
+        <Reveal from="still" className="flex items-end gap-1.5">
+          <span className="sr-only">{t("{stars} dari 3 bintang", { stars })}</span>
+          {[62, 80, 62].map((size, index) => (
+            <svg
+              key={index}
+              aria-hidden="true"
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill={index < stars ? "#F8B83E" : "#4830A9"}
+              stroke="#24243A"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              className="eh-part"
+              style={{ animationDelay: `${0.9 + index * 0.26}s` }}
+            >
+              <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9z" />
+            </svg>
+          ))}
+        </Reveal>
+        <div className="relative w-[min(210px,48vw)]">
+          {good ? <Burst /> : null}
+          <Reveal from="drop" delay={0.15}>
+            <div className="eh-hop">
+              <Fox mood={good ? "celebrate" : "encourage"} />
+            </div>
+          </Reveal>
         </div>
-        {result.scoreDen > 0 ? (
-          <div className="min-w-[150px] flex-1 rounded-3xl bg-[#E5F8EB] px-5 py-4 text-[#0F5A37]">
-            <dd className="eh-title text-[38px]">
-              {result.scoreNum} dari {result.scoreDen}
-            </dd>
-            <dt className="font-extrabold">jawaban tepat</dt>
-          </div>
-        ) : null}
-      </dl>
-      {result.xpAwarded === 0 ? <p className="text-[#4A4C66]">XP cuma didapat waktu pertama kali selesai. Mengulang tetap bagus buat ingatanmu.</p> : null}
-      {result.recommendation ? (
-        <section className="flex w-full flex-col items-stretch gap-3 rounded-3xl border-[2.5px] border-[#24243A] bg-[#FFC94D] p-5 text-left">
-          <h2 className="eh-title text-2xl">Misi pemulihan: {result.recommendation.topicTitle}</h2>
-          <p>{result.recommendation.explanation}</p>
-          <RecoveryButton contextId={session.contextId} topicId={result.recommendation.topicId} />
-        </section>
-      ) : null}
-      {review.length ? (
-        <section className="w-full text-left">
-          <h2 className="eh-title mb-3 text-[27px]">Pembahasan</h2>
-          <ol className="flex flex-col gap-3">
-            {review.map((feedback, index) => (
-              <li key={feedback.itemId} className={cn("rounded-3xl px-5 py-4", feedback.correct ? "bg-[#E5F8EB]" : "bg-[#FFE8EC]")}>
-                <p className="font-black">
-                  {index + 1}. {session.items.find((item) => item.id === feedback.itemId)?.prompt}
-                </p>
-                <p className={cn("font-extrabold", feedback.correct ? "text-[#0F5A37]" : "text-[#96203A]")}>
-                  {feedback.correct ? "Tepat." : `Jawaban yang tepat: ${feedback.correctAnswerDisplay}`}
-                </p>
-                <p>{feedback.explanation}</p>
-                <ReportItem contextId={session.contextId} itemId={feedback.itemId} />
-              </li>
+        <Reveal delay={0.4}>
+          <h1 className="eh-title text-[clamp(44px,8vw,68px)] !leading-none">
+            {result.adventureCompleted ? t("Petualangan selesai!") : good ? t("Pos selesai!") : t("Selesai, keren sudah nyoba")}
+          </h1>
+        </Reveal>
+        <Reveal delay={0.5} className="max-w-[24em] text-[20px]">
+          <p>{sessionTitle(t, session.title)}</p>
+          {result.xpAwarded === 0 ? <p className="mt-1 text-[17px] text-[#E2DBFF]">{t("XP cuma didapat waktu pertama kali selesai. Mengulang tetap bagus buat ingatanmu.")}</p> : null}
+        </Reveal>
+        <Reveal delay={0.62} className="mt-1.5 w-full">
+          <dl className="flex w-full divide-x-[2.5px] divide-[#ECEDF5] rounded-3xl border-[2.5px] border-[#24243A] bg-white text-[#24243A] shadow-[0_6px_0_#24243A]">
+            {facts.map((fact) => (
+              <div key={fact.label} className="flex min-w-0 flex-1 flex-col-reverse px-2 py-[18px]">
+                <dt className="text-[#4A4C66]">{fact.label}</dt>
+                <dd className={cn("eh-title text-[38px] !leading-none", fact.tone)}>{fact.value}</dd>
+              </div>
             ))}
-          </ol>
-        </section>
-      ) : null}
-      <Link href={mapHref} className="eh-btn eh-btn-primary eh-btn-lg w-full max-w-[440px]">
-        Kembali ke peta
-      </Link>
+          </dl>
+        </Reveal>
+        {result.recommendation ? (
+          <Reveal delay={0.7} className="w-full">
+            <section className="flex w-full flex-col items-stretch gap-3 rounded-3xl border-[2.5px] border-[#24243A] bg-[#FFC94D] p-5 text-left text-[#24243A]">
+              <h2 className="eh-title text-2xl">{t("Misi pemulihan: {topicTitle}", { topicTitle: result.recommendation.topicTitle })}</h2>
+              <p>{recoveryText(t, result.recommendation)}</p>
+              <RecoveryButton contextId={session.contextId} topicId={result.recommendation.topicId} />
+            </section>
+          </Reveal>
+        ) : null}
+        <Reveal delay={0.74} className="flex w-full flex-wrap gap-4 pt-2.5">
+          <Link href={mapHref} className="eh-btn eh-btn-gold eh-btn-lg flex-[1_1_240px]">
+            {t("Kembali ke peta")}
+          </Link>
+          {session.kind === "RECOVERY" ? null : (
+            <button type="button" onClick={onRepeat} className="eh-btn eh-btn-white eh-btn-lg flex-[1_1_200px]">
+              {session.kind === "LESSON" ? t("Baca lagi") : t("Ulangi latihan")}
+            </button>
+          )}
+        </Reveal>
+        {review.length ? (
+          <section className="mt-6 w-full rounded-3xl border-[2.5px] border-[#24243A] bg-white p-5 text-left text-[#24243A]">
+            <h2 className="eh-title mb-3 text-[27px]">{t("Pembahasan")}</h2>
+            <ol className="flex flex-col gap-3">
+              {review.map((feedback, index) => (
+                <li key={feedback.itemId} className={cn("rounded-3xl px-5 py-4", feedback.correct ? "bg-[#E5F8EB]" : "bg-[#FFE8EC]")}>
+                  <p className="font-black">
+                    {index + 1}. {session.items.find((item) => item.id === feedback.itemId)?.prompt}
+                  </p>
+                  <p className={cn("font-extrabold", feedback.correct ? "text-[#0F5A37]" : "text-[#96203A]")}>
+                    {feedback.correct ? t("Tepat.") : t("Jawaban yang tepat: {correctAnswerDisplay}", { correctAnswerDisplay: t(feedback.correctAnswerDisplay) })}
+                  </p>
+                  <p>{feedback.explanation}</p>
+                  <ReportItem contextId={session.contextId} itemId={feedback.itemId} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+      </div>
     </main>
   );
 }
 
-function Player({ session, mapHref }: { session: ActivitySessionDTO; mapHref: string }) {
+/** Angka naik dari nol sampai nilainya. Langsung penuh saat gerak dikurangi. */
+function useCountUp(goal: number): number {
+  const reduced = useReducedMotionPref();
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (reduced || value >= goal) return;
+    const timer = setTimeout(() => setValue(value + Math.ceil(goal / 12)), value ? 75 : 900);
+    return () => clearTimeout(timer);
+  }, [goal, reduced, value]);
+  return reduced ? goal : Math.min(goal, value);
+}
+
+function Player({ session, mapHref, onRepeat }: { session: ActivitySessionDTO; mapHref: string; onRepeat: () => void }) {
+  const t = useT();
   const lessonCount = session.lessonBlocks.length;
   const total = lessonCount + session.items.length;
   const [checked, setChecked] = useState<Record<string, ActivityFeedbackItem>>(() =>
@@ -361,7 +417,7 @@ function Player({ session, mapHref }: { session: ActivitySessionDTO; mapHref: st
     window.scrollTo({ top: 0 });
   }, [step]);
 
-  if (result) return <Result session={session} result={result} mapHref={mapHref} />;
+  if (result) return <Result session={session} result={result} mapHref={mapHref} onRepeat={onRepeat} />;
 
   const item = step >= lessonCount ? session.items[step - lessonCount] : undefined;
   const feedback = item ? checked[item.id] : undefined;
@@ -409,10 +465,10 @@ function Player({ session, mapHref }: { session: ActivitySessionDTO; mapHref: st
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-[980px] items-center gap-4 px-5 pb-2 pt-6">
-        <Link href={mapHref} aria-label="Kembali ke peta" className="grid h-12 w-12 flex-none place-items-center rounded-[14px] text-[#5A5D75]">
+        <Link href={mapHref} aria-label={t("Kembali ke peta")} className="grid h-12 w-12 flex-none place-items-center rounded-[14px] text-[#5A5D75]">
           <X aria-hidden="true" className="h-7 w-7" strokeWidth={3.4} />
         </Link>
-        <Meter label={`Kemajuan ${session.title}`} value={position} max={total} className="!h-5 flex-1" />
+        <Meter label={t("Kemajuan {title}", { title: sessionTitle(t, session.title) })} value={position} max={total} className="!h-5 flex-1" />
         <span className="min-w-12 text-right font-black">
           {step + 1} / {total}
         </span>
@@ -450,12 +506,12 @@ function Player({ session, mapHref }: { session: ActivitySessionDTO; mapHref: st
             <div className="eh-sheet" style={{ background: feedback.correct ? "#E5F8EB" : "#FFE8EC", color: feedback.correct ? "#0F5A37" : "#96203A" }}>
               <div className="mx-auto max-h-[46dvh] max-w-[720px] overflow-y-auto px-5 pb-2 pt-5">
                 <h2 className="eh-title text-[26px]">
-                  {feedback.correct ? "Tepat!" : feedback.scoreFraction > 0 ? "Sebagian sudah tepat" : "Belum tepat"}
+                  {feedback.correct ? t("Tepat!") : feedback.scoreFraction > 0 ? t("Sebagian sudah tepat") : t("Belum tepat")}
                 </h2>
-                {!feedback.correct ? <p className="font-black">Jawaban yang tepat: {feedback.correctAnswerDisplay}</p> : null}
+                {!feedback.correct ? <p className="font-black">{t("Jawaban yang tepat: {correctAnswerDisplay}", { correctAnswerDisplay: t(feedback.correctAnswerDisplay) })}</p> : null}
                 <p className="mt-1">
                   {feedback.explanation}
-                  {feedback.sourceRefs.length ? ` (Sumber: ${feedback.sourceRefs.join(", ")})` : ""}
+                  {feedback.sourceRefs.length ? t(" (Sumber: {list})", { list: feedback.sourceRefs.map((ref) => t(ref)).join(", ") }) : ""}
                 </p>
                 <ReportItem key={item.id} contextId={session.contextId} itemId={item.id} />
               </div>
@@ -470,12 +526,12 @@ function Player({ session, mapHref }: { session: ActivitySessionDTO; mapHref: st
             <FormError>{error}</FormError>
             {step > 0 && !session.instantFeedback ? (
               <button type="button" onClick={() => setStep(step - 1)} disabled={busy} className="eh-btn eh-btn-white">
-                Balik
+                {t("Balik")}
               </button>
             ) : null}
             {item && session.instantFeedback && !feedback ? (
               <button type="button" onClick={() => void check()} disabled={!answer || busy} className="eh-btn eh-btn-primary eh-btn-lg flex-1 sm:max-w-[240px]">
-                Periksa
+                {t("Periksa")}
               </button>
             ) : (
               <button
@@ -487,7 +543,7 @@ function Player({ session, mapHref }: { session: ActivitySessionDTO; mapHref: st
                   feedback ? (feedback.correct ? "eh-btn-success" : "eh-btn-danger") : "eh-btn-primary"
                 )}
               >
-                {busy ? "Menyimpan" : last ? (session.kind === "CHALLENGE" ? "Kumpulkan" : "Selesai") : "Lanjut"}
+                {busy ? t("Menyimpan") : last ? (session.kind === "CHALLENGE" ? t("Kumpulkan") : t("Selesai")) : t("Lanjut")}
               </button>
             )}
           </div>
@@ -506,6 +562,7 @@ export function ActivityPlayer({
   nodeId: string;
   recoveryId?: string;
 }) {
+  const t = useT();
   const [session, setSession] = useState<ActivitySessionDTO | null>(null);
   const [error, setError] = useState("");
   const started = useRef(false);
@@ -529,13 +586,19 @@ export function ActivityPlayer({
     void start();
   }, [start]);
 
-  if (session) return <Player session={session} mapHref={mapHref} />;
+  if (session) {
+    const repeat = () => {
+      setSession(null);
+      void start();
+    };
+    return <Player key={session.sessionId} session={session} mapHref={mapHref} onRepeat={repeat} />;
+  }
   return (
     <main className="grid min-h-dvh place-items-center">
       {error ? (
         <StateMessage
           role="alert"
-          title="Belum bisa dibuka"
+          title={t("Belum bisa dibuka")}
           action={
             <>
               <button
@@ -546,10 +609,10 @@ export function ActivityPlayer({
                   void start();
                 }}
               >
-                Coba lagi
+                {t("Coba lagi")}
               </button>
               <Link href={mapHref} className="eh-btn eh-btn-white">
-                Ke peta
+                {t("Ke peta")}
               </Link>
             </>
           }
@@ -557,7 +620,7 @@ export function ActivityPlayer({
           {error}
         </StateMessage>
       ) : (
-        <StateMessage role="status" title="Menyiapkan aktivitas" />
+        <StateMessage role="status" title={t("Menyiapkan aktivitas")} />
       )}
     </main>
   );

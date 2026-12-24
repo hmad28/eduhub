@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { db, materials } from "@/lib/db";
+import { adventureVersions, db, materials, sourceSnapshots } from "@/lib/db";
 import { apiError, apiOk } from "@/lib/api-response";
 import { limitCaller } from "@/lib/rate-limit";
 import type { MaterialListItem } from "@/types/eduhub";
@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
         charCount: materials.charCount,
         storageKey: materials.storageKey,
         createdAt: materials.createdAt,
+        hasAdventure: sql<boolean>`exists (select 1 from ${sourceSnapshots} s join ${adventureVersions} v on v.source_snapshot_id = s.id where s.material_id = "materials"."id")`,
       })
       .from(materials)
       .where(eq(materials.userId, userId))
@@ -61,6 +62,7 @@ export async function GET(request: NextRequest) {
       fileName: row.fileName,
       charCount: row.charCount,
       hasRawFile: Boolean(row.storageKey),
+      hasAdventure: row.hasAdventure,
       createdAt: row.createdAt.toISOString(),
     }));
 

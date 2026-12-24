@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
 import { AppShell } from "@/components/eduhub/AppShell";
 import { SettingsClient, type ProfileTab } from "@/components/eduhub/SettingsClient";
 import { isSuperadmin, isTeacher, requirePageUser } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Profil | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Profil"));
 
 const TABS: ProfileTab[] = ["perjalanan", "ujian", "pengaturan"];
 

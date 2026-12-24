@@ -21,10 +21,13 @@ import { PembahasanEssay } from "@/components/result/PembahasanEssay";
 import { LearningRecommendations } from "@/components/result/LearningRecommendations";
 import { ResultActions } from "@/components/result/ResultActions";
 import Image from "next/image";
+import { useT } from "@/components/i18n/LocaleProvider";
+import { localeTag } from "@/lib/i18n/dates";
 
 type TabType = "overview" | "pg" | "essay";
 
 export default function ExamResultPage() {
+  const t = useT();
   const router = useRouter();
   const [result, setResult] = useState<ExamResult | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -120,14 +123,14 @@ export default function ExamResultPage() {
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
-              <span className="hidden sm:inline">Kembali</span>
+              <span className="hidden sm:inline">{t("Kembali")}</span>
             </Link>
 
             <div className="flex items-center gap-2 w-full justify-center">
-              <span className="font-bold gradient-text flex items-center gap-2">Hasil 
+              <span className="font-bold gradient-text flex items-center gap-2">{t("Hasil")} 
                 <Image
                   src="/images/17.png"
-                  alt="Logo Ujian Digital AI"
+                  alt={t("Logo Ujian Digital AI")}
                   width={100}
                   height={10}
                 />
@@ -144,9 +147,9 @@ export default function ExamResultPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex gap-1 py-2 overflow-x-auto">
             {[
-              { id: "overview" as TabType, label: "Ringkasan", icon: null },
-              { id: "pg" as TabType, label: "Pilihan Ganda", icon: FileText },
-              { id: "essay" as TabType, label: "Essay", icon: PenLine },
+              { id: "overview" as TabType, label: t("Ringkasan"), icon: null },
+              { id: "pg" as TabType, label: t("Pilihan Ganda"), icon: FileText },
+              { id: "essay" as TabType, label: t("Essay"), icon: PenLine },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -175,7 +178,7 @@ export default function ExamResultPage() {
             <div className="lg:col-span-2 space-y-6">
               <ScoreCard
                 ringkasan={ringkasan}
-                mataPelajaran={examData.metadata.mataPelajaran}
+                mataPelajaran={t(examData.metadata.mataPelajaran)}
                 jenjang={examData.metadata.jenjang}
                 kelas={examData.metadata.kelas}
                 totalPG={totalPG}
@@ -206,15 +209,15 @@ export default function ExamResultPage() {
                 className="card p-6"
               >
                 <h3 className="font-bold text-gray-900 mb-4">
-                  Info Ujian
+                  {t("Info Ujian")}
                 </h3>
                 <div className="space-y-3">
                   <div className="text-center">
-                    <p className="text-sm text-gray-500">Tanggal Ujian</p>
+                    <p className="text-sm text-gray-500">{t("Tanggal Ujian")}</p>
                     <p className="font-medium text-gray-900">
                       {new Date(
                         examData.metadata.tanggalGenerate
-                      ).toLocaleDateString("id-ID", {
+                      ).toLocaleDateString(localeTag(), {
                         weekday: "long",
                         year: "numeric",
                         month: "long",
@@ -223,9 +226,9 @@ export default function ExamResultPage() {
                     </p>
                   </div>
                   <div className="text-center pt-3 border-t border-gray-100">
-                    <p className="text-sm text-gray-500">Jumlah Soal</p>
+                    <p className="text-sm text-gray-500">{t("Jumlah Soal")}</p>
                     <p className="font-medium text-gray-900">
-                      {totalPG} PG + {totalEssay} Essay
+                      {t("{totalPG} PG + {totalEssay} Essay", { totalPG, totalEssay })}
                     </p>
                   </div>
                 </div>
@@ -241,10 +244,10 @@ export default function ExamResultPage() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-display text-2xl text-gray-900">
-                  Pembahasan Pilihan Ganda
+                  {t("Pembahasan Pilihan Ganda")}
                 </h2>
                 <p className="text-gray-500">
-                  {ringkasan.benarPG} benar dari {totalPG} soal
+                  {t("{benarPG} benar dari {totalPG} soal", { benarPG: ringkasan.benarPG, totalPG })}
                 </p>
               </div>
               <button
@@ -254,12 +257,12 @@ export default function ExamResultPage() {
                 {expandAllPG ? (
                   <>
                     <ChevronUp className="w-4 h-4" />
-                    Tutup Semua
+                    {t("Tutup Semua")}
                   </>
                 ) : (
                   <>
                     <ChevronDown className="w-4 h-4" />
-                    Buka Semua
+                    {t("Buka Semua")}
                   </>
                 )}
               </button>
@@ -267,7 +270,7 @@ export default function ExamResultPage() {
 
             {/* Filter Buttons */}
             <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-              {["Semua", "Benar", "Salah"].map((filter) => (
+              {[t("Semua"), t("Dijawab benar"), t("Dijawab salah")].map((filter) => (
                 <button
                   key={filter}
                   className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors whitespace-nowrap"
@@ -309,10 +312,10 @@ export default function ExamResultPage() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-display text-2xl text-gray-900">
-                  Pembahasan Essay
+                  {t("Pembahasan Essay")}
                 </h2>
                 <p className="text-gray-500">
-                  Rata-rata nilai: {Math.round(ringkasan.nilaiEssay)}%
+                  {t("Rata-rata nilai: {nilaiEssay}%", { nilaiEssay: Math.round(ringkasan.nilaiEssay) })}
                 </p>
               </div>
               <button
@@ -322,12 +325,12 @@ export default function ExamResultPage() {
                 {expandAllEssay ? (
                   <>
                     <ChevronUp className="w-4 h-4" />
-                    Tutup Semua
+                    {t("Tutup Semua")}
                   </>
                 ) : (
                   <>
                     <ChevronDown className="w-4 h-4" />
-                    Buka Semua
+                    {t("Buka Semua")}
                   </>
                 )}
               </button>
@@ -367,9 +370,9 @@ export default function ExamResultPage() {
       <footer className="py-8 border-t border-gray-100 mt-12 no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
           <p className="text-gray-500 text-sm">
-            Hasil ujian ini digenerate dan dinilai oleh AI.
+            {t("Hasil ujian ini digenerate dan dinilai oleh AI.")}
             <br />
-            Gunakan sebagai referensi belajar dan terus tingkatkan kemampuanmu!
+            {t("Gunakan sebagai referensi belajar dan terus tingkatkan kemampuanmu!")}
           </p>
         </div>
       </footer>

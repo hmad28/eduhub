@@ -10,16 +10,19 @@ import { MESSAGE_MAX } from "@/lib/classroom/chat-rules";
 import { cn } from "@/lib/utils";
 import { api, failureMessage } from "./api";
 import { Fox, FormError, Loaded } from "./ui";
+import { useT } from "@/components/i18n/LocaleProvider";
+import { msg } from "@/lib/i18n/translate";
+import { localeTag } from "@/lib/i18n/dates";
 
 const REASONS: { value: ChatReportReason; label: string }[] = [
-  { value: "rude", label: "Kasar atau mengejek" },
-  { value: "unsafe", label: "Bikin nggak nyaman atau bahaya" },
-  { value: "spam", label: "Ganggu atau berulang-ulang" },
+  { value: "rude", label: msg("Kasar atau mengejek") },
+  { value: "unsafe", label: msg("Bikin nggak nyaman atau bahaya") },
+  { value: "spam", label: msg("Ganggu atau berulang-ulang") },
 ];
 const NEAR_BOTTOM = 80;
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-const dayOf = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
+const clock = (iso: string) => new Date(iso).toLocaleTimeString(localeTag(), { hour: "2-digit", minute: "2-digit" });
+const dayOf = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { weekday: "long", day: "numeric", month: "long" });
 
 /** Tindakan untuk satu pesan. Isinya beda untuk pesan sendiri, pesan teman, dan guru. */
 function MessageActions({
@@ -35,6 +38,7 @@ function MessageActions({
   onClose: () => void;
   onDone: (note: string) => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -60,22 +64,22 @@ function MessageActions({
   return (
     <dialog
       ref={ref}
-      aria-label={`Pesan dari ${message.isMe ? "kamu" : message.senderName}`}
+      aria-label={message.isMe ? t("Pesanmu") : t("Pesan {senderName}", { senderName: message.senderName })}
       onCancel={(event) => {
         event.preventDefault();
         if (!busy) onClose();
       }}
       className="eh eh-pop m-auto w-[min(440px,calc(100vw-32px))] rounded-[28px] border-[2.5px] border-[#24243A] bg-white p-6 backdrop:bg-[#24243A]/50"
     >
-      <h2 className="eh-title text-[25px]">{message.isMe ? "Pesanmu" : `Pesan ${message.senderName}`}</h2>
+      <h2 className="eh-title text-[25px]">{message.isMe ? t("Pesanmu") : t("Pesan {senderName}", { senderName: message.senderName })}</h2>
       {message.body ? <p className="mt-1 line-clamp-3 break-words text-[#4A4C66]">{message.body}</p> : null}
       <div className="mt-4 flex flex-col gap-3">
         {message.body && !message.isMe && !isTeacher ? (
           message.reportedByMe ? (
-            <p className="rounded-2xl bg-[#E5F8EB] px-4 py-3 font-extrabold text-[#0F5A37]">Sudah kamu laporkan.</p>
+            <p className="rounded-2xl bg-[#E5F8EB] px-4 py-3 font-extrabold text-[#0F5A37]">{t("Sudah kamu laporkan.")}</p>
           ) : (
             <>
-              <p className="font-extrabold">Kenapa dilaporkan?</p>
+              <p className="font-extrabold">{t("Kenapa dilaporkan?")}</p>
               {REASONS.map((reason) => (
                 <button
                   key={reason.value}
@@ -83,12 +87,12 @@ function MessageActions({
                   disabled={busy}
                   className={option}
                   onClick={() =>
-                    void run("Laporanmu sudah masuk. Makasih sudah bilang.", () =>
+                    void run(t("Laporanmu sudah masuk. Makasih sudah bilang."), () =>
                       api(`${path}/${message.id}/report`, { method: "POST", body: { reason: reason.value } })
                     )
                   }
                 >
-                  {reason.label}
+                  {t(reason.label)}
                 </button>
               ))}
             </>
@@ -99,9 +103,9 @@ function MessageActions({
             type="button"
             disabled={busy}
             className={option}
-            onClick={() => void run("Laporan ditutup.", () => api(`${path}/${message.id}/dismiss`, { method: "POST" }))}
+            onClick={() => void run(t("Laporan ditutup."), () => api(`${path}/${message.id}/dismiss`, { method: "POST" }))}
           >
-            Pesannya aman, tutup laporan
+            {t("Pesannya aman, tutup laporan")}
           </button>
         ) : null}
         {moderation ? (
@@ -110,12 +114,12 @@ function MessageActions({
             disabled={busy}
             className={option}
             onClick={() =>
-              void run(moderation.muted ? `${message.senderName} bisa kirim pesan lagi.` : `${message.senderName} nggak bisa kirim pesan dulu.`, () =>
+              void run(moderation.muted ? t("{senderName} bisa kirim pesan lagi.", { senderName: message.senderName }) : t("{senderName} nggak bisa kirim pesan dulu.", { senderName: message.senderName }), () =>
                 api(`${path.replace(/\/chat$/, "")}/members/${moderation.senderId}/chat`, { method: "PATCH", body: { muted: !moderation.muted } })
               )
             }
           >
-            {moderation.muted ? "Izinkan kirim pesan lagi" : "Bisukan murid ini"}
+            {moderation.muted ? t("Izinkan kirim pesan lagi") : t("Bisukan murid ini")}
           </button>
         ) : null}
         {message.body && (message.isMe || isTeacher) ? (
@@ -123,15 +127,15 @@ function MessageActions({
             type="button"
             disabled={busy}
             className={cn(option, "text-[#96203A]")}
-            onClick={() => void run("Pesan dihapus.", () => api(`${path}/${message.id}`, { method: "DELETE" }))}
+            onClick={() => void run(t("Pesan dihapus."), () => api(`${path}/${message.id}`, { method: "DELETE" }))}
           >
-            Hapus pesan
+            {t("Hapus pesan")}
           </button>
         ) : null}
         <FormError>{error}</FormError>
       </div>
       <button type="button" disabled={busy} onClick={onClose} className="eh-btn eh-btn-white mt-5 w-full">
-        Tutup
+        {t("Tutup")}
       </button>
     </dialog>
   );
@@ -148,6 +152,7 @@ function Bubble({
   isTeacher: boolean;
   onOpen: () => void;
 }) {
+  const t = useT();
   const { isMe, fromTeacher, body, moderation } = message;
   const canOpen = body !== null || moderation !== null;
   return (
@@ -161,8 +166,8 @@ function Bubble({
         {grouped || isMe ? null : (
           <p className="mb-1 flex flex-wrap items-center gap-x-2 font-extrabold">
             <span className="break-words">{message.senderName}</span>
-            {fromTeacher ? <span className="rounded-lg bg-[#F8B83E] px-2 text-sm leading-6 text-[#24243A]">Guru</span> : null}
-            {moderation?.muted ? <span className="rounded-lg bg-[#ECEDF5] px-2 text-sm leading-6 text-[#4A4C66]">Dibisukan</span> : null}
+            {fromTeacher ? <span className="rounded-lg bg-[#F8B83E] px-2 text-sm leading-6 text-[#24243A]">{t("Guru")}</span> : null}
+            {moderation?.muted ? <span className="rounded-lg bg-[#ECEDF5] px-2 text-sm leading-6 text-[#4A4C66]">{t("Dibisukan")}</span> : null}
           </p>
         )}
         <div
@@ -172,7 +177,7 @@ function Bubble({
             isMe ? "rounded-br-md" : "rounded-tl-md"
           )}
         >
-          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{body ?? "Pesan ini sudah dihapus"}</p>
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{body ?? t("Pesan ini sudah dihapus")}</p>
           <time dateTime={message.createdAt} className={cn("block text-right text-sm", body !== null && isMe ? "text-[#E7E1FF]" : "text-[#5A5D75]")}>
             {clock(message.createdAt)}
           </time>
@@ -180,7 +185,7 @@ function Bubble({
         {moderation?.openReports ? (
           <p className="mt-1 flex items-center gap-1.5 text-base font-extrabold text-[#96203A]">
             <Flag aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
-            Dilaporkan {moderation.openReports} murid
+            {t("Dilaporkan {openReports} murid", { openReports: moderation.openReports })}
           </p>
         ) : null}
       </div>
@@ -188,7 +193,7 @@ function Bubble({
         <button
           type="button"
           onClick={onOpen}
-          aria-label={`${isMe ? "Hapus pesanmu" : isTeacher ? `Atur pesan ${message.senderName}` : `Laporkan pesan ${message.senderName}`}, ${clock(message.createdAt)}`}
+          aria-label={`${isMe ? t("Hapus pesanmu") : isTeacher ? t("Atur pesan {senderName}", { senderName: message.senderName }) : t("Laporkan pesan {senderName}", { senderName: message.senderName })}, ${clock(message.createdAt)}`}
           className="grid h-11 w-11 flex-none cursor-pointer place-items-center self-center rounded-full text-[#5A5D75] hover:bg-[#F1F1F8]"
         >
           <Ellipsis aria-hidden="true" className="h-6 w-6" />
@@ -199,6 +204,7 @@ function Bubble({
 }
 
 function Composer({ path, onSent }: { path: string; onSent: () => Promise<void> }) {
+  const t = useT();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -235,13 +241,13 @@ function Composer({ path, onSent }: { path: string; onSent: () => Promise<void> 
       <FormError>{error}</FormError>
       <div className="flex items-end gap-3">
         <label className="min-w-0 flex-1">
-          <span className="sr-only">Tulis pesan</span>
+          <span className="sr-only">{t("Tulis pesan")}</span>
           <textarea
             ref={field}
             rows={1}
             value={text}
             maxLength={MESSAGE_MAX}
-            placeholder="Tulis pesan"
+            placeholder={t("Tulis pesan")}
             onChange={(event) => {
               setText(event.target.value);
               draftId.current = null;
@@ -255,16 +261,17 @@ function Composer({ path, onSent }: { path: string; onSent: () => Promise<void> 
             className="eh-field max-h-36 !min-h-[56px] resize-none [field-sizing:content]"
           />
         </label>
-        <button type="submit" disabled={busy || !text.trim()} aria-label="Kirim pesan" className="eh-btn eh-btn-primary mb-[5px] !min-h-[54px] !w-[60px] flex-none !p-0">
+        <button type="submit" disabled={busy || !text.trim()} aria-label={t("Kirim pesan")} className="eh-btn eh-btn-primary mb-[5px] !min-h-[54px] !w-[60px] flex-none !p-0">
           <SendHorizontal aria-hidden="true" className="h-6 w-6" strokeWidth={2.8} />
         </button>
       </div>
-      {left <= 100 ? <p className="mt-1 text-base text-[#4A4C66]">Sisa {left} karakter</p> : null}
+      {left <= 100 ? <p className="mt-1 text-base text-[#4A4C66]">{t("Sisa {left} karakter", { left })}</p> : null}
     </form>
   );
 }
 
 function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<typeof useClassChat>; backHref: string }) {
+  const t = useT();
   const [openId, setOpenId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [unseen, setUnseen] = useState(false);
@@ -309,17 +316,17 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
   }
 
   return (
-    <section aria-label={`Chat ${data.className}`} className="flex h-full flex-col">
+    <section aria-label={t("Chat {className}", { className: data.className })} className="flex h-full flex-col">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b-2 border-[#ECEDF5] pb-3">
         <div className="flex min-w-0 items-center gap-1.5">
-          <Link href={backHref} aria-label="Kembali ke kelas" className="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-[#F1F1F8]">
+          <Link href={backHref} aria-label={t("Kembali ke kelas")} className="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-[#F1F1F8]">
             <ChevronLeft aria-hidden="true" className="h-7 w-7" strokeWidth={3} />
           </Link>
           <div className="min-w-0">
-            <h1 className="eh-title break-words text-[27px]">Chat {data.className}</h1>
+            <h1 className="eh-title break-words text-[27px]">{t("Chat {className}", { className: data.className })}</h1>
             <p className="flex items-center gap-1.5 text-base text-[#4A4C66]">
               <ShieldCheck aria-hidden="true" className="h-[18px] w-[18px] flex-none max-sm:hidden" />
-              {isTeacher ? "Hanya anggota kelas ini yang bisa baca" : "Gurumu bisa baca semua pesan di sini"}
+              {isTeacher ? t("Hanya anggota kelas ini yang bisa baca") : t("Gurumu bisa baca semua pesan di sini")}
             </p>
           </div>
         </div>
@@ -335,7 +342,7 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
               })
             }
           >
-            {data.enabled ? "Tutup chat" : "Buka chat"}
+            {data.enabled ? t("Tutup chat") : t("Buka chat")}
           </button>
         ) : null}
       </header>
@@ -344,7 +351,7 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
         <div
           ref={list}
           role="log"
-          aria-label="Pesan"
+          aria-label={t("Pesan")}
           tabIndex={0}
           onScroll={(event) => {
             const box = event.currentTarget;
@@ -367,17 +374,17 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
                   })
                 }
               >
-                Pesan sebelumnya
+                {t("Pesan sebelumnya")}
               </button>
             </div>
           ) : null}
           {messages.length === 0 ? (
             <div className="mx-auto flex h-full max-w-sm flex-col items-center justify-center gap-2 text-center">
               <div className="w-[116px]">
-                <Fox mood="encourage" />
+                <Fox mood="look" />
               </div>
-              <h2 className="eh-title text-[26px]">Belum ada pesan</h2>
-              <p className="text-[#4A4C66]">{isTeacher ? "Sapa muridmu, atau tulis pengumuman pertama." : "Sapa teman sekelasmu, atau tanya soal tugas."}</p>
+              <h2 className="eh-title text-[26px]">{t("Belum ada pesan")}</h2>
+              <p className="text-[#4A4C66]">{isTeacher ? t("Sapa muridmu, atau tulis pengumuman pertama.") : t("Sapa teman sekelasmu, atau tanya soal tugas.")}</p>
             </div>
           ) : (
             <ol>
@@ -399,19 +406,19 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
         </div>
         {unseen ? (
           <button type="button" onClick={toBottom} className="eh-btn eh-btn-gold eh-btn-sm eh-pop absolute bottom-3 left-1/2 -translate-x-1/2">
-            Pesan baru
+            {t("Pesan baru")}
           </button>
         ) : null}
       </div>
 
       <div className="border-t-2 border-[#ECEDF5] pt-3">
         <p role="status" className={cn("text-base font-extrabold", chat.offline ? "text-[#96203A]" : "text-[#0F5A37]", (chat.offline || note) && "pb-2")}>
-          {chat.offline ? "Koneksinya putus. Lagi dicoba lagi." : note}
+          {chat.offline ? t("Koneksinya putus. Lagi dicoba lagi.") : note}
         </p>
-        {isTeacher && !data.enabled ? <p className="pb-2 text-base text-[#4A4C66]">Chat lagi ditutup. Murid cuma bisa baca, kamu tetap bisa kirim pesan.</p> : null}
+        {isTeacher && !data.enabled ? <p className="pb-2 text-base text-[#4A4C66]">{t("Chat lagi ditutup. Murid cuma bisa baca, kamu tetap bisa kirim pesan.")}</p> : null}
         {!isTeacher && (data.muted || !data.enabled) ? (
           <p className="rounded-2xl bg-[#F1F1F8] px-5 py-4 text-center font-extrabold text-[#4A4C66]">
-            {data.muted ? "Kamu lagi nggak bisa kirim pesan. Tanya gurumu, ya." : "Gurumu lagi menutup chat. Kamu masih bisa baca pesannya."}
+            {data.muted ? t("Kamu lagi nggak bisa kirim pesan. Tanya gurumu, ya.") : t("Gurumu lagi menutup chat. Kamu masih bisa baca pesannya.")}
           </p>
         ) : (
           <Composer path={chat.path} onSent={() => {
@@ -440,10 +447,11 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
 }
 
 export function ClassChat({ classId, backHref }: { classId: string; backHref: string }) {
+  const t = useT();
   const chat = useClassChat(classId);
   // Kesalahan hanya menutup halaman saat belum ada pesan yang bisa ditampilkan.
   return (
-    <Loaded state={{ data: chat.data, error: chat.error, reload: chat.reload }} loading="Lagi buka chat">
+    <Loaded state={{ data: chat.data, error: chat.error, reload: chat.reload }} loading={t("Lagi buka chat")}>
       {(data) => <Room data={data} chat={chat} backHref={backHref} />}
     </Loaded>
   );

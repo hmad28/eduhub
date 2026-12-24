@@ -57,6 +57,8 @@ export interface MaterialListItem {
   charCount: number;
   createdAt: string;
   hasRawFile?: boolean;
+  /** Sudah pernah dijadikan petualangan. */
+  hasAdventure: boolean;
 }
 
 export interface StoredFileSummary {
@@ -397,6 +399,8 @@ export interface LearningContextSummaryDTO {
   adventureId: string;
   versionId: string;
   title: string;
+  /** Topik atau nama file asalnya, dipakai untuk mencocokkan petualangan dengan bab. */
+  sourceTitle: string | null;
   theme: AdventureThemeId;
   mode: "personal" | "classroom";
   classroomName: string | null;

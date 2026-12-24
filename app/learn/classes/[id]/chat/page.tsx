@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
 import { ClassChat } from "@/components/eduhub/ClassChat";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Chat kelas | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Chat kelas"));
 
 export default async function ClassChatPage({ params }: { params: Promise<{ id: string }> }) {
   return (

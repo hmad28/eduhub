@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LearnHomeClient } from "@/components/eduhub/LearnHomeClient";
 import { getSubjects } from "@/lib/curriculum";
 import { isTeacher, requirePageUser } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
+import { pageMetadata } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Belajar | EduHub", robots: { index: false, follow: false } };
+export const generateMetadata = pageMetadata(msg("Belajar"));
 
 export default async function LearnPage() {
   const { userId } = await requirePageUser();

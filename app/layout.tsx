@@ -4,6 +4,8 @@ import { SessionProvider } from "@/components/providers/SessionProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TrafficBeacon } from "@/components/eduhub/TrafficBeacon";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { getLocale, getT } from "@/lib/i18n/server";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -34,10 +36,13 @@ const nunito = Nunito({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "EduHub — Petualangan Belajar & UjianKu untuk SD, SMP, SMA",
-  description:
-    "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan mode latihan UjianKu klasik.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+  title: t("EduHub: petualangan belajar untuk SD, SMP, dan SMA"),
+  description: t(
+    "Pelajaran singkat, latihan dengan penjelasan, dan ujian untuk siswa SD, SMP, dan SMA. Bisa dari catatanmu sendiri."
+  ),
   keywords: [
     "EduHub",
     "UjianKu",
@@ -47,7 +52,8 @@ export const metadata: Metadata = {
     "SMP",
     "SMA",
   ],
-};
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -55,24 +61,27 @@ export const viewport: Viewport = {
   themeColor: "#6346D9",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
   return (
     <html
-      lang="id"
+      lang={locale}
       className={`${plusJakartaSans.variable} ${inter.variable} ${baloo.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 antialiased">
         <TrafficBeacon />
-        <ErrorBoundary>
-          <SessionProvider>
-            <ToastProvider>{children}</ToastProvider>
-          </SessionProvider>
-        </ErrorBoundary>
+        <LocaleProvider locale={locale}>
+          <ErrorBoundary>
+            <SessionProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </SessionProvider>
+          </ErrorBoundary>
+        </LocaleProvider>
       </body>
     </html>
   );

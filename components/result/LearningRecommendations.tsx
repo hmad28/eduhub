@@ -3,12 +3,14 @@
 
 import { motion } from "framer-motion";
 import { Lightbulb } from "lucide-react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   saranBelajar: string[];
 }
 
 export function LearningRecommendations({ saranBelajar }: Props) {
+  const t = useT();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -21,9 +23,9 @@ export function LearningRecommendations({ saranBelajar }: Props) {
           <Lightbulb className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h3 className="font-bold text-gray-900">Saran Belajar dari AI</h3>
+          <h3 className="font-bold text-gray-900">{t("Saran Belajar dari AI")}</h3>
           <p className="text-sm text-gray-500">
-            Rekomendasi personal berdasarkan hasil ujianmu
+            {t("Rekomendasi personal berdasarkan hasil ujianmu")}
           </p>
         </div>
       </div>

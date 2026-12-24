@@ -11,6 +11,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   nomor: number;
@@ -35,6 +36,7 @@ export function PembahasanPG({
   konsepTerkait,
   tips,
 }: Props) {
+  const t = useT();
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
@@ -77,7 +79,7 @@ export function PembahasanPG({
                 benar ? "badge-success" : "badge-danger"
               )}
             >
-              {benar ? "Benar" : "Salah"}
+              {benar ? t("Dijawab benar") : t("Dijawab salah")}
             </span>
           </div>
           <p className="text-gray-800 font-medium line-clamp-2">{pertanyaan}</p>
@@ -85,7 +87,7 @@ export function PembahasanPG({
           {/* Quick Answer Info */}
           <div className="flex items-center gap-4 mt-2 text-sm">
             <span className="text-gray-500">
-              Jawaban kamu:{" "}
+              {t("Jawaban kamu:")}{" "}
               <span
                 className={cn(
                   "font-bold",
@@ -97,7 +99,7 @@ export function PembahasanPG({
             </span>
             {!benar && (
               <span className="text-gray-500">
-                Jawaban benar:{" "}
+                {t("Jawaban benar:")}{" "}
                 <span className="font-bold text-success-600">
                   {jawabanBenar}
                 </span>
@@ -174,7 +176,7 @@ export function PembahasanPG({
                 <div className="bg-primary-50 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-5 h-5 text-primary-600" />
-                    <h4 className="font-bold text-primary-900">Pembahasan</h4>
+                    <h4 className="font-bold text-primary-900">{t("Pembahasan")}</h4>
                   </div>
                   <p className="text-gray-700 leading-relaxed">{pembahasan}</p>
                 </div>
@@ -185,7 +187,7 @@ export function PembahasanPG({
                     <div className="flex items-center gap-2 mb-2">
                       <Lightbulb className="w-5 h-5 text-blue-600" />
                       <h4 className="font-bold text-blue-900">
-                        Konsep Terkait
+                        {t("Konsep Terkait")}
                       </h4>
                     </div>
                     <p className="text-gray-700 leading-relaxed">
@@ -199,7 +201,7 @@ export function PembahasanPG({
                   <div className="bg-amber-50 rounded-xl p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-lg">💡</span>
-                      <h4 className="font-bold text-amber-900">Tips Belajar</h4>
+                      <h4 className="font-bold text-amber-900">{t("Tips Belajar")}</h4>
                     </div>
                     <p className="text-gray-700 leading-relaxed">{tips}</p>
                   </div>

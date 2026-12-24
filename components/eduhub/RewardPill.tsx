@@ -6,9 +6,11 @@ import { useEffect } from "react";
 import type { RewardsSummaryDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { useApi } from "./api";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 /** XP dan streak dari server. Tidak menampilkan angka apa pun sebelum datanya sampai. */
 export function RewardPills({ className }: { className?: string }) {
+  const t = useT();
   const pathname = usePathname();
   const { data, reload } = useApi<RewardsSummaryDTO>("/me/rewards");
   useEffect(() => reload(), [pathname, reload]);
@@ -18,11 +20,11 @@ export function RewardPills({ className }: { className?: string }) {
     <div className={cn("flex gap-2", className)}>
       <span className={cn(pill, "bg-[#FFF1D8] text-[#6E3F05]")}>
         <Star aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
-        {data.totalXp} XP
+        {t("{totalXp} XP", { totalXp: data.totalXp })}
       </span>
       <span className={cn(pill, "bg-[#FFE8EC] text-[#96203A]")}>
         <Flame aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
-        {data.currentStreakDays} hari
+        {t("{currentStreakDays} hari", { currentStreakDays: data.currentStreakDays })}
       </span>
     </div>
   );

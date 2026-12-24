@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 export default function Error({
   error,
@@ -12,6 +13,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useT();
   useEffect(() => {
     console.error("Application error:", error);
   }, [error]);
@@ -24,10 +26,10 @@ export default function Error({
         </div>
 
         <h2 className="text-display text-2xl text-gray-900 mb-2">
-          Terjadi Kesalahan
+          {t("Terjadi Kesalahan")}
         </h2>
         <p className="text-gray-600 mb-6">
-          Maaf, terjadi kesalahan yang tidak terduga. Tim kami sudah diberitahu.
+          {t("Maaf, terjadi kesalahan yang tidak terduga. Silakan coba lagi.")}
         </p>
 
         {error.digest && (
@@ -39,11 +41,11 @@ export default function Error({
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button onClick={reset} className="btn-primary">
             <RefreshCw className="w-4 h-4" />
-            Coba Lagi
+            {t("Coba lagi")}
           </button>
           <Link href="/" className="btn-secondary">
             <Home className="w-4 h-4" />
-            Ke Beranda
+            {t("Ke Beranda")}
           </Link>
         </div>
       </div>

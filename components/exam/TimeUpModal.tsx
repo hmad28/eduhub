@@ -3,6 +3,7 @@
 
 import { motion } from "framer-motion";
 import { Clock, Send } from "lucide-react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function TimeUpModal({ isOpen, onSubmit, isSubmitting }: Props) {
+  const t = useT();
   if (!isOpen) return null;
 
   return (
@@ -39,11 +41,10 @@ export function TimeUpModal({ isOpen, onSubmit, isSubmitting }: Props) {
           </motion.div>
 
           <h3 className="text-display text-2xl text-gray-900 mb-2">
-            Waktu Habis!
+            {t("Waktu Habis!")}
           </h3>
           <p className="text-gray-600 mb-8">
-            Waktu ujian telah berakhir. Jawaban kamu akan dikumpulkan secara
-            otomatis.
+            {t("Waktu ujian telah berakhir. Jawaban kamu akan dikumpulkan secara otomatis.")}
           </p>
 
           <button
@@ -54,12 +55,12 @@ export function TimeUpModal({ isOpen, onSubmit, isSubmitting }: Props) {
             {isSubmitting ? (
               <>
                 <span className="loading-spinner" />
-                Mengumpulkan Jawaban...
+                {t("Mengumpulkan Jawaban...")}
               </>
             ) : (
               <>
                 <Send className="w-5 h-5" />
-                Kumpulkan Sekarang
+                {t("Kumpulkan Sekarang")}
               </>
             )}
           </button>

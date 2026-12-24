@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   nomor: number;
@@ -39,6 +40,7 @@ export function PembahasanEssay({
   konsepBenar = [],
   konsepKurang = [],
 }: Props) {
+  const t = useT();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const getScoreColor = (score: number) => {
@@ -54,12 +56,12 @@ export function PembahasanEssay({
   };
 
   const getScoreLabel = (score: number) => {
-    if (score >= 90) return "Sangat Baik! 🌟";
-    if (score >= 80) return "Baik 👍";
-    if (score >= 70) return "Cukup Baik";
-    if (score >= 60) return "Cukup";
-    if (score >= 50) return "Perlu Perbaikan";
-    return "Perlu Belajar Lagi";
+    if (score >= 90) return t("Sangat Baik! 🌟");
+    if (score >= 80) return t("Baik 👍");
+    if (score >= 70) return t("Cukup Baik");
+    if (score >= 60) return t("Cukup");
+    if (score >= 50) return t("Perlu Perbaikan");
+    return t("Perlu Belajar Lagi");
   };
 
   return (
@@ -90,7 +92,7 @@ export function PembahasanEssay({
             <span className="question-number text-xs bg-primary-100 text-primary-700">
               {nomorUrut}
             </span>
-            <span className="badge-primary text-xs">Essay</span>
+            <span className="badge-primary text-xs">{t("Essay")}</span>
             <span
               className={cn(
                 "text-xs px-2 py-0.5 rounded-full",
@@ -134,11 +136,11 @@ export function PembahasanEssay({
               <div className="pt-4">
                 <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-primary-500" />
-                  Jawabanmu
+                  {t("Jawabanmu")}
                 </h4>
                 <div className="bg-gray-50 rounded-xl p-4 font-serif text-gray-700 leading-relaxed">
                   {jawabanUser || (
-                    <span className="text-gray-400 italic">Tidak dijawab</span>
+                    <span className="text-gray-400 italic">{t("Tidak dijawab")}</span>
                   )}
                 </div>
               </div>
@@ -149,7 +151,7 @@ export function PembahasanEssay({
                   <div className="flex items-center gap-2 mb-3">
                     <CheckCircle2 className="w-5 h-5 text-success-600" />
                     <h4 className="font-bold text-success-900">
-                      Yang Sudah Benar
+                      {t("Yang Sudah Benar")}
                     </h4>
                   </div>
                   <ul className="space-y-2">
@@ -172,7 +174,7 @@ export function PembahasanEssay({
                   <div className="flex items-center gap-2 mb-3">
                     <AlertCircle className="w-5 h-5 text-amber-600" />
                     <h4 className="font-bold text-amber-900">
-                      Yang Perlu Ditambahkan
+                      {t("Yang Perlu Ditambahkan")}
                     </h4>
                   </div>
                   <ul className="space-y-2">
@@ -193,7 +195,7 @@ export function PembahasanEssay({
               <div className="bg-primary-50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Star className="w-5 h-5 text-primary-600" />
-                  <h4 className="font-bold text-primary-900">Feedback AI</h4>
+                  <h4 className="font-bold text-primary-900">{t("Feedback AI")}</h4>
                 </div>
                 <p className="text-gray-700 leading-relaxed">{feedback}</p>
               </div>
@@ -203,7 +205,7 @@ export function PembahasanEssay({
                 <div className="bg-blue-50 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-5 h-5 text-blue-600" />
-                    <h4 className="font-bold text-blue-900">Pembahasan</h4>
+                    <h4 className="font-bold text-blue-900">{t("Pembahasan")}</h4>
                   </div>
                   <p className="text-gray-700 leading-relaxed">{pembahasan}</p>
                 </div>
@@ -215,7 +217,7 @@ export function PembahasanEssay({
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">✨</span>
                     <h4 className="font-bold text-emerald-900">
-                      Contoh Jawaban Ideal
+                      {t("Contoh Jawaban Ideal")}
                     </h4>
                   </div>
                   <p className="text-gray-700 leading-relaxed font-serif">
@@ -229,7 +231,7 @@ export function PembahasanEssay({
                 <div className="bg-gray-50 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Lightbulb className="w-5 h-5 text-gray-600" />
-                    <h4 className="font-bold text-gray-900">Konsep Terkait</h4>
+                    <h4 className="font-bold text-gray-900">{t("Konsep Terkait")}</h4>
                   </div>
                   <p className="text-gray-700 leading-relaxed">
                     {konsepTerkait}

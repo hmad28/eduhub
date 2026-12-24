@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 /** Kotak konfirmasi di atas <dialog> bawaan: fokus terkunci dan Escape menutup tanpa kode tambahan. */
 export function ConfirmDialog({
@@ -18,6 +19,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -37,10 +39,10 @@ export function ConfirmDialog({
       <div className="mt-2 text-[#4A4C66]">{children}</div>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <button type="button" className="eh-btn eh-btn-white max-sm:w-full" disabled={busy} onClick={onClose}>
-          Batal
+          {t("Batal")}
         </button>
         <button type="button" className="eh-btn eh-btn-danger max-sm:w-full" disabled={busy} onClick={onConfirm}>
-          {busy ? "Sebentar" : confirmLabel}
+          {busy ? t("Sebentar") : confirmLabel}
         </button>
       </div>
     </dialog>

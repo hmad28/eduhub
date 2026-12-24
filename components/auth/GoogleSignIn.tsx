@@ -3,20 +3,22 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { FormError } from "@/components/eduhub/ui";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 /** Tanpa kunci Google, tombolnya disembunyikan di produksi dan menjelaskan sebabnya saat pengembangan. */
 export function GoogleSignIn({ label, nextPath, ready }: { label: string; nextPath: string; ready: boolean }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!ready && process.env.NODE_ENV === "production") return null;
 
   async function start() {
-    if (!ready) return setError("Google belum aktif. Isi AUTH_GOOGLE_ID dan AUTH_GOOGLE_SECRET di .env.local dulu.");
+    if (!ready) return setError(t("Google belum aktif. Isi AUTH_GOOGLE_ID dan AUTH_GOOGLE_SECRET di .env.local dulu."));
     setBusy(true);
     try {
       await signIn("google", { redirectTo: nextPath });
     } catch {
-      setError("Tidak bisa terhubung ke Google. Coba lagi.");
+      setError(t("Tidak bisa terhubung ke Google. Coba lagi."));
       setBusy(false);
     }
   }
@@ -30,12 +32,12 @@ export function GoogleSignIn({ label, nextPath, ready }: { label: string; nextPa
           <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.83Z" />
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
         </svg>
-        {busy ? "Membuka Google" : label}
+        {busy ? t("Membuka Google") : label}
       </button>
       <FormError>{error}</FormError>
       <div className="flex items-center gap-3 text-base text-[#4A4C66]">
         <span aria-hidden="true" className="h-0.5 flex-1 bg-[#ECEDF5]" />
-        atau pakai email
+        {t("atau pakai email")}
         <span aria-hidden="true" className="h-0.5 flex-1 bg-[#ECEDF5]" />
       </div>
     </>

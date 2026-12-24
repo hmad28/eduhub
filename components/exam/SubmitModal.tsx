@@ -3,6 +3,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, CheckCircle, X, Send } from "lucide-react";
+import { useT } from "@/components/i18n/LocaleProvider";
 
 interface Props {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export function SubmitModal({
   progress,
   isSubmitting,
 }: Props) {
+  const t = useT();
   const isComplete = progress.answered === progress.total;
   const unanswered = progress.total - progress.answered;
 
@@ -67,20 +69,16 @@ export function SubmitModal({
 
               {/* Title */}
               <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
-                {isComplete ? "Kumpulkan Ujian?" : "Yakin Kumpulkan?"}
+                {isComplete ? t("Kumpulkan Ujian?") : t("Yakin Kumpulkan?")}
               </h3>
 
               {/* Description */}
               <p className="text-gray-600 text-center mb-6">
                 {isComplete ? (
-                  "Semua soal sudah terjawab. Siap untuk mengumpulkan?"
+                  t("Semua soal sudah terjawab. Siap untuk mengumpulkan?")
                 ) : (
                   <>
-                    Masih ada{" "}
-                    <span className="font-bold text-warning-600">
-                      {unanswered} soal
-                    </span>{" "}
-                    yang belum dijawab. Yakin ingin mengumpulkan?
+                    {t("Masih ada {unanswered} soal yang belum dijawab. Yakin ingin mengumpulkan?", { unanswered })}
                   </>
                 )}
               </p>
@@ -88,9 +86,9 @@ export function SubmitModal({
               {/* Progress */}
               <div className="bg-gray-50 rounded-xl p-4 mb-6">
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-600">Progress</span>
+                  <span className="text-gray-600">{t("Progress")}</span>
                   <span className="font-bold text-gray-900">
-                    {progress.answered}/{progress.total} soal
+                    {t("{answered}/{total} soal", { answered: progress.answered, total: progress.total })}
                   </span>
                 </div>
                 <div className="progress-bar">
@@ -110,7 +108,7 @@ export function SubmitModal({
                   disabled={isSubmitting}
                   className="btn-secondary flex-1"
                 >
-                  Kembali
+                  {t("Kembali")}
                 </button>
                 <button
                   onClick={onConfirm}
@@ -120,12 +118,12 @@ export function SubmitModal({
                   {isSubmitting ? (
                     <>
                       <span className="loading-spinner" />
-                      Mengirim...
+                      {t("Mengirim...")}
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      Kumpulkan
+                      {t("Kumpulkan")}
                     </>
                   )}
                 </button>

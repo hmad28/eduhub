@@ -4,6 +4,8 @@ Dokumen ini adalah **satu-satunya acuan tugas aktif** untuk **Hammad**, **Ziyad*
 
 > **Pengumuman Hammad, 24 Desember 2026: redesign selesai dan dikunci.**
 > - Tampilan EduHub sekarang final. Acuannya [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md).
+> - Aplikasi sekarang dua bahasa. Teks baru wajib lewat `t()` atau `msg()` dan punya terjemahan di `lib/i18n/en.ts`, kalau tidak `npm test` gagal. Caranya di bagian *Dua bahasa* pada dokumen yang sama.
+> - Tombol, tautan, dan kartu baru wajib memakai kelas animasi sorot yang sudah ada.
 > - Isi `Z3`–`Z5` dan `D3`–`D5` sudah dikerjakan bareng redesign. Jangan dikerjakan ulang.
 > - **Ziyad lanjut ke `Z6`, Dzaki lanjut ke `D6`.** Isi kedua tugas itu sudah diganti, jadi baca lagi dari awal.
 > - Tarik `main` terbaru dan buat branch baru. Kalau `components/eduhub/ClassChat.tsx` belum ada, kodenya belum versi redesign.

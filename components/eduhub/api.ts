@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { clientT } from "@/lib/i18n/client";
 import type { ActivateAdventureResponseDTO, ApiResponse } from "@/types/eduhub";
 
 export class ApiFailure extends Error {
@@ -63,7 +64,7 @@ export async function uploadMaterial(file: File): Promise<{ materialId: string; 
 export const newRequestId = () => crypto.randomUUID();
 
 export const failureMessage = (error: unknown) =>
-  error instanceof ApiFailure ? error.message : OFFLINE;
+  clientT(error instanceof ApiFailure ? error.message : OFFLINE);
 
 export const activateAdventure = (adventureId: string, versionId: string, expectedRevision: number) =>
   api<ActivateAdventureResponseDTO>(`/adventures/${adventureId}/activate`, {

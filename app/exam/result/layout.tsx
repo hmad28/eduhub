@@ -1,11 +1,15 @@
 // app/exam/result/layout.tsx
 import { constructMetadata } from "@/lib/metadata";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = constructMetadata({
-  title: "Hasil Ujian",
-  description: "Lihat nilai dan pembahasan lengkap ujianmu",
-  noIndex: true,
-});
+export async function generateMetadata() {
+  const t = await getT();
+  return constructMetadata({
+    title: t("Hasil Ujian"),
+    description: t("Lihat nilai dan pembahasan lengkap ujianmu"),
+    noIndex: true,
+  });
+}
 
 export default function ResultLayout({
   children,
