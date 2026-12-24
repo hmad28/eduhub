@@ -180,7 +180,7 @@ export function SwitchRow({ label, description, checked, disabled, onToggle }: {
           checked ? "bg-[#3CCB82]" : "bg-[#C9CBDE]",
         )}
       >
-        <span className={cn("absolute left-1 top-1 h-[31px] w-[31px] rounded-full border-[2.5px] border-[#24243A] bg-white transition-transform", checked && "translate-x-[30px]")} />
+        <span className={cn("absolute left-1 top-1 h-[31px] w-[31px] rounded-full border-[2.5px] border-[#24243A] bg-white transition-[translate]", checked && "translate-x-[30px]")} />
       </button>
     </div>
   );

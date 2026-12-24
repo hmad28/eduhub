@@ -478,7 +478,7 @@ export async function LandingPage() {
               <ul>
                 {column.links.map((item) => (
                   <li key={item.label}>
-                    <Link href={item.href} className="inline-flex min-h-11 items-center text-[17px] text-white transition-[transform,color] hover:translate-x-1 hover:text-[#FFD98A]">
+                    <Link href={item.href} className="inline-flex min-h-11 items-center text-[17px] text-white transition-[translate,color] hover:translate-x-1 hover:text-[#FFD98A]">
                       {t(item.label)}
                     </Link>
                   </li>

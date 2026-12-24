@@ -74,7 +74,7 @@ export function GradePicker({
                   if (!on) setGrade(null);
                 }}
                 className={cn(
-                  "eh-lift eh-wiggle cursor-pointer rounded-[26px] border-[3px] px-2 pb-4 pt-3 transition-colors",
+                  "eh-lift eh-wiggle min-w-0 cursor-pointer rounded-[26px] border-[3px] px-2 pb-4 pt-3 transition-colors",
                   on ? "border-[#24243A] bg-white" : "border-transparent bg-white/35"
                 )}
               >

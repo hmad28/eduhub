@@ -158,11 +158,11 @@ export function SubjectClient({
                           onClick={() => setOpen(expanded ? null : index)}
                           className="flex min-h-[70px] w-full cursor-pointer items-center justify-between gap-3.5 rounded-[20px] px-5 py-3 text-left hover:bg-[#F7F7FC]"
                         >
-                          <span>
-                            <span className="eh-title block text-[22px]">{chapter.title}</span>
+                          <span className="min-w-0">
+                            <span className="eh-title block break-words text-[22px]">{chapter.title}</span>
                             <span className={cn("block text-base tracking-normal", context?.completedAt ? "text-[#167A4B]" : context ? "text-[#4830A9]" : "text-[#5A5D75]")}>{status}</span>
                           </span>
-                          <ChevronDown aria-hidden="true" className={cn("h-6 w-6 flex-none text-[#5A5D75] transition-transform", expanded && "rotate-180")} strokeWidth={3} />
+                          <ChevronDown aria-hidden="true" className={cn("h-6 w-6 flex-none text-[#5A5D75] transition-[rotate]", expanded && "rotate-180")} strokeWidth={3} />
                         </button>
                       </h2>
                       {expanded ? (

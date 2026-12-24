@@ -332,7 +332,7 @@ function Result({
             {facts.map((fact) => (
               <div key={fact.label} className="flex min-w-0 flex-1 flex-col-reverse px-2 py-[18px]">
                 <dt className="text-[#4A4C66]">{fact.label}</dt>
-                <dd className={cn("eh-title text-[38px] !leading-none", fact.tone)}>{fact.value}</dd>
+                <dd className={cn("eh-title text-[clamp(26px,7.5vw,38px)] !leading-none", fact.tone)}>{fact.value}</dd>
               </div>
             ))}
           </dl>
