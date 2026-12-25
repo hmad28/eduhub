@@ -1,5 +1,6 @@
 // lib/page-user.ts
 // Data pengguna untuk Server Component. Rute API tetap memeriksa aksesnya sendiri.
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { hasCapability } from "@/lib/authz";
@@ -11,8 +12,7 @@ export async function requirePageUser(): Promise<{ userId: string; name: string 
   return { userId: session.user.id, name: session.user.name?.trim() || "Penjelajah" };
 }
 
-export const isSuperadmin = (userId: string) => hasCapability(userId, "superadmin");
+// cache(): kerangka dan halamannya bertanya hal yang sama dalam satu permintaan.
+export const isSuperadmin = cache((userId: string) => hasCapability(userId, "superadmin"));
 
-export async function isTeacher(userId: string): Promise<boolean> {
-  return isTeacherModeEnabled() && (await hasCapability(userId, "teacher"));
-}
+export const isTeacher = cache(async (userId: string): Promise<boolean> => isTeacherModeEnabled() && (await hasCapability(userId, "teacher")));

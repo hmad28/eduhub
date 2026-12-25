@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { api, failureMessage, newRequestId, useApi } from "../api";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { FormError, Loaded, Meter, Segmented, UnreadBadge } from "../ui";
+import { StudioRowsSkeleton, WorkSkeleton } from "../PanelLoading";
 import { ClassCode } from "./ClassCode";
 import { useT } from "@/components/i18n/LocaleProvider";
 
@@ -18,7 +19,7 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
   const progress = useApi<ClassProgressDTO>(`/classes/${classId}/publications/${publicationId}/progress`);
   const [filter, setFilter] = useState<"semua" | "bantu">("semua");
   return (
-    <Loaded state={progress} loading={t("Memuat progres")}>
+    <Loaded state={progress} loading={t("Memuat progres")} skeleton={<StudioRowsSkeleton />}>
       {(data) => {
         const members = data.members.filter((member) => filter === "semua" || member.weakestTopic !== null);
         const measured = data.topicAggregates.filter((topic) => topic.observedResponses > 0);
@@ -162,7 +163,7 @@ export function TeacherClass({ classId }: { classId: string }) {
     : null;
 
   return (
-    <Loaded state={detail} loading={t("Memuat kelas")}>
+    <Loaded state={detail} loading={t("Memuat kelas")} skeleton={<WorkSkeleton />}>
       {(data) => {
         const current = data.publications.find((item) => item.publicationId === chosen) ?? data.publications[0];
         return (

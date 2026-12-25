@@ -35,9 +35,10 @@
 | Profil | [profil](desain/profil.webp), [HP](desain/profil-hp.webp) | `/settings` | `SettingsClient.tsx` |
 | Riwayat ujian | [riwayat](desain/riwayat.webp), [HP](desain/riwayat-hp.webp) | `/settings?tab=ujian` | `ExamHistory.tsx` |
 | Pengaturan | [pengaturan](desain/pengaturan.webp), [HP](desain/pengaturan-hp.webp) | `/settings?tab=pengaturan` | `SettingsClient.tsx` |
-| Pilih ujian | [klasik](desain/klasik.webp), [HP](desain/klasik-hp.webp) | `/exam/setup` | `app/exam/setup/page.tsx` |
+| Pilih ujian | [klasik](desain/klasik.webp), [HP](desain/klasik-hp.webp) | `/exam/setup` | `app/(app)/exam/setup/page.tsx` |
 | Mengerjakan ujian | [ujian](desain/ujian.webp), [HP](desain/ujian-hp.webp) | `/exam/start` | `app/exam/start/page.tsx`, `components/exam/**` |
-| Hasil ujian | [hasil-ujian](desain/hasil-ujian.webp), [HP](desain/hasil-ujian-hp.webp) | `/exam/result` | `app/exam/result/page.tsx`, `components/exam/ReviewItem.tsx` |
+| Hasil ujian | [hasil-ujian](desain/hasil-ujian.webp), [HP](desain/hasil-ujian-hp.webp) | `/exam/result` | `app/(app)/exam/result/page.tsx`, `components/exam/ReviewItem.tsx` |
+| Memuat | [memuat](desain/memuat.webp), [HP](desain/memuat-hp.webp) | semua halaman di dalam kerangka | `components/eduhub/PanelLoading.tsx` |
 | Studio guru | [studio](desain/studio.webp), [HP](desain/studio-hp.webp) | `/teacher`, `/teacher/classes/[id]`, `/teacher/adventures/[id]/review` | `components/eduhub/teacher/**` |
 | Superadmin | [admin](desain/admin.webp), [HP](desain/admin-hp.webp) | `/admin` | `components/eduhub/admin/AdminDashboard.tsx` |
 | Logo | [logo](desain/logo.webp) | Semua halaman | `components/eduhub/Logo.tsx` |
@@ -61,6 +62,25 @@ Nama file tanpa folder di kolom terakhir ada di `components/eduhub/`.
 | Studio guru dan superadmin | Tenang, tanpa XP, medali, atau maskot yang bergerak ramai |
 | Bahasa Indonesia | Santai dan pendek, pakai "kamu". Tanpa istilah teknis dan tanpa klaim yang belum terbukti |
 | Bahasa Inggris | Wajib ada untuk semua teks. Caranya di bagian *Dua bahasa* |
+
+## Yang diam dan yang digulir
+
+Halaman murid ada di `app/(app)/**` dan memakai satu kerangka, `app/(app)/layout.tsx`. Jangan memasang `AppShell` lagi di halaman, karena menunya jadi dibongkar pasang tiap pindah.
+
+| Bagian | Perilaku |
+|---|---|
+| Menu samping, header HP, tab bawah, header studio guru dan superadmin | Diam |
+| Panel utama | Satu-satunya yang digulir |
+| Tab Profil dan deretan mapel | Menempel di atas panel, lewat `PinnedBar` atau `sticky top-16 md:top-0` |
+| Peta: kartu judul (tablet dan laptop) dan kolom ringkasan (laptop) | Menempel di atas |
+| Latihan, ujian, bikin petualangan, pilih kelas | Bilah atas dan tombol bawah diam. Pilih kelas cuma tombol bawahnya |
+
+Aturan memuat:
+
+1. Yang diganti cuma panel utama, lewat `loading.tsx` yang memakai `PanelLoading`. Jangan membuat `app/loading.tsx`, karena itu menutup satu layar penuh.
+2. Bentuknya mengikuti halaman yang dituju. Halaman baru ditambahkan ke daftar `PANELS`, dan `<Loaded>` di dalamnya memakai kerangka yang sama lewat `skeleton`.
+3. Rubah hanya untuk tunggu yang memang lama: menyusun petualangan, membuat soal, dan menilai ujian.
+4. Halaman yang dibuka lagi dalam 30 detik langsung tampil. Setelah mengubah profil dari klien, panggil `router.refresh()`.
 
 ## Dua bahasa
 

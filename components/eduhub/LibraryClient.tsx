@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { activateAdventure, api, failureMessage, useApi } from "./api";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Art, FormError, Loaded, Meter, StateMessage } from "./ui";
+import { CardsSkeleton, ShelfSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
@@ -300,7 +301,7 @@ export function LibraryClient() {
           {t("Tambah materi")}
         </Link>
       </div>
-      <Loaded state={materials} loading={t("Lagi ambil bukumu")}>
+      <Loaded state={materials} loading={t("Lagi ambil bukumu")} skeleton={<ShelfSkeleton />}>
         {(list) => <Bookshelf materials={list} onDeleted={(id) => materials.mutate((all) => all.filter((m) => m.id !== id))} />}
       </Loaded>
       <section aria-labelledby="petualanganmu" className="mt-4 flex flex-col gap-4">
@@ -315,7 +316,7 @@ export function LibraryClient() {
             ))}
           </ul>
         ) : null}
-        <Loaded state={adventures} loading={t("Lagi ambil petualanganmu")}>
+        <Loaded state={adventures} loading={t("Lagi ambil petualanganmu")} skeleton={<CardsSkeleton />}>
           {(list) => <Adventures items={list} />}
         </Loaded>
       </section>

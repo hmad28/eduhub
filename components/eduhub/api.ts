@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { clientT } from "@/lib/i18n/client";
 import type { ActivateAdventureResponseDTO, ApiResponse } from "@/types/eduhub";
 
@@ -100,6 +100,20 @@ export function activeJobHref(): string | null {
   }
 }
 
+/**
+ * Daftar yang sering dibuka ulang. Isinya langsung tampil dari kunjungan sebelumnya, lalu disegarkan diam-diam.
+ * Yang disalin ke formulir (draf, kelas guru, sesi latihan) sengaja tidak ikut, supaya tidak mengedit data basi.
+ */
+const REUSABLE = /^\/(learning-contexts$|me\/(rewards|exams)$|materials\?|classes$|adventures$|leaderboard\?|admin\/overview\?)/;
+const seen = new Map<string, unknown>();
+
+/** Dipanggil saat masuk akun, supaya data akun sebelumnya di tab yang sama tidak pernah tampil. */
+export const forgetSeenData = () => seen.clear();
+
+const fromSeen = <T,>(path: string | null): T | null => (path === null ? null : ((seen.get(path) as T | undefined) ?? null));
+
+const neverChanges = () => () => {};
+
 interface ApiState<T> {
   path: string | null;
   data: T | null;
@@ -112,25 +126,35 @@ interface ApiState<T> {
  */
 export function useApi<T>(path: string | null, { keepPrevious = false } = {}) {
   const [state, setState] = useState<ApiState<T>>({ path: null, data: null, error: null });
+  // Nilai server selalu kosong, jadi HTML awal dan hidrasi pasti cocok.
+  const remembered = useSyncExternalStore(neverChanges, () => fromSeen<T>(path), () => null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (path === null) return;
     const controller = new AbortController();
     api<T>(path, { signal: controller.signal })
-      .then((data) => setState({ path, data, error: null }))
+      .then((data) => {
+        if (REUSABLE.test(path)) seen.set(path, data);
+        setState({ path, data, error: null });
+      })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) setState({ path, data: null, error: failureMessage(error) });
+        if (controller.signal.aborted) return;
+        seen.delete(path);
+        setState({ path, data: null, error: failureMessage(error) });
       });
     return () => controller.abort();
   }, [path, version]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const mutate = useCallback(
-    (update: (data: T) => T) => setState((s) => (s.data === null ? s : { ...s, data: update(s.data) })),
-    []
+    (update: (data: T) => T) => {
+      if (path !== null) seen.delete(path);
+      setState((s) => (s.data === null ? s : { ...s, data: update(s.data) }));
+    },
+    [path]
   );
-  const current = state.path === path || (keepPrevious && state.data !== null) ? state : { data: null, error: null };
+  const current = state.path === path || (keepPrevious && state.data !== null) ? state : { data: remembered, error: null };
   return {
     data: current.data,
     error: current.error,

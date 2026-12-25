@@ -347,7 +347,7 @@ flowchart TD
 - **Status:** `✅ DISETUJUI HAMMAD` *(PR #7 merge `385d091` — 2026-12-24; membuka kunci `D7`!)*
 - **Branch:** `feat/dzaki-d6-cocokkan-desain`
 - **Tujuan:** Memastikan semua layar di aplikasi sama dengan desain yang dikunci dan rapi di semua ukuran.
-- **File yang dikerjakan:** `components/eduhub/**`, `components/home/**`, `components/auth/**`, `app/globals.css`, `public/eduhub/**`, dan tampilan di `app/learn/**`, `app/teacher/**`, `app/settings/**`
+- **File yang dikerjakan:** `components/eduhub/**`, `components/home/**`, `components/auth/**`, `app/globals.css`, `public/eduhub/**`, dan tampilan di `app/(app)/learn/**`, `app/teacher/**`, `app/(app)/settings/**`
 - **Langkah kerja konkret:**
   1. Baca [DESAIN_TERKUNCI.md](DESAIN_TERKUNCI.md) sampai habis, termasuk tabel *Beda yang disengaja*.
   2. Buka tiap alamat di tabel layar pada `360`, `390`, `768`, `1024`, dan `1440px`, lalu bandingkan dengan gambarnya.

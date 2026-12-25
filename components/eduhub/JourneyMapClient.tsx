@@ -15,6 +15,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { api, failureMessage, newRequestId, useApi } from "./api";
 import { Art, Cloud, Fox, FormError, Loaded, Meter, Segmented } from "./ui";
+import { MapSkeleton } from "./PanelLoading";
 import { thisWeek } from "@/lib/this-week";
 import { RewardPills } from "./RewardPill";
 import { Reveal } from "./Reveal";
@@ -338,7 +339,7 @@ function JourneyMap({ map }: { map: JourneyMapDTO }) {
             ]}
           />
         </div>
-        <header className="relative z-[4] mx-5 mb-8 mt-3.5 flex flex-col gap-2.5 rounded-[22px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-[22px] pb-5 pt-[18px] text-white shadow-[0_6px_0_#24243A]">
+        <header className="relative z-[6] mx-5 md:sticky md:top-3 mb-8 mt-3.5 flex flex-col gap-2.5 rounded-[22px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-[22px] pb-5 pt-[18px] text-white shadow-[0_6px_0_#24243A]">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h1 className="eh-title text-[29px]">{map.title}</h1>
             {map.classroomName ? <span className="text-base">{map.classroomName}</span> : null}
@@ -354,7 +355,7 @@ function JourneyMap({ map }: { map: JourneyMapDTO }) {
         {view === "peta" ? <MapView map={map} islands={islands} /> : <ListView map={map} islands={islands} />}
       </div>
 
-      <aside data-scene aria-label={t("Ringkasan")} className="flex flex-col gap-[18px] px-5 py-6 xl:w-[330px] xl:flex-none">
+      <aside data-scene aria-label={t("Ringkasan")} className="flex flex-col gap-[18px] px-5 py-6 xl:sticky xl:top-0 xl:max-h-dvh xl:w-[330px] xl:flex-none xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-width:none]">
         <RewardPills className="max-md:hidden [&>span]:min-h-[50px] [&>span]:flex-1 [&>span]:justify-center [&>span]:rounded-2xl" />
         {mission ? (
           <Reveal delay={0.15}>
@@ -398,7 +399,7 @@ export function JourneyMapClient({ contextId }: { contextId: string }) {
   const t = useT();
   const state = useApi<JourneyMapDTO>(`/learning-contexts/${contextId}/map`);
   return (
-    <Loaded state={state} loading={t("Membuka peta")}>
+    <Loaded state={state} loading={t("Membuka peta")} skeleton={<MapSkeleton />}>
       {(map) => <JourneyMap map={map} />}
     </Loaded>
   );

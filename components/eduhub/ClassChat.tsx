@@ -10,6 +10,7 @@ import { MESSAGE_MAX } from "@/lib/classroom/chat-rules";
 import { cn } from "@/lib/utils";
 import { api, failureMessage } from "./api";
 import { Fox, FormError, Loaded } from "./ui";
+import { ChatSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
@@ -458,7 +459,7 @@ export function ClassChat({ classId, backHref }: { classId: string; backHref: st
   const chat = useClassChat(classId);
   // Kesalahan hanya menutup halaman saat belum ada pesan yang bisa ditampilkan.
   return (
-    <Loaded state={{ data: chat.data, error: chat.error, reload: chat.reload }} loading={t("Lagi buka chat")}>
+    <Loaded state={{ data: chat.data, error: chat.error, reload: chat.reload }} loading={t("Lagi buka chat")} skeleton={<ChatSkeleton />}>
       {(data) => <Room data={data} chat={chat} backHref={backHref} />}
     </Loaded>
   );

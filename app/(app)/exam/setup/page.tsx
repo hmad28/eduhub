@@ -123,7 +123,7 @@ export default function ExamSetupPage() {
 
   if (isLoading || error) {
     return (
-      <div className="eh grid min-h-dvh place-items-center bg-white">
+      <div className="eh grid eh-fill place-items-center bg-white">
         {error ? (
           <StateMessage
             role="alert"
@@ -147,7 +147,7 @@ export default function ExamSetupPage() {
   }
 
   return (
-    <div className="eh min-h-dvh bg-white">
+    <div className="eh eh-fill bg-white">
       {signedIn ? null : (
         <header className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-5 py-4 md:px-7">
           <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center rounded-xl">

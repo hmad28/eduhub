@@ -6,7 +6,7 @@ import type { SubjectWithCount } from "@/lib/curriculum";
 import type { LearningContextSummaryDTO } from "@/types/eduhub";
 import { useApi } from "./api";
 import { RewardPills } from "./RewardPill";
-import { Art, Cloud, Fox, Meter } from "./ui";
+import { Art, Cloud, Fox, Meter, Sk, Waiting } from "./ui";
 import { findChapterContext } from "@/lib/chapter-progress";
 import { useT } from "@/components/i18n/LocaleProvider";
 
@@ -14,7 +14,11 @@ function ContinueCard() {
   const t = useT();
   const { data, error, loading, reload } = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
   if (loading) {
-    return <div role="status" aria-label={t("Memuat petualangan terakhir")} className="h-[118px] animate-pulse rounded-[26px] bg-white/60" />;
+    return (
+      <Waiting label={t("Memuat petualangan terakhir")} className="eh-on-color">
+        <Sk className="h-[217px] !rounded-[26px] md:h-[133px]" />
+      </Waiting>
+    );
   }
   if (error) {
     return (
@@ -80,7 +84,7 @@ export function LearnHomeClient({
   const finished = (contexts ?? []).filter((context) => context.completedAt);
   const done = (subject: SubjectWithCount) => subject.chapterTitles.filter((title) => findChapterContext(finished, grade, title)).length;
   return (
-    <div className="relative min-h-dvh overflow-clip bg-[#C4E7FF]">
+    <div className="relative eh-fill overflow-clip bg-[#C4E7FF]">
       <Cloud className="left-[42%] top-11 w-32" />
       <Cloud className="right-[3%] top-[520px] w-40" delay={5} />
       <Cloud className="left-[1%] top-[880px] w-36" delay={9} />

@@ -6,6 +6,7 @@ import type { ExamHistoryDTO, ExamHistoryItemDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { useApi } from "./api";
 import { Loaded, Meter, StateMessage } from "./ui";
+import { ExamListSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { localeTag } from "@/lib/i18n/dates";
 
@@ -198,7 +199,7 @@ export function ExamHistory() {
   const t = useT();
   const history = useApi<ExamHistoryDTO>("/me/exams");
   return (
-    <Loaded state={history} loading={t("Lagi ambil riwayat ujianmu")}>
+    <Loaded state={history} loading={t("Lagi ambil riwayat ujianmu")} skeleton={<ExamListSkeleton />}>
       {(data) =>
         data.total ? (
           <History data={data} />

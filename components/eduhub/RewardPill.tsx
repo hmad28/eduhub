@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import type { RewardsSummaryDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { useApi } from "./api";
+import { Sk } from "./ui";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 /** XP dan streak dari server. Tidak menampilkan angka apa pun sebelum datanya sampai. */
@@ -14,7 +15,14 @@ export function RewardPills({ className }: { className?: string }) {
   const pathname = usePathname();
   const { data, reload } = useApi<RewardsSummaryDTO>("/me/rewards");
   useEffect(() => reload(), [pathname, reload]);
-  if (!data) return <div className={cn("min-h-11", className)} />;
+  if (!data) {
+    return (
+      <div aria-hidden="true" className={cn("flex gap-2", className)}>
+        <Sk className="h-11 w-[88px] !rounded-full" />
+        <Sk className="h-11 w-[88px] !rounded-full" />
+      </div>
+    );
+  }
   const pill = "flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-base font-black";
   return (
     <div className={cn("flex gap-2", className)}>

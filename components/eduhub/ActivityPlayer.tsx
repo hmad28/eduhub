@@ -19,7 +19,8 @@ import { api, failureMessage, newRequestId, useApi } from "./api";
 import { readLocalPreferences } from "./client-api";
 import { RecoveryButton, recoveryText } from "./JourneyMapClient";
 import { Reveal } from "./Reveal";
-import { Fox, FormError, Meter, StateMessage, type FoxMood } from "./ui";
+import { FocusSkeleton } from "./PanelLoading";
+import { Fox, FormError, Meter, StateMessage, Waiting, type FoxMood } from "./ui";
 import { Burst, Confetti } from "./Confetti";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg, type Translate } from "@/lib/i18n/translate";
@@ -463,7 +464,8 @@ function Player({ session, mapHref, onRepeat }: { session: ActivitySessionDTO; m
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-[980px] items-center gap-4 px-5 pb-2 pt-6">
+      <header className="sticky top-0 z-10 bg-white">
+        <div className="mx-auto flex w-full max-w-[980px] items-center gap-4 px-5 pb-2 pt-6 short:pt-3">
         <Link href={mapHref} aria-label={t("Kembali ke peta")} className="grid h-12 w-12 flex-none place-items-center rounded-[14px] text-[#5A5D75]">
           <X aria-hidden="true" className="h-7 w-7" strokeWidth={3.4} />
         </Link>
@@ -471,6 +473,7 @@ function Player({ session, mapHref, onRepeat }: { session: ActivitySessionDTO; m
         <span className="min-w-12 text-right font-black">
           {step + 1} / {total}
         </span>
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-center px-5 pb-9 pt-5">
         <div key={step} ref={topRef} tabIndex={-1} className="eh-enter flex flex-col gap-6 outline-none">
@@ -499,7 +502,7 @@ function Player({ session, mapHref, onRepeat }: { session: ActivitySessionDTO; m
           )}
         </div>
       </main>
-      <footer className="sticky bottom-0 overflow-hidden border-t-[2.5px] border-[#DADBEA] bg-white">
+      <footer className="sticky bottom-0 z-10 overflow-hidden border-t-[2.5px] border-[#DADBEA] bg-white">
         <div aria-live="polite">
           {feedback && item ? (
             <div className="eh-sheet" style={{ background: feedback.correct ? "#E5F8EB" : "#FFE8EC", color: feedback.correct ? "#0F5A37" : "#96203A" }}>
@@ -619,7 +622,9 @@ export function ActivityPlayer({
           {error}
         </StateMessage>
       ) : (
-        <StateMessage role="status" title={t("Menyiapkan aktivitas")} />
+        <Waiting label={t("Menyiapkan aktivitas")} className="w-full self-stretch">
+          <FocusSkeleton />
+        </Waiting>
       )}
     </main>
   );

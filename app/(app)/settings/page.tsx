@@ -1,4 +1,3 @@
-import { AppShell } from "@/components/eduhub/AppShell";
 import { SettingsClient, type ProfileTab } from "@/components/eduhub/SettingsClient";
 import { isSuperadmin, isTeacher, requirePageUser } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
@@ -17,8 +16,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     isSuperadmin(userId),
   ]);
   return (
-    <AppShell isTeacher={teacher} isSuperadmin={superadmin}>
-      <SettingsClient name={name} profile={profile} isTeacher={teacher} isSuperadmin={superadmin} initialTab={TABS.find((item) => item === tab) ?? "perjalanan"} />
-    </AppShell>
+    <SettingsClient name={name} profile={profile} isTeacher={teacher} isSuperadmin={superadmin} initialTab={TABS.find((item) => item === tab) ?? "perjalanan"} />
   );
 }

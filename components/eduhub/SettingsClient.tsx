@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import type {
   JourneyMapDTO,
@@ -18,7 +19,8 @@ import { cn } from "@/lib/utils";
 import { api, failureMessage, useApi } from "./api";
 import { applyReducedMotionToDocument, writeLocalPreferences } from "./client-api";
 import { ExamHistory } from "./ExamHistory";
-import { Art, Cloud, FoxShow, FormError, Loaded, Meter, Segmented, SwitchRow } from "./ui";
+import { Art, Cloud, FoxShow, FormError, Loaded, Meter, Segmented, SwitchRow, PinnedBar, Sk } from "./ui";
+import { LinesSkeleton, SettingRowsSkeleton, WeekSkeleton } from "./PanelLoading";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { thisWeek } from "@/lib/this-week";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -87,7 +89,7 @@ function TopicSummary({ contexts }: { contexts: LearningContextSummaryDTO[] }) {
     <section>
       <h2 className="eh-title text-[27px]">{latest.title}</h2>
       <p className="mb-4 text-[#4A4C66]">{t("Jawaban tepat per topik.")}</p>
-      <Loaded state={map} loading={t("Lagi dihitung")}>
+      <Loaded state={map} loading={t("Lagi dihitung")} skeleton={<LinesSkeleton />}>
         {(data) => (
           <ul className="flex flex-col gap-4">
             {data.topics.map((topic) => {
@@ -221,6 +223,7 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
   const t = useT();
   const preferences = useApi<UserPreferencesDTO>("/me/preferences");
   const [visible, setVisible] = useState(profile.leaderboardVisible);
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -245,6 +248,7 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
     try {
       const next = await api<LearnerProfileDTO>("/me/profile", { method: "PATCH", body: { leaderboardVisible: !visible } });
       setVisible(next.leaderboardVisible);
+      router.refresh();
     } catch (failure) {
       setError(failureMessage(failure));
     } finally {
@@ -275,7 +279,7 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
           disabled={saving}
           onToggle={() => void toggleVisible()}
         />
-        <Loaded state={preferences} loading={t("Lagi ambil setelanmu")}>
+        <Loaded state={preferences} loading={t("Lagi ambil setelanmu")} skeleton={<SettingRowsSkeleton />}>
           {(data) => (
             <>
               <SwitchRow
@@ -402,7 +406,7 @@ export function SettingsClient({
               {stats.map((item) => (
                 <div key={item.label} className="flex min-w-0 flex-1 flex-col-reverse items-center px-1 text-center">
                   <dt className="text-base">{item.label}</dt>
-                  <dd className={cn("eh-title text-[30px]", item.tone)}>{item.value ?? <span className="text-[#A9ABC4]">...</span>}</dd>
+                  <dd className={cn("eh-title flex min-h-[33px] items-center text-[30px]", item.tone)}>{item.value ?? <Sk className="h-6 w-10" />}</dd>
                 </div>
               ))}
             </dl>
@@ -410,7 +414,8 @@ export function SettingsClient({
         </div>
       </section>
       <div className="mx-auto flex max-w-[940px] flex-col gap-8 px-5 pb-14 pt-7 md:px-7">
-        <Segmented
+        <PinnedBar className="-mb-4 -mt-3">
+          <Segmented
           label={t("Bagian profil")}
           value={tab}
           onChange={setTab}
@@ -420,17 +425,18 @@ export function SettingsClient({
             { value: "pengaturan", label: t("Pengaturan") },
           ]}
         />
+        </PinnedBar>
         {tab === "perjalanan" ? (
           <>
             <div className="grid gap-x-12 gap-y-9 lg:grid-cols-2">
-              <Loaded state={rewards} loading={t("Lagi hitung XP")}>
+              <Loaded state={rewards} loading={t("Lagi hitung XP")} skeleton={<WeekSkeleton />}>
                 {(data) => <WeekChart rewards={data} />}
               </Loaded>
-              <Loaded state={contexts} loading={t("Lagi ambil hasilmu")}>
+              <Loaded state={contexts} loading={t("Lagi ambil hasilmu")} skeleton={<LinesSkeleton count={4} />}>
                 {(data) => <TopicSummary contexts={data} />}
               </Loaded>
             </div>
-            {medals ? <MedalShelf medals={medals} /> : <Loaded state={materials}>{() => null}</Loaded>}
+            {medals ? <MedalShelf medals={medals} /> : <Loaded state={materials} skeleton={<LinesSkeleton count={2} />}>{() => null}</Loaded>}
           </>
         ) : tab === "ujian" ? (
           <ExamHistory />

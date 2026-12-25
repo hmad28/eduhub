@@ -27,7 +27,7 @@ export function TeacherHeader({
     applyReducedMotionToDocument(readLocalPreferences().reducedMotion);
   }, []);
   return (
-    <header className="border-b-[2.5px] border-[#ECEDF5]">
+    <header className="sticky top-0 z-20 border-b-[2.5px] border-[#ECEDF5] bg-white print:static">
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3 md:px-7">
         <Link href={homeHref} aria-label={t(homeLabel)} className="flex min-h-11 items-center rounded-xl">
           <Logo size={34} />

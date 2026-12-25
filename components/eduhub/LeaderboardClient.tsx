@@ -7,6 +7,7 @@ import type { ClassroomSummaryDTO, LeaderboardDTO, LeaderboardRowDTO } from "@/t
 import { cn } from "@/lib/utils";
 import { useApi } from "./api";
 import { Art, Cloud, Loaded, Segmented, StateMessage } from "./ui";
+import { PodiumSkeleton, RowsSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import type { Translate } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
@@ -117,7 +118,7 @@ export function LeaderboardClient({ grade }: { grade: number | null }) {
             </div>
             <Segmented label={t("Peringkat siapa")} value={tab ?? ""} onChange={setChosen} options={tabs} className="!bg-white [&>button[aria-pressed=true]]:!bg-[#6346D9] [&>button[aria-pressed=true]]:!text-white" />
           </div>
-          <Loaded state={board} loading={t("Lagi hitung XP")}>
+          <Loaded state={board} loading={t("Lagi hitung XP")} skeleton={<PodiumSkeleton />}>
             {(data) =>
               data.top.length ? (
                 <Podium key={tab} rows={data.top.slice(0, 3)} showGrade={showGrade} />
@@ -166,7 +167,11 @@ export function LeaderboardClient({ grade }: { grade: number | null }) {
             </Link>
           </p>
         </div>
-      ) : null}
+      ) : board.error ? null : (
+        <div aria-hidden="true" className="mx-auto max-w-[760px] px-5 pb-14 pt-[26px] md:px-7">
+          <RowsSkeleton />
+        </div>
+      )}
     </div>
   );
 }

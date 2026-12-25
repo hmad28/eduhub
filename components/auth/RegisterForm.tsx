@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { forgetSeenData } from "@/components/eduhub/api";
 import { FormError } from "@/components/eduhub/ui";
 import { AuthField, PasswordField } from "./AuthFields";
 import { AuthShell } from "./AuthShell";
@@ -34,6 +35,7 @@ export function RegisterForm({ googleReady }: { googleReady: boolean }) {
         setError(body.error || t("Pendaftaran gagal. Coba lagi."));
         return;
       }
+      forgetSeenData();
       const login = await signIn("credentials", { email, password, redirect: false });
       router.replace(login?.error ? "/login" : "/learn");
       router.refresh();

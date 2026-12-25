@@ -7,10 +7,10 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, Printer, Share2 } from "lucide-react";
 import { Burst } from "@/components/eduhub/Confetti";
-import { FullScreen } from "@/components/eduhub/FullScreen";
+import { ResultSkeleton } from "@/components/eduhub/PanelLoading";
 import { Logo } from "@/components/eduhub/Logo";
 import { Reveal } from "@/components/eduhub/Reveal";
-import { Fox, FormError, Segmented } from "@/components/eduhub/ui";
+import { Fox, FormError, Segmented, Waiting } from "@/components/eduhub/ui";
 import { ReviewEssay, ReviewPG } from "@/components/exam/ReviewItem";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { useCountUp } from "@/hooks/eduhub/useCountUp";
@@ -91,7 +91,13 @@ export default function ExamResultPage() {
     };
   }, [router]);
 
-  if (!result) return <FullScreen role="status" mood="read" title={t("Membuka hasil")} />;
+  if (!result) {
+    return (
+      <Waiting label={t("Membuka hasil")}>
+        <ResultSkeleton />
+      </Waiting>
+    );
+  }
 
   const { examData, penilaian, pembahasan } = result;
   const { ringkasan } = penilaian;
@@ -162,7 +168,7 @@ export default function ExamResultPage() {
   const back = status === "authenticated" ? { href: "/settings?tab=ujian", label: t("Riwayat ujian") } : { href: "/exam/setup", label: t("Latihan ujian") };
 
   return (
-    <div className="eh min-h-dvh bg-white pb-16">
+    <div className="eh eh-fill bg-white pb-16">
       <section className="relative overflow-hidden bg-[#6346D9] text-white print:bg-white print:text-[#24243A]">
         <Image src="/eduhub/finish-sky.svg" alt="" width={1280} height={820} unoptimized className="absolute inset-0 h-full w-full object-cover print:hidden" />
         <div className="relative mx-auto max-w-[980px] px-5 pb-[76px] pt-4 md:px-7">

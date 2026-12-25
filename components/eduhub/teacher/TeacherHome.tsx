@@ -7,6 +7,7 @@ import type { ClassroomSummaryDTO, TeacherAdventureDTO } from "@/types/eduhub";
 import { api, failureMessage, newRequestId, useApi } from "../api";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Art, FormError, Loaded } from "../ui";
+import { StudioRowsSkeleton, StudioSkeleton } from "../PanelLoading";
 import { ClassCode } from "./ClassCode";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
@@ -124,7 +125,7 @@ export function TeacherHome() {
         <h2 id="kelas-guru" className="eh-title text-[30px]">
           {t("Kelas")}
         </h2>
-        <Loaded state={classes} loading={t("Memuat kelas")}>
+        <Loaded state={classes} loading={t("Memuat kelas")} skeleton={<StudioSkeleton />}>
           {(all) => {
             const owned = all.filter((item) => item.role === "owner");
             return owned.length ? (
@@ -160,7 +161,7 @@ export function TeacherHome() {
             {t("Buat petualangan")}
           </Link>
         </div>
-        <Loaded state={adventures} loading={t("Memuat petualangan")}>
+        <Loaded state={adventures} loading={t("Memuat petualangan")} skeleton={<StudioRowsSkeleton />}>
           {(list) =>
             list.length ? (
               <ul>

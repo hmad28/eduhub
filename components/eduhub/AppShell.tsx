@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChartColumn, FileText, Compass, School, Trophy, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,12 @@ function activeHref(pathname: string): string {
   return match.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? "";
 }
 
+/** Ikonnya langsung bergerak begitu ditekan, walau halamannya masih di jalan. */
+function NavIcon({ icon: Icon, className }: { icon: typeof Compass; className: string }) {
+  const { pending } = useLinkStatus();
+  return <Icon aria-hidden="true" className={cn("flex-none", className, pending && "eh-tap text-[#6346D9]")} strokeWidth={2.6} />;
+}
+
 function SideLink({
   href,
   label,
@@ -44,13 +50,13 @@ function SideLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "eh-slide eh-up flex min-h-[52px] items-center gap-3.5 rounded-2xl border-[2.5px] px-4 font-extrabold",
+        "eh-slide eh-up flex min-h-[52px] flex-none short:min-h-11 items-center gap-3.5 rounded-2xl border-[2.5px] px-4 font-extrabold",
         active
           ? "border-[#6346D9] bg-[#EEE9FF] text-[#4830A9]"
           : "border-transparent text-[#4A4C66] hover:bg-[#F4F4FA]"
       )}
     >
-      <Icon aria-hidden="true" className="h-[26px] w-[26px] flex-none" strokeWidth={2.6} />
+      <NavIcon icon={Icon} className="h-[26px] w-[26px]" />
       {t(label)}
     </Link>
   );
@@ -82,19 +88,22 @@ export function AppShell({
       <a href="#isi" className="eh-btn eh-btn-white fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
         {t("Lewati navigasi")}
       </a>
-      <aside className="print:!hidden sticky top-0 hidden h-dvh w-[236px] flex-none flex-col gap-2 overflow-y-auto border-r-[2.5px] border-[#ECEDF5] px-[18px] py-[26px] md:flex">
-        <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="mb-4 self-start rounded-xl px-3">
+      <aside className="print:!hidden sticky top-0 hidden h-dvh w-[236px] flex-none flex-col border-r-[2.5px] border-[#ECEDF5] pt-[26px] short:pt-4 md:flex">
+        <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="mb-6 ml-[18px] flex-none self-start rounded-xl px-3 short:mb-3">
           <Logo size={38} />
         </Link>
-        <nav aria-label={t("Navigasi belajar")} className="flex flex-col gap-1.5">
+        {/* Logonya diam. Kalau layarnya pendek, cuma daftar menu ini yang bisa digulir. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-[18px] pb-[26px] pt-1 [scrollbar-width:none] short:gap-1 short:pb-3">
+        <nav aria-label={t("Navigasi belajar")} className="flex flex-col gap-1.5 short:gap-0.5">
           {NAV.map((item) => (
             <SideLink key={item.href} {...item} active={item.href === active} />
           ))}
         </nav>
-        <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] flex-none bg-[#ECEDF5]" />
+        <div aria-hidden="true" className="mx-3 my-2.5 h-[2.5px] short:my-1 flex-none bg-[#ECEDF5]" />
         <SideLink href="/exam/setup" label={msg("Latihan ujian")} icon={FileText} active={pathname.startsWith("/exam")} />
         {isTeacher ? <SideLink href="/teacher" label={msg("Studio guru")} icon={School} /> : null}
         {isSuperadmin ? <SideLink href="/admin" label={msg("Superadmin")} icon={ChartColumn} /> : null}
+        </div>
       </aside>
 
       <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
@@ -104,7 +113,7 @@ export function AppShell({
           </Link>
           <RewardPills className="text-sm [&>span]:px-2.5" />
         </header>
-        <main id="isi" tabIndex={-1} className="relative min-h-full overflow-x-clip outline-none">
+        <main id="isi" tabIndex={-1} className="relative overflow-x-clip outline-none max-md:[--bars:calc(130px+env(safe-area-inset-bottom))]">
           {children}
         </main>
       </div>
@@ -123,7 +132,7 @@ export function AppShell({
               href === active ? "text-[#4830A9]" : "text-[#5A5D75]"
             )}
           >
-            <Icon aria-hidden="true" className="h-[25px] w-[25px]" strokeWidth={2.6} />
+            <NavIcon icon={Icon} className="h-[25px] w-[25px]" />
             <span className="max-w-full truncate">{t(label)}</span>
           </Link>
         ))}

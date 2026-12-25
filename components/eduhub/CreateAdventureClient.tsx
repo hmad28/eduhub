@@ -128,11 +128,13 @@ export function CreateAdventureClient(props: Props) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-[900px] items-center gap-[18px] p-5">
+      <header className="sticky top-0 z-10 bg-white">
+        <div className="mx-auto flex w-full max-w-[900px] items-center gap-[18px] p-5 short:py-3">
         <Link href={props.backHref} aria-label={t("Tutup")} className="grid h-12 w-12 place-items-center rounded-[14px] text-[#4A4C66]">
           <X aria-hidden="true" className="h-7 w-7" strokeWidth={3} />
         </Link>
         <Meter label={t("Langkah")} value={step} max={3} className="!h-[18px] flex-1" />
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-[780px] flex-1 flex-col justify-center gap-[26px] px-5 pb-10 pt-2.5">
@@ -280,7 +282,7 @@ export function CreateAdventureClient(props: Props) {
         )}
       </main>
 
-      <footer className="sticky bottom-0 flex flex-col items-center gap-2 border-t-[2.5px] border-[#DADBEA] bg-white px-5 pb-5 pt-3.5">
+      <footer className="sticky bottom-0 z-10 flex flex-col items-center gap-2 border-t-[2.5px] border-[#DADBEA] bg-white px-5 pb-5 pt-3.5">
         <FormError>{error}</FormError>
         {ongoing && error ? (
           <Link href={ongoing} className="eh-link flex min-h-11 items-center">

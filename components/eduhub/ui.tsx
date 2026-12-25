@@ -214,7 +214,30 @@ export function StateMessage({
   );
 }
 
-export function Loaded<T>({ state, loading, children }: { state: { data: T | null; error: string | null; reload: () => void }; loading?: string; children: (data: T) => ReactNode }) {
+/** Kotak abu-abu berdenyut di tempat isi yang belum sampai. */
+export function Sk({ className, style }: { className?: string; style?: CSSProperties }) {
+  return <span aria-hidden="true" className={cn("eh-sk block rounded-lg", className)} style={style} />;
+}
+
+/** Tab yang mengganti isi halaman: tetap menempel di atas panel saat isinya digulir. */
+export function PinnedBar({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("sticky top-16 z-10 -mx-5 bg-white px-5 py-3 md:top-0 md:-mx-7 md:px-7", className)}>{children}</div>;
+}
+
+/** Bentuk isi yang sedang diambil. Pembaca layar cukup mendengar satu kalimat. */
+export function Waiting({ label, className, children }: { label?: string; className?: string; children: ReactNode }) {
+  const t = useT();
+  return (
+    <div role="status" className={className}>
+      <span className="sr-only">{label ?? t("Sebentar, ya")}</span>
+      {children}
+    </div>
+  );
+}
+
+const rowSkeleton = [0, 1, 2].map((row) => <Sk key={row} className="h-[72px] rounded-3xl" />);
+
+export function Loaded<T>({ state, loading, skeleton, children }: { state: { data: T | null; error: string | null; reload: () => void }; loading?: string; skeleton?: ReactNode; children: (data: T) => ReactNode }) {
   const t = useT();
   if (state.data !== null) return <>{children(state.data)}</>;
   if (state.error !== null) {
@@ -232,7 +255,7 @@ export function Loaded<T>({ state, loading, children }: { state: { data: T | nul
       </StateMessage>
     );
   }
-  return <StateMessage role="status" mood="read" title={loading ?? t("Sebentar, ya")} />;
+  return <Waiting label={loading}>{skeleton ?? <div className="flex flex-col gap-4">{rowSkeleton}</div>}</Waiting>;
 }
 
 export function FormError({ children }: { children: ReactNode }) {

@@ -443,3 +443,12 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Hasil:** nilai, saran, pembahasan yang bisa disaring dan dibuka semua, bagikan nilai, dan cetak.
 - **Dibuang:** `components/result/**`, `components/ui/**`, `public/images/**`, dan gaya UjianKu lama di `app/globals.css`.
 - **Verifikasi:** typecheck, lint, `npm test` (73/73), build, dan alur ujian di 1280, 390, dan 360 px termasuk gagal kirim dan waktu habis. API pembuat soal dan penilaian ditiru saat dites.
+
+---
+
+## Loading di panel utama dan tata letak gulir (`🟠 MENUNGGU CEK HAMMAD`)
+
+- **Tanggal:** 2026-12-24, atas permintaan Hammad
+- **Mengerjakan:** satu kerangka untuk semua halaman murid, bentuk memuat per halaman, dan bagian yang diam atau digulir.
+- **Dibuang:** `app/loading.tsx`, `components/exam/ExamShell.tsx`, dan `AppShell` di halaman pengaturan.
+- **Verifikasi:** typecheck, lint, `npm test` (73/73), build produksi, pindah halaman dengan jaringan diperlambat (menu sampingnya elemen yang sama), 77 cek API, 36 cek chat, dan alur ujian di 1280, 390, dan 360 px.

@@ -8,6 +8,7 @@ import type { ClassroomDetailDTO, ClassroomPublicationDTO, ClassroomSummaryDTO }
 import { cn } from "@/lib/utils";
 import { api, failureMessage, newRequestId, useApi } from "./api";
 import { Art, Cloud, Fox, FormError, Loaded, StateMessage, UnreadBadge, SubjectIcon } from "./ui";
+import { ClassesSkeleton, TasksSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 // Kode dari aplikasi 8 karakter; kode contoh dari seed lebih panjang dan memakai strip.
@@ -123,7 +124,7 @@ function ClassTasks({ classId }: { classId: string }) {
   const t = useT();
   const detail = useApi<ClassroomDetailDTO>(`/classes/${classId}`);
   return (
-    <Loaded state={detail} loading={t("Lagi ambil tugasmu")}>
+    <Loaded state={detail} loading={t("Lagi ambil tugasmu")} skeleton={<TasksSkeleton />}>
       {(data) => (
         <section aria-label={t("Tugas")}>
           <h2 className="eh-title mb-[18px] text-[26px]">{t("Dari {teacherName}", { teacherName: data.teacherName })}</h2>
@@ -164,7 +165,7 @@ export function ClassesClient() {
         </div>
       </section>
       <div className="mx-auto flex max-w-[940px] flex-col gap-[26px] px-5 pb-14 pt-8 md:px-7">
-        <Loaded state={classes} loading={t("Lagi cari kelasmu")}>
+        <Loaded state={classes} loading={t("Lagi cari kelasmu")} skeleton={<ClassesSkeleton />}>
           {(all) => {
             const list = all.filter((item) => item.role === "student");
             const current = list.find((item) => item.id === chosen) ?? list[0];

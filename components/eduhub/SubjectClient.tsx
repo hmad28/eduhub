@@ -49,7 +49,7 @@ export function SubjectClient({
 
   return (
     <div>
-      <nav aria-label={t("Ganti mapel")} className="flex gap-2.5 overflow-x-auto px-5 pb-3.5 pt-[18px] [scrollbar-width:none] md:px-6">
+      <nav aria-label={t("Ganti mapel")} className="sticky top-16 z-10 flex gap-2.5 overflow-x-auto bg-white px-5 py-3.5 [scrollbar-width:none] md:top-0 md:px-6">
         {subjects.map((item) => {
           const on = item.id === subject.id;
           return (
@@ -70,7 +70,7 @@ export function SubjectClient({
         })}
       </nav>
       <section
-        className="mx-5 flex items-center justify-between gap-5 rounded-[30px] px-[18px] py-[18px] md:mx-6 md:px-8 md:py-[22px]"
+        className="mx-5 mt-1 flex items-center justify-between gap-5 rounded-[30px] px-[18px] py-[18px] md:mx-6 md:px-8 md:py-[22px]"
         style={{ background: subject.tint }}
       >
         <div className="flex min-w-0 flex-col items-start gap-2">

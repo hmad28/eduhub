@@ -8,6 +8,7 @@ import type { AdventureDraftDTO, ClassroomSummaryDTO, DraftItemDTO, DraftTopicDT
 import { cn } from "@/lib/utils";
 import { api, failureMessage, newRequestId, useApi } from "../api";
 import { FormError, Loaded } from "../ui";
+import { WorkSkeleton } from "../PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
 
@@ -388,7 +389,7 @@ export function ReviewClient({ adventureId }: { adventureId: string }) {
   const t = useT();
   const draft = useApi<AdventureDraftDTO>(`/adventures/${adventureId}/draft`);
   return (
-    <Loaded state={draft} loading={t("Memuat draf")}>
+    <Loaded state={draft} loading={t("Memuat draf")} skeleton={<WorkSkeleton />}>
       {(data) => <Review draft={data} reload={draft.reload} />}
     </Loaded>
   );

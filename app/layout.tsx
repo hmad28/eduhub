@@ -74,6 +74,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       className={`${plusJakartaSans.variable} ${inter.variable} ${baloo.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >

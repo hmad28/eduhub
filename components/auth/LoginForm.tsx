@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { forgetSeenData } from "@/components/eduhub/api";
 import { FormError } from "@/components/eduhub/ui";
 import { AuthField, PasswordField } from "./AuthFields";
 import { AuthShell } from "./AuthShell";
@@ -37,6 +38,7 @@ export function LoginForm({
     setError("");
     setLoading(true);
     try {
+      forgetSeenData();
       const result = await signIn("credentials", { email, password, redirect: false });
       if (result?.error) {
         setError(t("Email atau kata sandinya belum cocok, atau terlalu banyak percobaan. Coba lagi nanti."));

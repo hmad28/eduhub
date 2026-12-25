@@ -5,6 +5,7 @@ import type { AdminChatReportDTO, AdminCountDTO, AdminDayDTO, AdminOverviewDTO, 
 import { cn } from "@/lib/utils";
 import { api, failureMessage, useApi } from "../api";
 import { FormError, Loaded, Segmented } from "../ui";
+import { StatsSkeleton } from "../PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg, type Translate } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
@@ -386,7 +387,7 @@ export function AdminDashboard() {
           {t("Segarkan")}
         </button>
       </div>
-      <Loaded state={overview} loading={t("Lagi dihitung")}>
+      <Loaded state={overview} loading={t("Lagi dihitung")} skeleton={<StatsSkeleton />}>
         {(data) => (
           <Overview
             data={data}

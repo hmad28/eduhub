@@ -29,6 +29,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Halaman yang dibuka lagi dalam 30 detik langsung tampil. Setelah mengubah profil, panggil router.refresh().
+  experimental: { staleTimes: { dynamic: 30 } },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "lh3.googleusercontent.com" },

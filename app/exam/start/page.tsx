@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, Flag, LayoutGrid, X } from "lucide-react";
 import { FullScreen } from "@/components/eduhub/FullScreen";
-import { Fox, Meter, type FoxMood } from "@/components/eduhub/ui";
+import { FocusSkeleton } from "@/components/eduhub/PanelLoading";
+import { Fox, Meter, type FoxMood, Waiting } from "@/components/eduhub/ui";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { ExamDialog } from "@/components/exam/ExamDialog";
 import { QuestionSheet, type SheetQuestion } from "@/components/exam/QuestionSheet";
@@ -81,7 +82,13 @@ export default function ExamStartPage() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [examData, sending]);
 
-  if (!examData) return <FullScreen role="status" mood="read" title={t("Membuka soal")} />;
+  if (!examData) {
+    return (
+      <Waiting label={t("Membuka soal")} className="eh">
+        <FocusSkeleton />
+      </Waiting>
+    );
+  }
 
   if (failure) {
     return (
