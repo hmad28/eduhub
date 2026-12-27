@@ -358,11 +358,11 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 
 ---
 
-## Tugas `H3` (Tahap Integrasi Redesign, Migrasi `0010`–`0012` & Audit Keamanan) (`🔵 SEDANG DIKERJAKAN`)
+## Tugas `H3` — Integrasi Redesign, Migrasi `0010`–`0012`, Layanan Live & Audit Keamanan (`✅ DISETUJUI HAMMAD`)
 
-- **Tanggal:** 2026-12-24
+- **Tanggal:** 2026-12-24 – 2026-12-27
 - **Pemilik:** Hammad (Leader)
-- **Branch / Merge:** `feat/hammad-h3-redesign` → PR ke `main` (tanpa `Claude outputs/` & `data/kurikulum-1.json`)
+- **Branch / Merge:** PR #5 (`4673c84`), PR #6 (`9d28899`), `500fed9`, `b0e449a`, `02f772c`, `a26cd28` (tanpa `Claude outputs/` & `data/kurikulum-1.json`)
 
 ### Perubahan & Verifikasi yang Diselesaikan
 1. **Migrasi Neon PG `18.7` (`0010`–`0012`):** `npx drizzle-kit migrate` lulus (`13` migrasi aktif, `39` tabel `public`; terverifikasi `learner_profiles`, `traffic_daily`, `traffic_visitors`, `class_messages`, `class_message_reports`, `classrooms.chat_enabled`, `class_memberships.chat_muted_at`, `class_memberships.chat_read_at`).
@@ -376,10 +376,10 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
      - `app/api/admin/chat-reports/[messageId]/route.ts`: cek keberadaan pesan (`404`) dan catat `audit_events` (`admin.chat.delete` / `admin.chat.dismiss_report`).
 3. **Kebersihan repo:** menambahkan `/Claude outputs/` dan `/data/kurikulum-1.json` ke `.gitignore` agar tidak pernah ikut ter-commit.
 
-### Sisa Langkah `H3` (Tidak Memblokir `Z6` & `D6`)
-- Isi `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `GEMINI_API_KEY_1` di `.env.local`, lalu uji login Google & 1 generate petualangan live (prasyarat `Z7`).
-- Daftarkan akun `hello@hammad.studio` di EduHub, lalu jalankan `node scripts/superadmin.ts hello@hammad.studio`.
-- Konfirmasi angka final masa simpan pesan chat kelas dan penjadwal `POST /api/internal/jobs/run` (prasyarat `Z8`).
+### Penyelesaian Sisa Langkah `H3` (2026-12-27)
+- **Login Google & Gemini live:** adapter Auth.js (`lib/auth.ts`) tersambung ke `users`/`accounts`/`sessions`/`verificationTokens`, model bawaan diperbarui ke `gemini-3.5-flash-lite` (live-verified JSON schema & `thinkingConfig`), serta terverifikasi di Neon (`google_accounts: 1`, `ready_jobs: 1`, `adventures: 2`).
+- **Superadmin aktif:** `node scripts/superadmin.ts hello@hammad.studio` lulus (`exit 0`, terverifikasi di tabel `user_capabilities` Neon, 2026-12-27).
+- **Kebijakan `Z8` ditetapkan:** retensi pesan chat kelas `90 hari` (pesan terlapor ditahan sampai selesai) dan penjadwal `POST /api/internal/jobs/run` via cron eksternal `1–5 menit` (`x-job-runner-secret`) + fallback `/advance`.
 
 ---
 

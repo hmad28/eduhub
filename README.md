@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini (24 Desember 2026):** Redesign terkunci ([docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md)), mode Inggris (`/en`, `/id`), migrasi `0010`–`0012`, audit keamanan, `D6`, dan `D7` sudah masuk `main`. Tugas aktif di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: `H3` sisa layanan/superadmin/keputusan `Z8` (Hammad), `Z6` (Ziyad), dan `D8` menunggu `Z7` (Dzaki).
+> **Status Saat Ini (27 Desember 2026):** `H3`, `D6`, dan `D7` sudah selesai & di-ACC di `main` (redesign terkunci di [docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md), mode Inggris `/en` & `/id`, migrasi `0010`–`0012`, login Google, Gemini `3.5-flash-lite`, superadmin `hello@hammad.studio`, dan audit keamanan aktif). Tugas terbuka di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: `Z6` (Ziyad); `D8` (Dzaki) menunggu `Z7`, dan `H5` (Hammad) menunggu `Z8` & `D8`.
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H3`** `🔵 SEDANG DIKERJAKAN` | Redesign, migrasi `0010`–`0012` & audit keamanan sudah masuk `main`; tersisa isi kunci Google/Gemini, aktifkan superadmin `hello@hammad.studio`, dan kunci keputusan `Z8`. |
+| **Hammad (Leader)** | **`H3`** `✅ DISETUJUI HAMMAD` *(siap review `Z6`)* | Redesign, migrasi `0010`–`0012`, audit keamanan, login Google, Gemini `3.5-flash-lite`, superadmin `hello@hammad.studio`, & kebijakan `Z8` tuntas; menunggu PR `Z6` untuk review (`H5` menunggu `Z8` & `D8`). |
 | **Ziyad (Fitur / Backend / AI)** | **`Z6`** `🟡 SIAP DIKERJAKAN` | Buat tes otomatis untuk backend redesign, termasuk kelas, peringkat, riwayat ujian, dan chat. |
 | **Dzaki (Tampilan / UI / UX)** | **`D7`** `✅ DISETUJUI HAMMAD` *(menunggu `Z7` untuk `D8`)* | `D6` & `D7` sudah ACC dan merge ke `main`; `D8` (screenshot & bahan demo) dibuka setelah `Z7` selesai. |
 

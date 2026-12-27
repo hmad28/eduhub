@@ -51,7 +51,7 @@ flowchart TD
 | **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
-| **Tahap 6: Cek Hasil Redesign** *(sekarang)* | **`H3`** `🔵 SEDANG DIKERJAKAN` — Redesign merge ke `main`, migrasi `0010`–`0012` & audit keamanan selesai; tersisa kunci Google/Gemini, akun superadmin `hello@hammad.studio`, & finalisasi keputusan `Z8` | **`Z6`** `🟡 SIAP DIKERJAKAN` — Tes otomatis untuk backend redesign | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
+| **Tahap 6: Cek Hasil Redesign** *(sekarang)* | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `🟡 SIAP DIKERJAKAN` — Tes otomatis untuk backend redesign | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
 | **Tahap 7: Penguatan** | *(cek `Z6`)* | **`Z7`** `🔒 TERKUNCI` — Uji AI asli dengan 10 materi | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
 | **Tahap 8: Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🔒 TERKUNCI` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🔒 TERKUNCI` — Screenshot & bahan demo |
 
@@ -89,17 +89,16 @@ flowchart TD
   2. Pasang helper feature flag (`EDUHUB_GENERATION_ENABLED`, `EDUHUB_TEACHER_MODE_ENABLED`) dan konfigurasi batas kuota di `lib/rate-limit.ts`.
   3. Verifikasi rotasi kredensial produksi (Neon & UploadThing) serta aktifkan `UPLOADTHING_PRIVATE_ACL=true` bila memakai paket UploadThing berbayar.
 
-### Tugas `H3` — Gabungkan Redesign, Siapkan Layanan & Cek Keamanan
-- **Status:** `🔵 SEDANG DIKERJAKAN` *(2026-12-24 — redesign & perbaikan keamanan sudah digabung ke `main`, migrasi `0010`–`0012` aktif di Neon PG `18.7`; **`Z6` & `D6` sudah bisa tarik `main` dan mulai**)*
+### Tugas `H3` — Gabungkan Redesign, Siapkan Layanan & Cek Keamanan *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(2026-12-27 — seluruh 6 langkah tuntas)*
 - **Kenapa duluan:** Ziyad dan Dzaki baru bisa mulai setelah redesign ada di `main`.
 - **Progres langkah kerja:**
-  1. [x] Commit redesign di branch `feat/hammad-h3-redesign` tanpa `Claude outputs/` dan `data/kurikulum-1.json`, lalu gabungkan ke `main`.
+  1. [x] Commit redesign di branch `feat/hammad-h3-redesign` tanpa `Claude outputs/` dan `data/kurikulum-1.json`, lalu gabungkan ke `main` (PR #5 `4673c84`, dilanjut update i18n/hover PR #6 `9d28899`, fix auth `500fed9`, privasi/syarat/Gemini `b0e449a`, ujian `02f772c`, loading/scroll `a26cd28`).
   2. [x] Jalankan `npx drizzle-kit migrate` untuk migrasi `0010` sampai `0012` di Neon PG `18.7` (`13` migrasi aktif, `39` tabel `public`).
-  3. [ ] Isi `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, dan `GEMINI_API_KEY_1` di `.env.local`, lalu coba masuk lewat Google dan bikin satu petualangan live *(dibutuhkan sebelum `Z7`)*.
-  4. [ ] Daftarkan akun `hello@hammad.studio` di EduHub lalu jalankan `node scripts/superadmin.ts hello@hammad.studio` *(skrip diuji, akun belum terdaftar di DB)*.
+  3. [x] Login Google (fix `DrizzleAdapter` tabel `users`/`accounts` di `lib/auth.ts`) dan generate petualangan live dengan `gemini-3.5-flash-lite` terverifikasi aktif di Neon (`google_accounts: 1`, `ready_jobs: 1`, `GEMINI_API_KEY_1` terpasang di `.env.local` & Vercel).
+  4. [x] Akun `hello@hammad.studio` terdaftar dan kapabilitas `superadmin` aktif lewat `node scripts/superadmin.ts hello@hammad.studio` (terverifikasi di `user_capabilities` Neon, 2026-12-27).
   5. [x] Audit keamanan & kompatibilitas UjianKu klasik lulus (nol kunci jawaban bocor, isolasi kelas/chat/superadmin terkunci, UjianKu klasik utuh) + 4 tambalan keamanan kecil/sedang diterapkan (`retry` cek job aktif & kuota harian, rate limit `activityCheck`, kecualikan semua `user_capabilities` dari papan peringkat, jejak `audit_events` + cek `404` pada resolusi laporan chat superadmin).
-  6. [ ] Konfirmasi final Hammad untuk masa simpan pesan chat kelas (usulan bawaan: `90 hari` pesan biasa, pesan terlapor ditahan sampai selesai) dan mekanisme penjadwal `POST /api/internal/jobs/run` (usulan bawaan: cron eksternal `1–5 menit` + fallback `/advance`) *(dibutuhkan sebelum `Z8`)*.
-- **Setelah sisa poin 3, 4, 6 selesai:** ubah status `H3` ke `✅ DISETUJUI HAMMAD`.
+  6. [x] Kebijakan bawaan `Z8` ditetapkan di `docs/15_DECISIONS_OPEN_QUESTIONS.md`: masa simpan pesan chat kelas `90 hari` (pesan terlapor ditahan sampai selesai) dan penjadwal `POST /api/internal/jobs/run` lewat cron eksternal `1–5 menit` memakai `x-job-runner-secret` dengan fallback `/advance`.
 
 ### Tugas `H4` — Audit Keamanan Isolasi Kelas
 - **Status:** digabung ke `H3` langkah 5 dan `Z6`.
