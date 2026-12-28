@@ -1,5 +1,5 @@
 // lib/constants.ts
-import { MataPelajaran, Jenjang } from "@/types";
+import type { MataPelajaran, Jenjang } from "@/types";
 
 export const MATA_PELAJARAN: MataPelajaran[] = [
   {
