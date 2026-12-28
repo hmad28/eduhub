@@ -51,8 +51,8 @@ flowchart TD
 | **Tahap 1: Persiapan Inti** | *(Z1 & D1 ACC — lanjut `H1`)* | **`Z1`** `✅ DISETUJUI HAMMAD` — Perbaiki ekstraksi materi & API materi (PR #1 `4c9b11f`) | **`D1`** `✅ DISETUJUI HAMMAD` — Layout/font, token warna EduHub & aset SVG original (PR #2 `fa183bb`) |
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
-| **Tahap 6: Cek Hasil Redesign** *(sekarang)* | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `🟡 SIAP DIKERJAKAN` — Tes otomatis untuk backend redesign | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
-| **Tahap 7: Penguatan** | *(cek `Z6`)* | **`Z7`** `🔒 TERKUNCI` — Uji AI asli dengan 10 materi | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
+| **Tahap 6: Cek Hasil Redesign** | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll + tampilan HP di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `✅ DISETUJUI HAMMAD` — Tes otomatis backend redesign + integrasi DB uji PGlite (PR #9 `c4ac830`) | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
+| **Tahap 7: Penguatan** *(sekarang)* | *(siap cek `Z7`)* | **`Z7`** `🟡 SIAP DIKERJAKAN` — Uji AI asli dengan 10 materi | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
 | **Tahap 8: Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🔒 TERKUNCI` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🔒 TERKUNCI` — Screenshot & bahan demo |
 
 ---
@@ -208,8 +208,8 @@ flowchart TD
   - [ ] Siswa dicabut langsung mendapat penolakan akses
   - [ ] `tsc`, `lint`, `test`, `build` lulus
 
-### Tugas `Z6` — Tes Otomatis untuk Backend Redesign
-- **Status:** `🟡 SIAP DIKERJAKAN`
+### Tugas `Z6` — Tes Otomatis untuk Backend Redesign *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #9 merge `c4ac830` — 2026-12-29 + handoff `@electric-sql/pglite@0.6.4` & rapihan `register.mjs` di `main`)*
 - **Branch:** `feat/ziyad-z6-tes-backend`
 - **Tujuan:** Backend redesign sudah lolos uji saat dibuat, tapi uji API-nya belum disimpan di repo. Tugas ini membuatnya bisa dijalankan ulang siapa saja.
 - **File yang dikerjakan:** `tests/**`, plus perbaikan bug di area Ziyad (`lib/adventure/**`, `lib/assessment/**`, `lib/classroom/**`, `lib/progression/**`, `lib/jobs/**`, `lib/ai/**`, dan rute API-nya)
@@ -221,13 +221,13 @@ flowchart TD
   5. Perbaiki bug yang ketemu di area sendiri. Bug di area lain dicatat sebagai permintaan serah terima.
 - **Bukti setor ke Hammad:** satu perintah untuk menjalankan semua tes, jumlah tes lulus, dan daftar bug yang ketemu.
 - **Checklist ACC Hammad:**
-  - [ ] Tes gagal kalau pengecekan aksesnya sengaja dilepas
-  - [ ] Tidak ada tes yang menyentuh database bersama atau memanggil Gemini
-  - [ ] Tidak ada perubahan tampilan
-  - [ ] `tsc`, `lint`, `test`, `build` lulus
+  - [x] Tes gagal kalau pengecekan aksesnya sengaja dilepas (5 mutasi non-redundan di `sessions.ts`, `draft.ts`, `service.ts`, `policy.ts` terverifikasi gagal)
+  - [x] Tidak ada tes yang menyentuh database bersama atau memanggil Gemini (PGlite in-memory + guard `TEST_DATABASE_URL !== DATABASE_URL` + `fetch` guard = `0` panggilan Gemini)
+  - [x] Tidak ada perubahan tampilan
+  - [x] `tsc`, `lint`, `test` (`101/101`), `build` lulus
 
 ### Tugas `Z7` — Uji AI Asli dengan 10 Materi
-- **Status:** `🔒 TERKUNCI` *(menunggu `Z6` disetujui dan `GEMINI_API_KEY_1` diisi di `H3`)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z6` dan `H3` selesai; model aktif `gemini-3.5-flash-lite`)*
 - **Branch:** `feat/ziyad-z7-uji-ai`
 - **Tujuan:** Membuktikan petualangan buatan Gemini benar dan layak dipakai, karena selama ini baru diuji dengan AI tiruan.
 - **Langkah kerja konkret:**

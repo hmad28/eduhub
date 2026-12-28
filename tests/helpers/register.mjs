@@ -20,7 +20,7 @@ export async function resolve(specifier, context, nextResolve) {
   }
   if (specifier.startsWith("next/") && !specifier.endsWith(".js") && !specifier.endsWith(".json")) {
     const candidate = resolvePath(root, "node_modules", `${specifier}.js`);
-    if (existsSync(candidate)) return { url: pathToFileURL(candidate).href, shortCircuit: true };
+    if (existsSync(candidate)) return nextResolve(`${specifier}.js`, context);
   }
   if (specifier.startsWith("@/")) {
     const url = locate(resolvePath(root, specifier.slice(2)));

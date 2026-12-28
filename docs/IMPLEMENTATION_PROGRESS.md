@@ -461,3 +461,13 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Mengerjakan:** bilah judul, tab bawah murid dan guru, lembar bawah, tombol aksi menempel, kartu progres murid, dan pintasan Latihan ujian di beranda.
 - **Memperbaiki:** isi bar progres yang terpotong karena nama gaya `eh-fill` dipakai dua kali. Tinggi panel sekarang bernama `eh-panel`.
 - **Verifikasi:** typecheck, lint, `npm test` (73/73), build produksi, 77 cek API, 36 cek chat, alur ujian, dan semua layar di 320, 360, 390, dan 430 px tanpa geser ke samping.
+
+---
+
+## Tugas `Z6` — Tes Otomatis untuk Backend Redesign (`✅ DISETUJUI HAMMAD`)
+
+- **Pemilik:** Ziyad (PR #9 merge `c4ac830` — 2026-12-29) + Handoff Hammad (`package.json`, `package-lock.json`, `tests/helpers/register.mjs`, hapus `tests/helpers/boot.mjs`)
+- **Cakupan:** `T03`, `T05`, `T08`–`T21`, `T25`, `T27`, `T28`, `Q10`, moderasi chat kelas (kontak/link, mute, tutup chat, laporan guru `moderation: null`), peringkat & opt-out, isolasi riwayat ujian klasik, dan 5 uji mutasi otorisasi.
+- **File utama:** `tests/z6-db-integration.test.ts` (PGlite in-memory menerapkan migrasi `lib/db/migrations/*.sql`, tanpa akses DB bersama, guard `fetch` = `0` panggilan Gemini), `tests/z6-authz.test.ts`, `tests/z6-classroom-chat.test.ts`, `tests/z6-pipeline.test.ts`, `tests/helpers/neon-pglite.mjs`, `tests/helpers/register.mjs`, `tests/helpers/sql-eval.ts`, dan perbaikan `import type` di `lib/constants.ts`.
+- **Handoff Hammad:** memasang `@electric-sql/pglite@0.6.4` di `devDependencies`, memperbaiki 1 baris `nextResolve` di `tests/helpers/register.mjs` agar aman di Node 24 termasuk symlink/worktree, menghapus file mati `tests/helpers/boot.mjs`, serta membuka kunci `Z7` (`🟡 SIAP DIKERJAKAN`).
+- **Verifikasi (`main`):** `npm run typecheck`, `npm run lint`, `npm test` (`101/101`), dan `npm run build` lulus penuh.
