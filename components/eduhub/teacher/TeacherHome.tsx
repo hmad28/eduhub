@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { ClassroomSummaryDTO, TeacherAdventureDTO } from "@/types/eduhub";
 import { api, failureMessage, newRequestId, useApi } from "../api";
@@ -11,6 +12,7 @@ import { StudioRowsSkeleton, StudioSkeleton } from "../PanelLoading";
 import { ClassCode } from "./ClassCode";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
+import { cn } from "@/lib/utils";
 
 const STATE_LABEL = {
   DRAFT: msg("Draf"),
@@ -86,7 +88,7 @@ function AdventureRow({ item, onDeleted }: { item: TeacherAdventureDTO; onDelete
       <div className="w-[84px] flex-none">
         <Art src={`islands/map-${item.theme}`} />
       </div>
-      <div className="min-w-0 flex-[1_1_240px]">
+      <div className="min-w-0 flex-[1_1_170px] md:flex-[1_1_240px]">
         <h3 className="eh-title text-[22px]">{item.title}</h3>
         <p className="text-base text-[#4A4C66]">
           {t("{topicCount} pos. {value}", { topicCount: item.topicCount, value: t(STATE_LABEL[item.state]) })}
@@ -116,13 +118,15 @@ function AdventureRow({ item, onDeleted }: { item: TeacherAdventureDTO; onDelete
 
 export function TeacherHome() {
   const t = useT();
+  // Di HP kelas dan petualangan jadi dua tab. Di layar lebar keduanya tampil sekaligus.
+  const tab = useSearchParams().get("tab") === "petualangan" ? "petualangan" : "kelas";
   const classes = useApi<ClassroomSummaryDTO[]>("/classes");
   const adventures = useApi<TeacherAdventureDTO[]>("/adventures");
   return (
     <>
-      <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("Studio guru")}</h1>
-      <section aria-labelledby="kelas-guru" className="flex flex-col gap-5">
-        <h2 id="kelas-guru" className="eh-title text-[30px]">
+      <h1 className="eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only">{t("Studio guru")}</h1>
+      <section aria-labelledby="kelas-guru" className={cn("flex flex-col gap-5", tab !== "kelas" && "max-md:hidden")}>
+        <h2 id="kelas-guru" className="eh-title text-[30px] max-md:sr-only">
           {t("Kelas")}
         </h2>
         <Loaded state={classes} loading={t("Memuat kelas")} skeleton={<StudioSkeleton />}>
@@ -151,12 +155,12 @@ export function TeacherHome() {
         </Loaded>
         <CreateClass onCreated={classes.reload} />
       </section>
-      <section aria-labelledby="petualangan-guru" className="flex flex-col gap-3">
+      <section aria-labelledby="petualangan-guru" className={cn("flex flex-col gap-3 max-md:pb-16", tab !== "petualangan" && "max-md:hidden")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="petualangan-guru" className="eh-title text-[30px]">
+          <h2 id="petualangan-guru" className="eh-title text-[30px] max-md:sr-only">
             {t("Petualangan")}
           </h2>
-          <Link href="/learn/new?untuk=guru" className="eh-btn eh-btn-primary max-sm:w-full">
+          <Link href="/learn/new?untuk=guru" className="eh-fab eh-btn eh-btn-primary">
             <Plus aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} />
             {t("Buat petualangan")}
           </Link>

@@ -14,7 +14,8 @@ import { Cloud, Sk, Waiting } from "./ui";
 
 const times = (count: number, draw: (index: number) => ReactNode) => Array.from({ length: count }, (_, index) => draw(index));
 
-const H1 = "eh-title text-[clamp(34px,4.4vw,48px)]";
+// Di HP judulnya sudah ada di bilah atas.
+const H1 = "eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only";
 
 export function ShelfSkeleton() {
   return (
@@ -182,8 +183,8 @@ export function StatsSkeleton() {
 export function MapSkeleton() {
   return (
     <div className="xl:flex">
-      <div className="eh-on-color eh-fill min-w-0 flex-1 bg-[#BFE6FF] px-5 pt-5">
-        <div className="flex justify-between gap-3">
+      <div className="eh-on-color eh-panel min-w-0 flex-1 bg-[#BFE6FF] px-5 pt-5">
+        <div className="flex justify-between gap-3 max-md:hidden">
           <Sk className="h-[46px] w-36 !rounded-full" />
           <Sk className="h-[46px] w-36 !rounded-2xl" />
         </div>
@@ -291,10 +292,10 @@ export function ResultSkeleton() {
 
 function Sky({ children }: { children: ReactNode }) {
   return (
-    <div className="eh-on-color relative eh-fill overflow-clip bg-[#C4E7FF]">
+    <div className="eh-on-color relative eh-panel overflow-clip bg-[#C4E7FF]">
       <Cloud className="left-[42%] top-11 w-32" />
       <Cloud className="right-[3%] top-[520px] w-40" delay={5} />
-      <div className="relative mx-auto flex max-w-[980px] flex-col gap-7 px-5 pb-16 pt-8 md:px-6">{children}</div>
+      <div className="relative mx-auto flex max-w-[980px] flex-col gap-7 px-5 pb-10 pt-5 max-md:gap-5 md:px-6 md:pb-16 md:pt-8">{children}</div>
     </div>
   );
 }
@@ -303,12 +304,16 @@ function HomePanel() {
   const t = useT();
   return (
     <Sky>
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-        <h1 className="eh-title text-[clamp(30px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
-        <Sk className="h-[46px] w-40 !rounded-2xl" />
+      <div className="flex items-center justify-between gap-x-4 md:flex-wrap md:gap-x-5 md:gap-y-3.5">
+        <h1 className="eh-title text-[clamp(26px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
+        <Sk className="h-[46px] w-[122px] flex-none !rounded-2xl md:w-40" />
       </div>
-      <Sk className="h-[217px] !rounded-[26px] md:h-[133px]" />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:gap-x-5">
+      <Sk className="h-[188px] !rounded-[26px] md:h-[133px]" />
+      <div className="grid grid-cols-2 gap-3 md:hidden">
+        <Sk className="h-[64px] !rounded-[20px]" />
+        <Sk className="h-[64px] !rounded-[20px]" />
+      </div>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:gap-y-7 md:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:gap-x-5">
         {times(8, (index) => (
           <div key={index} className="flex flex-col items-center p-1">
             <span className="flex h-[124px] w-full items-center justify-center md:h-[161px]">
@@ -326,7 +331,7 @@ function HomePanel() {
 function LibraryPanel() {
   const t = useT();
   return (
-    <div className="mx-auto flex max-w-[940px] flex-col gap-6 px-5 pb-14 pt-8 md:px-7">
+    <div className="mx-auto flex max-w-[940px] flex-col gap-6 px-5 pb-14 pt-4 md:px-7 md:pt-8">
       <div>
         <h1 className={H1}>{t("Pustaka")}</h1>
         <p className="text-[#4A4C66]">{t("Materimu sendiri. Cuma kamu yang bisa lihat.")}</p>
@@ -343,13 +348,13 @@ function LeaderboardPanel() {
   return (
     <div>
       <div className="bg-[#C4E7FF]">
-        <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 pb-7 pt-8 md:px-7">
+        <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 pb-7 pt-4 max-md:gap-4 md:px-7 md:pt-8">
           <div className="eh-on-color flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-            <div>
+            <div className="max-md:order-last max-md:w-full max-md:text-center">
               <h1 className={H1}>{t("Peringkat")}</h1>
               <p className="text-[#2D4256]">{t("XP minggu ini. Mulai dari nol lagi hari Senin.")}</p>
             </div>
-            <Sk className="h-[58px] w-[240px] !rounded-[18px]" />
+            <Sk className="h-[56px] w-full !rounded-[18px] md:h-[58px] md:w-[240px]" />
           </div>
           <PodiumSkeleton />
         </div>
@@ -364,7 +369,7 @@ function LeaderboardPanel() {
 function ClassesPanel() {
   return (
     <div>
-      <div className="bg-[#C4E7FF]">
+      <div className="bg-[#C4E7FF] max-md:hidden">
         <div className="eh-on-color mx-auto flex min-h-[475px] max-w-[940px] flex-wrap-reverse content-center items-center justify-center md:min-h-[249px] gap-x-10 gap-y-4 px-5 pb-5 pt-8 md:px-7">
           <div className="flex-[1_1_320px]">
             <Sk className="h-10 w-64 max-w-full" />
@@ -374,7 +379,7 @@ function ClassesPanel() {
           <Sk className="h-[170px] w-[min(260px,70%)] !rounded-[50%]" />
         </div>
       </div>
-      <div className="mx-auto max-w-[940px] px-5 pb-14 pt-8 md:px-7">
+      <div className="mx-auto max-w-[940px] px-5 pb-10 pt-5 md:px-7 md:pb-14 md:pt-8">
         <ClassesSkeleton />
       </div>
     </div>
@@ -385,17 +390,19 @@ function ProfilePanel() {
   return (
     <div>
       <div className="bg-[#C4E7FF]">
-        <div className="eh-on-color mx-auto flex max-w-[940px] flex-wrap items-center gap-x-9 gap-y-3 px-5 pb-7 pt-7 md:px-7">
-          <Sk className="h-[158px] w-[min(270px,74%)] md:h-[181px] !rounded-[50%] max-sm:mx-auto" />
-          <div className="min-w-0 flex-[1_1_300px]">
-            <Sk className="h-9 w-60 max-w-full md:h-12" />
-            <Sk className="mt-3.5 h-4 w-40" />
-            <Sk className="mt-[18px] h-[85px] max-w-[430px] !rounded-[20px]" />
+        <div className="eh-on-color mx-auto flex max-w-[940px] flex-wrap items-center gap-x-9 gap-y-3 px-5 pb-7 pt-7 max-md:gap-x-4 max-md:gap-y-1 max-md:pb-5 max-md:pt-8 md:px-7">
+          <Sk className="h-[88px] w-[132px] !rounded-[50%] md:h-[181px] md:w-[270px]" />
+          <div className="min-w-0 max-md:contents md:flex-[1_1_300px]">
+            <span className="max-md:flex-1">
+              <Sk className="h-8 w-32 max-w-full md:h-12 md:w-60" />
+              <Sk className="mt-3.5 h-4 w-40 max-w-full" />
+            </span>
+            <Sk className="mt-[18px] h-[76px] w-full !rounded-[20px] md:h-[85px] md:max-w-[430px]" />
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-[940px] px-5 pb-14 pt-7 md:px-7">
-        <Sk className="mb-7 h-[58px] w-[340px] max-w-full !rounded-[18px]" />
+      <div className="mx-auto max-w-[940px] px-5 pb-14 pt-3 md:px-7 md:pt-7">
+        <Sk className="mb-5 h-[56px] w-full md:mb-7 md:h-[58px] md:w-[340px] max-w-full !rounded-[18px]" />
         <div className="grid gap-x-12 gap-y-9 lg:grid-cols-2">
           <WeekSkeleton />
           <LinesSkeleton count={4} />
@@ -408,14 +415,14 @@ function ProfilePanel() {
 function SubjectPanel() {
   return (
     <div>
-      <div className="flex gap-2.5 overflow-hidden px-5 py-3.5 md:px-6">
+      <div className="flex gap-2.5 overflow-hidden px-5 py-3.5 max-md:gap-2 max-md:py-2.5 md:px-6">
         {times(8, (index) => (
-          <Sk key={index} className="h-[58px] w-[150px] flex-none !rounded-[18px]" />
+          <Sk key={index} className="h-12 w-[120px] flex-none !rounded-full md:h-[58px] md:w-[150px] md:!rounded-[18px]" />
         ))}
       </div>
-      <Sk className="mx-5 mt-1 h-[160px] !rounded-[30px] md:mx-6 md:h-[196px]" />
-      <div className="mx-auto flex max-w-[820px] flex-col gap-4 px-5 pb-16 pt-[26px] md:px-6">
-        <Sk className="mb-2 h-[58px] w-[240px] !rounded-[18px]" />
+      <Sk className="mx-5 mt-1 h-[94px] !rounded-3xl md:!rounded-[30px] md:mx-6 md:h-[196px]" />
+      <div className="mx-auto flex max-w-[820px] flex-col gap-4 px-5 pb-10 pt-4 md:px-6 md:pt-[26px]">
+        <Sk className="mb-1 h-[56px] w-full md:mb-2 md:h-[58px] md:w-[240px] !rounded-[18px]" />
         {times(5, (index) => (
           <div key={index} className="flex items-center gap-[18px]">
             <Sk className="h-14 w-16 flex-none !rounded-[50%]" />
@@ -430,17 +437,17 @@ function SubjectPanel() {
 function ExamSetupPanel() {
   const t = useT();
   return (
-    <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-6 md:px-7">
+    <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-4 md:px-7 md:pt-6">
       <h1 className={H1}>{t("Latihan ujian")}</h1>
       <p className="text-[#4A4C66]">{t("Latihan soal ulangan, sesuai kelas dan semestermu.")}</p>
-      <div className="mt-7 flex flex-wrap items-start gap-x-14 gap-y-10">
+      <div className="mt-7 flex flex-wrap items-start max-md:mt-5 gap-x-14 gap-y-10">
         <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-8">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
-            <span>
+            <span className="max-md:w-full">
               <Sk className="mb-5 mt-1 h-6 w-20" />
-              <Sk className="h-[56px] w-[200px] !rounded-2xl" />
+              <Sk className="h-[56px] w-full !rounded-2xl md:w-[200px]" />
             </span>
-            <Sk className="h-[58px] w-[234px] !rounded-[18px] sm:w-[272px]" />
+            <Sk className="h-[56px] w-full !rounded-[18px] md:h-[58px] md:w-[272px]" />
           </div>
           <div className="grid grid-cols-3 gap-3 pt-11">
             {times(9, (index) => (
@@ -448,7 +455,7 @@ function ExamSetupPanel() {
             ))}
           </div>
         </div>
-        <Sk className="mx-auto h-[598px] w-full max-w-[420px] flex-[1_1_300px] !rounded-[20px]" />
+        <Sk className="mx-auto max-md:hidden h-[598px] w-full max-w-[420px] flex-[1_1_300px] !rounded-[20px]" />
       </div>
     </div>
   );
@@ -504,15 +511,15 @@ const PANELS: [RegExp, () => ReactNode][] = [
   [/^\/learn\/library/, LibraryPanel],
   [/^\/learn\/leaderboard/, LeaderboardPanel],
   [/^\/learn\/classes$/, ClassesPanel],
-  [/^\/learn\/classes\/[^/]+\/chat/, () => <div className="mx-auto h-[calc(100dvh-134px-env(safe-area-inset-bottom))] max-w-[940px] px-4 py-3 md:h-dvh md:px-7 md:py-6"><ChatSkeleton /></div>],
+  [/^\/learn\/classes\/[^/]+\/chat/, () => <div className="mx-auto h-[calc(100dvh-var(--bars,0px))] max-w-[940px] px-4 py-3 md:h-dvh md:px-7 md:py-6"><ChatSkeleton /></div>],
   [/^\/learn\/subjects\//, SubjectPanel],
   [/^\/learn\/adventures\/[^/]+$/, MapSkeleton],
   [/^\/learn\//, FocusSkeleton],
   [/^\/settings/, ProfilePanel],
   [/^\/exam\/result/, ResultSkeleton],
   [/^\/exam/, ExamSetupPanel],
-  [/^\/teacher\/classes\/[^/]+\/chat/, () => <div className="-mb-14 -mt-6 h-[calc(100dvh-90px)] min-h-[440px]"><ChatSkeleton /></div>],
-  [/^\/teacher$/, () => <div className="flex flex-col gap-9"><Sk className="h-11 w-60" /><StudioSkeleton /><StudioRowsSkeleton /></div>],
+  [/^\/teacher\/classes\/[^/]+\/chat/, () => <div className="h-[calc(100dvh-var(--bars,0px))] max-md:-mb-10 max-md:-mt-4 max-md:py-3 md:-mb-14 md:-mt-6 md:h-[calc(100dvh-90px)]"><ChatSkeleton /></div>],
+  [/^\/teacher$/, () => <div className="flex flex-col gap-9"><Sk className="h-11 w-60 max-md:hidden" /><StudioSkeleton /><StudioRowsSkeleton /></div>],
   [/^\/admin/, () => <div className="flex flex-col gap-6"><Sk className="h-11 w-72 max-w-full" /><StatsSkeleton /></div>],
 ];
 

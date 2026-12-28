@@ -8,7 +8,7 @@ import { FullScreen } from "@/components/eduhub/FullScreen";
 import { FocusSkeleton } from "@/components/eduhub/PanelLoading";
 import { Fox, Meter, type FoxMood, Waiting } from "@/components/eduhub/ui";
 import { useT } from "@/components/i18n/LocaleProvider";
-import { ExamDialog } from "@/components/exam/ExamDialog";
+import { Sheet } from "@/components/eduhub/Sheet";
 import { QuestionSheet, type SheetQuestion } from "@/components/exam/QuestionSheet";
 import { SubmitError, useExamStore } from "@/hooks/useExamStore";
 import { useTimer } from "@/hooks/useTimer";
@@ -278,15 +278,15 @@ export default function ExamStartPage() {
       </footer>
 
       {panel === "list" ? (
-        <ExamDialog title={t("Daftar soal")} onClose={() => setPanel(null)}>
+        <Sheet title={t("Daftar soal")} onClose={() => setPanel(null)}>
           {sheet}
           <button type="button" onClick={() => setPanel("submit")} className="eh-btn eh-btn-gold mt-5 w-full">
             {t("Kumpulkan")}
           </button>
-        </ExamDialog>
+        </Sheet>
       ) : null}
       {panel === "submit" ? (
-        <ExamDialog mood={answered === total ? "celebrate" : "thinking"} title={answered === total ? t("Semua sudah terjawab") : t("Yakin mau dikumpulkan?")} onClose={() => setPanel(null)}>
+        <Sheet mood={answered === total ? "celebrate" : "thinking"} title={answered === total ? t("Semua sudah terjawab") : t("Yakin mau dikumpulkan?")} onClose={() => setPanel(null)}>
           <p className="text-center text-[#4A4C66]">
             {answered === total ? t("Setelah dikumpulkan, jawabannya nggak bisa diubah lagi.") : t("Masih ada {count} soal yang kosong. Yang kosong nilainya nol.", { count: total - answered })}
           </p>
@@ -301,10 +301,10 @@ export default function ExamStartPage() {
               {t("Kumpulkan sekarang")}
             </button>
           </div>
-        </ExamDialog>
+        </Sheet>
       ) : null}
       {panel === "leave" ? (
-        <ExamDialog mood="look" title={t("Mau keluar dulu?")} onClose={() => setPanel(null)}>
+        <Sheet mood="look" title={t("Mau keluar dulu?")} onClose={() => setPanel(null)}>
           <p className="text-center text-[#4A4C66]">{t("Jawabanmu tersimpan di tab ini dan bisa dilanjutkan dari halaman Latihan ujian. Waktunya tetap jalan, ya.")}</p>
           <div className="mt-5 flex flex-col gap-3">
             <button type="button" onClick={() => setPanel(null)} className="eh-btn eh-btn-primary w-full">
@@ -314,7 +314,7 @@ export default function ExamStartPage() {
               {t("Keluar")}
             </Link>
           </div>
-        </ExamDialog>
+        </Sheet>
       ) : null}
     </div>
   );

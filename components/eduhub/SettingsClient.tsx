@@ -14,11 +14,13 @@ import type {
   RewardsSummaryDTO,
   UserPreferencesDTO,
 } from "@/types/eduhub";
+import { BookOpen, ChartColumn, FileText, LogOut, School, ShieldCheck } from "lucide-react";
 import { useUploadThing } from "@/lib/storage/client";
 import { cn } from "@/lib/utils";
 import { api, failureMessage, useApi } from "./api";
 import { applyReducedMotionToDocument, writeLocalPreferences } from "./client-api";
 import { ExamHistory } from "./ExamHistory";
+import { ListRow, RowGroup } from "./ListRow";
 import { Art, Cloud, FoxShow, FormError, Loaded, Meter, Segmented, SwitchRow, PinnedBar, Sk } from "./ui";
 import { LinesSkeleton, SettingRowsSkeleton, WeekSkeleton } from "./PanelLoading";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
@@ -48,7 +50,7 @@ function WeekChart({ rewards }: { rewards: RewardsSummaryDTO }) {
       <p className="mb-4 text-[#4A4C66]">{total ? t("{total} XP dari {active} hari belajar.", { total, active }) : t("Belum ada XP. Mulai satu pelajaran, yuk.")}</p>
       <ul className="flex gap-1.5">
         {week.map((day, index) => (
-          <li key={day.label} className="flex h-[190px] min-w-0 flex-1 flex-col items-center justify-end gap-1.5 text-base">
+          <li key={day.label} className={cn("flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5 text-base", total ? "h-[190px]" : "h-[72px]")}>
             <span className="font-black">
               {day.xp || <span className="sr-only">0</span>}
               <span className="sr-only"> {t("XP")}</span>
@@ -332,7 +334,7 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
         <p className="text-[#4A4C66]">
           {t("Materi yang kamu unggah cuma bisa kamu lihat. Waktu kamu bikin petualangan, isinya dikirim ke layanan AI buat disusun jadi pelajaran. Guru cuma lihat progres tugas kelas, dan nggak melihat riwayat ujianmu. Pesan di chat kelas bisa dibaca guru dan semua anggota kelas. EduHub menghitung jumlah kunjungan halaman tanpa cookie dan tanpa mencatat siapa yang membuka.")}
         </p>
-        <div className="mt-2 flex flex-wrap gap-x-6">
+        <div className="mt-2 flex flex-wrap gap-x-6 max-md:hidden">
           <Link href="/learn/library" className="eh-link inline-flex min-h-11 items-center">
             {t("Kelola atau hapus materi")}
           </Link>
@@ -342,7 +344,7 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
         </div>
       </section>
       {isTeacher || isSuperadmin ? (
-        <section className="flex flex-wrap gap-3">
+        <section className="flex flex-wrap gap-3 max-md:hidden">
           {isTeacher ? (
             <Link href="/teacher" className="eh-btn eh-btn-white max-sm:w-full">
               {t("Studio guru")}
@@ -355,7 +357,15 @@ function Preferences({ profile, isTeacher, isSuperadmin }: { profile: LearnerPro
           ) : null}
         </section>
       ) : null}
-      <button type="button" onClick={() => void signOut({ callbackUrl: "/" })} className="eh-btn eh-btn-white self-start max-sm:w-full">
+      <RowGroup className="-mt-3 md:hidden">
+        {isTeacher ? <ListRow icon={School} label={t("Studio guru")} href="/teacher" /> : null}
+        {isSuperadmin ? <ListRow icon={ChartColumn} label={t("Superadmin")} href="/admin" /> : null}
+        <ListRow icon={BookOpen} label={t("Kelola atau hapus materi")} href="/learn/library" />
+        <ListRow icon={ShieldCheck} label={t("Kebijakan privasi")} href="/privacy" />
+        <ListRow icon={FileText} label={t("Syarat pakai")} href="/terms" />
+        <ListRow icon={LogOut} label={t("Keluar dari akun")} danger onClick={() => void signOut({ callbackUrl: "/" })} />
+      </RowGroup>
+      <button type="button" onClick={() => void signOut({ callbackUrl: "/" })} className="eh-btn eh-btn-white self-start max-md:hidden">
         {t("Keluar dari akun")}
       </button>
     </div>
@@ -392,17 +402,19 @@ export function SettingsClient({
       <section className="relative overflow-clip bg-[#C4E7FF]">
         <Cloud className="left-[3%] top-6 w-28" delay={5} />
         <Cloud className="right-[4%] top-8 w-36" />
-        <div className="relative mx-auto flex max-w-[940px] flex-wrap items-center gap-x-9 gap-y-3 px-5 pb-7 pt-7 md:px-7">
-          <div className="relative w-[min(270px,74%)] flex-none max-sm:mx-auto">
+        <div className="relative mx-auto flex max-w-[940px] flex-wrap items-center gap-x-9 gap-y-3 px-5 pb-7 pt-7 max-md:gap-x-4 max-md:gap-y-1 max-md:pb-5 max-md:pt-8 md:px-7">
+          <div className="relative w-[132px] flex-none md:w-[270px]">
             <Art src="islands/meadow" className="eh-float" priority />
-            <div className="absolute -top-7 left-[31%] w-[40%]">
+            <div className="absolute -top-5 left-[31%] w-[40%] md:-top-7">
               <FoxShow moods={["idle", "read", "jump", "look", "write", "dance"]} />
             </div>
           </div>
-          <div className="min-w-0 flex-[1_1_300px]">
-            <h1 className="eh-title break-words text-[clamp(34px,4.6vw,50px)]">{name}</h1>
+          <div className="min-w-0 max-md:contents md:flex-[1_1_300px]">
+            <div className="min-w-0 max-md:flex-1">
+            <h1 className="eh-title break-words text-[clamp(28px,4.6vw,50px)]">{name}</h1>
             <p className="text-[#2D4256]">{profile.grade ? t("Kelas {grade} {educationLevel}", { grade: profile.grade, educationLevel: profile.educationLevel }) : t("Kelas belum dipilih")}{joined ? `, ${joined}` : ""}</p>
-            <dl className="mt-3.5 flex max-w-[430px] rounded-[20px] border-[2.5px] border-[#24243A] bg-white py-3 shadow-[0_5px_0_#24243A]">
+            </div>
+            <dl className="mt-3.5 flex max-w-[430px] rounded-[20px] max-md:w-full max-md:max-w-none max-md:py-2 border-[2.5px] border-[#24243A] bg-white py-3 shadow-[0_5px_0_#24243A]">
               {stats.map((item) => (
                 <div key={item.label} className="flex min-w-0 flex-1 flex-col-reverse items-center px-1 text-center">
                   <dt className="text-base">{item.label}</dt>
@@ -413,7 +425,7 @@ export function SettingsClient({
           </div>
         </div>
       </section>
-      <div className="mx-auto flex max-w-[940px] flex-col gap-8 px-5 pb-14 pt-7 md:px-7">
+      <div className="mx-auto flex max-w-[940px] flex-col gap-8 px-5 pb-10 pt-3 max-md:gap-6 md:px-7 md:pb-14 md:pt-7">
         <PinnedBar className="-mb-4 -mt-3">
           <Segmented
           label={t("Bagian profil")}

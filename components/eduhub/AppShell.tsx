@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChartColumn, FileText, Compass, School, Trophy, UserRound, Users } from "lucide-react";
+import { BookOpen, ChartColumn, FileText, History, Compass, School, Trophy, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { applyReducedMotionToDocument, readLocalPreferences } from "./client-api";
 import { Logo } from "./Logo";
+import { AppBar, NavIcon, TabBar } from "./MobileBars";
 import { RewardPills } from "./RewardPill";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { SUBJECTS } from "@/lib/subjects";
 import { msg } from "@/lib/i18n/translate";
 
 const NAV = [
@@ -27,10 +29,18 @@ function activeHref(pathname: string): string {
   return match.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? "";
 }
 
-/** Ikonnya langsung bergerak begitu ditekan, walau halamannya masih di jalan. */
-function NavIcon({ icon: Icon, className }: { icon: typeof Compass; className: string }) {
-  const { pending } = useLinkStatus();
-  return <Icon aria-hidden="true" className={cn("flex-none", className, pending && "eh-tap text-[#6346D9]")} strokeWidth={2.6} />;
+/** Layar yang fokus ke satu urusan: di HP tab bawahnya disembunyikan supaya tombol utamanya kebagian tempat. */
+const NO_TABS = /^\/(exam\/|learn\/classes\/[^/]+\/chat)/;
+/** Chat punya kepala sendiri dengan nama kelas dan tombol kembali. */
+const OWN_BAR = /^\/learn\/classes\/[^/]+\/chat/;
+
+function screenFor(pathname: string): { title?: string; back?: string } {
+  if (pathname === "/learn") return {};
+  if (pathname.startsWith("/exam/result")) return { title: msg("Hasil ujian"), back: "/settings?tab=ujian" };
+  if (pathname.startsWith("/exam")) return { title: msg("Latihan ujian"), back: "/learn" };
+  if (pathname.startsWith("/learn/adventures/")) return { title: msg("Peta"), back: "/learn" };
+  if (pathname.startsWith("/learn/subjects/")) return { title: SUBJECTS.find((item) => pathname.endsWith(`/${item.id}`))?.name, back: "/learn" };
+  return { title: NAV.find((item) => item.href === pathname)?.label };
 }
 
 function SideLink({
@@ -84,7 +94,7 @@ export function AppShell({
   }
 
   return (
-    <div className="eh min-h-dvh bg-white md:flex">
+    <div className={cn("eh eh-app min-h-dvh bg-white md:flex", NO_TABS.test(pathname) && "eh-no-tabs", OWN_BAR.test(pathname) && "eh-no-bar")}>
       <a href="#isi" className="eh-btn eh-btn-white fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
         {t("Lewati navigasi")}
       </a>
@@ -106,37 +116,28 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1 pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0">
-        <header className="print:!hidden sticky top-0 z-20 flex items-center justify-between gap-2 rounded-b-3xl bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(36,36,58,0.1)] md:hidden">
-          <Link href="/learn" aria-label={t("EduHub, ke halaman belajar")} className="flex min-h-11 items-center rounded-xl">
-            <Logo size={30} />
-          </Link>
-          <RewardPills className="text-sm [&>span]:px-2.5" />
-        </header>
-        <main id="isi" tabIndex={-1} className="relative overflow-x-clip outline-none max-md:[--bars:calc(130px+env(safe-area-inset-bottom))]">
+      <div className="min-w-0 flex-1 pb-[var(--tabs,0px)] print:!pb-0">
+        {OWN_BAR.test(pathname) ? null : (
+          <AppBar {...screenFor(pathname)} homeHref="/learn" homeLabel={msg("EduHub, ke halaman belajar")}>
+            {pathname.startsWith("/exam/setup") ? (
+              <Link href="/settings?tab=ujian" aria-label={t("Riwayat ujian")} className="-mr-2 grid h-11 w-11 flex-none place-items-center rounded-full text-[#4830A9] active:bg-[#F1F1F8]">
+                <History aria-hidden="true" className="h-6 w-6" strokeWidth={2.6} />
+              </Link>
+            ) : pathname.startsWith("/exam") || pathname.startsWith("/learn/subjects/") ? null : (
+              <Link href="/learn/leaderboard" aria-label={t("XP dan hari belajarmu, buka peringkat")} className="flex min-h-11 flex-none items-center rounded-full">
+                <RewardPills className="!gap-1.5 text-sm [&>span]:!min-h-9 [&>span]:!h-9 [&>span]:px-2.5 [&>span]:text-[15px]" />
+              </Link>
+            )}
+          </AppBar>
+        )}
+        <main id="isi" tabIndex={-1} className="relative overflow-x-clip outline-none">
           {children}
         </main>
       </div>
 
-      <nav
-        aria-label={t("Navigasi bawah")}
-        className="print:!hidden fixed inset-x-0 bottom-0 z-30 flex border-t-[2.5px] border-[#DADBEA] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        {NAV.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={href === active ? "page" : undefined}
-            className={cn(
-              "eh-up flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-extrabold",
-              href === active ? "text-[#4830A9]" : "text-[#5A5D75]"
-            )}
-          >
-            <NavIcon icon={Icon} className="h-[25px] w-[25px]" />
-            <span className="max-w-full truncate">{t(label)}</span>
-          </Link>
-        ))}
-      </nav>
+      {NO_TABS.test(pathname) ? null : (
+        <TabBar label={t("Navigasi bawah")} tabs={NAV.map((item) => ({ ...item, active: item.href === active }))} />
+      )}
     </div>
   );
 }

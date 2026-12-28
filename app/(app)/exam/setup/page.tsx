@@ -10,12 +10,14 @@ import type { Jenjang, Kelas, Semester } from "@/types";
 import type { LearnerProfileDTO } from "@/types/eduhub";
 import { useApi, failureMessage, uploadMaterial } from "@/components/eduhub/api";
 import { Logo } from "@/components/eduhub/Logo";
+import { StickyAction } from "@/components/eduhub/MobileBars";
 import { FormError, Segmented, StateMessage, SubjectIcon } from "@/components/eduhub/ui";
 import { readOngoingExam } from "@/hooks/useExamStore";
 import { useGenerateExam } from "@/hooks/useGenerateExam";
 import { EXAM_CONFIG, MATA_PELAJARAN, calculateDuration } from "@/lib/constants";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { SUBJECTS } from "@/lib/subjects";
+import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/components/i18n/LocaleProvider";
 
 const levelOf = (grade: number): Jenjang => (grade <= 6 ? "SD" : grade <= 9 ? "SMP" : "SMA");
@@ -123,7 +125,7 @@ export default function ExamSetupPage() {
 
   if (isLoading || error) {
     return (
-      <div className="eh grid eh-fill place-items-center bg-white">
+      <div className="eh grid eh-panel place-items-center bg-white">
         {error ? (
           <StateMessage
             role="alert"
@@ -147,7 +149,7 @@ export default function ExamSetupPage() {
   }
 
   return (
-    <div className="eh eh-fill bg-white">
+    <div className="eh eh-panel bg-white">
       {signedIn ? null : (
         <header className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-5 py-4 md:px-7">
           <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center rounded-xl">
@@ -161,8 +163,8 @@ export default function ExamSetupPage() {
           </div>
         </header>
       )}
-      <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-6 md:px-7">
-        <div className="flex flex-wrap items-center justify-between gap-x-5">
+      <div className="mx-auto max-w-[1080px] px-5 pt-4 md:px-7 md:pb-16 md:pt-6">
+        <div className={cn("flex flex-wrap items-center justify-between gap-x-5", signedIn && "max-md:sr-only")}>
           <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("Latihan ujian")}</h1>
           {signedIn ? (
             <Link href="/settings?tab=ujian" className="eh-link flex min-h-11 items-center">
@@ -183,10 +185,10 @@ export default function ExamSetupPage() {
             </Link>
           </div>
         ) : null}
-        <div className="mt-7 flex flex-wrap items-start gap-x-14 gap-y-10">
-          <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-8">
+        <div className="mt-7 flex flex-wrap items-start max-md:mt-5 gap-x-14 gap-y-10">
+          <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-8 max-md:gap-6 max-md:pb-6">
             <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
-              <label className="block w-[200px]">
+              <label className="block w-full md:w-[200px]">
                 <span className="eh-title mb-3 block text-2xl">{t("Kelas")}</span>
                 <select value={grade} onChange={(event) => setChosenGrade(Number(event.target.value))} className="eh-field">
                   {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
@@ -218,7 +220,7 @@ export default function ExamSetupPage() {
                     aria-pressed={item.id === subject.id}
                     onClick={() => setSubjectId(item.id)}
                     style={item.id === subject.id ? { background: TINTS[item.id], borderColor: "#24243A" } : undefined}
-                    className="eh-choice flex min-h-[104px] flex-col items-center justify-center gap-2 px-2 py-3 !text-center font-extrabold"
+                    className="eh-choice flex min-h-[104px] flex-col max-md:min-h-[92px] items-center justify-center gap-2 px-2 py-3 !text-center font-extrabold"
                   >
                     <SubjectIcon id={item.id} size={40} />
                     {t(item.nama)}
@@ -264,7 +266,7 @@ export default function ExamSetupPage() {
               <FormError>{uploadError}</FormError>
             </section>
           </div>
-          <div className="mx-auto w-full max-w-[420px] flex-[1_1_300px] lg:sticky lg:top-6">
+          <div className="mx-auto w-full max-w-[420px] flex-[1_1_300px] max-md:hidden lg:sticky lg:top-6">
             <Paper tint={TINTS[subject.id]} subject={t(subject.nama)} grade={grade} pg={pg} essay={essay} />
             <p role="status" className="mb-3.5 text-center font-extrabold">
               {t("{pg} soal, waktunya {duration} menit", { pg: pg + essay, duration })}
@@ -274,6 +276,15 @@ export default function ExamSetupPage() {
             </button>
           </div>
         </div>
+        <StickyAction className="flex items-center gap-4">
+          <p className="flex-none leading-tight">
+            <span className="block text-lg font-black">{t("{count} soal", { count: pg + essay })}</span>
+            <span className="block text-[15px] text-[#4A4C66]">{t("{duration} menit", { duration })}</span>
+          </p>
+          <button type="button" disabled={uploading} onClick={() => void start()} className="eh-btn eh-btn-primary flex-1">
+            {t("Mulai kerjakan")}
+          </button>
+        </StickyAction>
       </div>
     </div>
   );

@@ -36,17 +36,19 @@ export function ConfirmDialog({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="eh eh-pop m-auto w-[min(440px,calc(100vw-32px))] rounded-[28px] border-[2.5px] border-[#24243A] bg-white p-6 backdrop:bg-[#24243A]/50"
+      className="eh eh-dialog border-[#24243A] bg-white md:m-auto md:w-[min(440px,calc(100vw-32px))] md:rounded-[28px] md:border-[2.5px] md:p-6 backdrop:bg-[#24243A]/50"
     >
+      <div className="max-md:px-5 max-md:pb-5 max-md:pt-4">
       <h2 className="eh-title text-[27px]">{title}</h2>
       <div className="mt-2 text-[#4A4C66]">{children}</div>
-      <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <button type="button" className="eh-btn eh-btn-white max-sm:w-full" disabled={busy} onClick={onClose}>
+      <div className="mt-6 flex justify-end gap-3 max-md:[&>button]:flex-1">
+        <button type="button" className="eh-btn eh-btn-white" disabled={busy} onClick={onClose}>
           {t("Batal")}
         </button>
-        <button type="button" className="eh-btn eh-btn-danger max-sm:w-full" disabled={busy} onClick={onConfirm}>
+        <button type="button" className="eh-btn eh-btn-danger" disabled={busy} onClick={onConfirm}>
           {busy ? t("Sebentar") : confirmLabel}
         </button>
+      </div>
       </div>
     </dialog>
   );

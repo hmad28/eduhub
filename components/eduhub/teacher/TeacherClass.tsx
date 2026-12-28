@@ -14,6 +14,24 @@ import { useT } from "@/components/i18n/LocaleProvider";
 
 type Pending = { kind: "rotate" } | { kind: "archive"; item: ClassroomPublicationDTO } | { kind: "revoke"; member: ClassMemberProgressDTO };
 
+function Activity({ member }: { member: ClassMemberProgressDTO }) {
+  const t = useT();
+  return (
+    <div className="flex items-center gap-3">
+      <Meter
+        label={t("Aktivitas {name}", { name: member.name })}
+        value={member.completedNodes}
+        max={member.totalRequiredNodes}
+        tone={member.weakestTopic ? "#FF7D92" : member.completedNodes === member.totalRequiredNodes ? "#3CCB82" : "#8E78EC"}
+        className="!h-3.5 min-w-[50px] flex-1"
+      />
+      <span className="whitespace-nowrap font-extrabold">
+        {t("{completedNodes} dari {totalRequiredNodes}", { completedNodes: member.completedNodes, totalRequiredNodes: member.totalRequiredNodes })}
+      </span>
+    </div>
+  );
+}
+
 function Progress({ classId, publicationId, onRevoke }: { classId: string; publicationId: string; onRevoke: (member: ClassMemberProgressDTO) => void }) {
   const t = useT();
   const progress = useApi<ClassProgressDTO>(`/classes/${classId}/publications/${publicationId}/progress`);
@@ -42,7 +60,24 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                 {t("{startedCount} dari {enrolledCount} murid sudah mulai, {completedCount} selesai.", { startedCount: data.startedCount, enrolledCount: data.enrolledCount, completedCount: data.completedCount })}
               </p>
               {members.length ? (
-                <div className="relative overflow-x-auto">
+                <>
+                <ul className="flex flex-col gap-3 md:hidden">
+                  {members.map((member) => (
+                    <li key={member.userId} className="rounded-[22px] border-2 border-[#DADBEA] px-4 pb-4 pt-1.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="min-w-0 break-words text-lg font-black">{member.name}</span>
+                        <button type="button" aria-label={t("Keluarkan {name}", { name: member.name })} onClick={() => onRevoke(member)} className="min-h-11 flex-none cursor-pointer font-extrabold text-[#96203A] underline underline-offset-4">
+                          {t("Keluarkan")}
+                        </button>
+                      </div>
+                      <Activity member={member} />
+                      <p className={cn("mt-2 text-base", member.weakestTopic ? "font-extrabold text-[#96203A]" : "text-[#4A4C66]")}>
+                        {member.weakestTopic ? t("Kesulitan: {topic}", { topic: member.weakestTopic }) : member.started ? t("Kesulitan belum terlihat") : t("Belum mulai")}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="relative overflow-x-auto max-md:hidden">
                   <table className="w-full min-w-[520px] border-collapse text-base">
                     <thead>
                       <tr className="text-left text-[#4A4C66]">
@@ -59,18 +94,7 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                         <tr key={member.userId} className="border-t-2 border-[#ECEDF5]">
                           <th scope="row" className="py-3 pr-3 text-left font-black">{member.name}</th>
                           <td className="w-[38%] px-3 py-3">
-                            <div className="flex items-center gap-3">
-                              <Meter
-                                label={t("Aktivitas {name}", { name: member.name })}
-                                value={member.completedNodes}
-                                max={member.totalRequiredNodes}
-                                tone={member.weakestTopic ? "#FF7D92" : member.completedNodes === member.totalRequiredNodes ? "#3CCB82" : "#8E78EC"}
-                                className="!h-3.5 min-w-[50px] flex-1"
-                              />
-                              <span className="whitespace-nowrap font-extrabold">
-                                {t("{completedNodes} dari {totalRequiredNodes}", { completedNodes: member.completedNodes, totalRequiredNodes: member.totalRequiredNodes })}
-                              </span>
-                            </div>
+                            <Activity member={member} />
                           </td>
                           <td className={cn("px-3 py-3", member.weakestTopic ? "text-[#96203A]" : "text-[#4A4C66]")}>
                             {member.weakestTopic ?? (member.started ? t("Belum terlihat") : t("Belum mulai"))}
@@ -85,6 +109,7 @@ function Progress({ classId, publicationId, onRevoke }: { classId: string; publi
                     </tbody>
                   </table>
                 </div>
+                </>
               ) : (
                 <p className="rounded-3xl bg-[#F7F7FC] px-6 py-5 text-[#4A4C66]">
                   {filter === "bantu" ? t("Belum ada murid yang terlihat kesulitan.") : t("Belum ada murid. Bagikan kode kelasnya dulu.")}
@@ -170,11 +195,11 @@ export function TeacherClass({ classId }: { classId: string }) {
           <>
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
-                <Link href="/teacher" className="-ml-1 flex min-h-11 items-center gap-1 font-extrabold text-[#4A4C66]">
+                <Link href="/teacher" className="-ml-1 flex min-h-11 items-center gap-1 font-extrabold text-[#4A4C66] max-md:hidden">
                   <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
                   {t("Semua kelas")}
                 </Link>
-                <h1 className="eh-title break-words text-[clamp(34px,4.4vw,48px)]">{data.name}</h1>
+                <h1 className="eh-title break-words text-[clamp(30px,4.4vw,48px)]">{data.name}</h1>
                 <p className="text-[#4A4C66]">
                   {t("{value} murid{extra}", { value: data.memberCount ?? 0, extra: data.hasActiveInvite ? "" : t(", belum ada kode aktif") })}
                 </p>

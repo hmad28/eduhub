@@ -723,6 +723,19 @@ export const en: Dictionary = {
   "Memuat petualangan": "Loading adventures",
   "Belum ada. AI menyiapkan draf dari materi atau topikmu, lalu kamu tinjau sebelum murid bisa melihatnya.": "Nothing yet. AI prepares a draft from your material or topic, and you review it before students can see it.",
 
+  // Tampilan HP
+  "Kembali": "Back",
+  "XP dan hari belajarmu, buka peringkat": "Your XP and streak, open the leaderboard",
+  "Topik sendiri": "My own topic",
+  "Gabung kelas lain": "Join another class",
+  "Tampilkan sebagai daftar": "Show as a list",
+  "Tampilkan sebagai peta": "Show as a map",
+  "{count} soal": "{count} {count|question|questions}",
+  "{duration} menit": "{duration} {duration|minute|minutes}",
+  "Tinjau draf": "Review draft",
+  "Kesulitan: {topic}": "Struggling with: {topic}",
+  "Kesulitan belum terlihat": "No struggles spotted yet",
+  "Hasil ujian": "Exam results",
   // Latihan ujian: menyiapkan soal
   "Mulai Ujian": "Start an exam",
   "Pilih jenjang, kelas, dan mata pelajaran untuk memulai ujian": "Choose a grade and subject to start an exam",

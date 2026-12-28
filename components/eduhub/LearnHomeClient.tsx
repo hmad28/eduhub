@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronDown, FileText, Plus } from "lucide-react";
 import type { SubjectWithCount } from "@/lib/curriculum";
 import type { LearningContextSummaryDTO } from "@/types/eduhub";
 import { useApi } from "./api";
@@ -10,13 +10,15 @@ import { Art, Cloud, Fox, Meter, Sk, Waiting } from "./ui";
 import { findChapterContext } from "@/lib/chapter-progress";
 import { useT } from "@/components/i18n/LocaleProvider";
 
+const SHORTCUT = "flex min-h-[64px] items-center gap-2.5 rounded-[20px] bg-white px-3 py-2.5 font-black leading-tight transition-[scale] active:scale-[.97]";
+
 function ContinueCard() {
   const t = useT();
   const { data, error, loading, reload } = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
   if (loading) {
     return (
       <Waiting label={t("Memuat petualangan terakhir")} className="eh-on-color">
-        <Sk className="h-[217px] !rounded-[26px] md:h-[133px]" />
+        <Sk className="h-[188px] !rounded-[26px] md:h-[133px]" />
       </Waiting>
     );
   }
@@ -34,7 +36,7 @@ function ContinueCard() {
   return (
     <section
       aria-label={active ? t("Lanjutkan") : t("Mulai petualangan")}
-      className="eh-wiggle flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-6 py-5 text-white shadow-[0_6px_0_#24243A]"
+      className="eh-wiggle flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-6 py-5 max-md:gap-x-4 max-md:gap-y-3.5 max-md:px-4 max-md:py-4 text-white shadow-[0_6px_0_#24243A]"
     >
       <div className="w-[72px] flex-none">
         <Fox mood={active ? "walk" : "explore"} />
@@ -43,7 +45,7 @@ function ContinueCard() {
         <div className="font-extrabold text-[#E2DBFF]">
           {active ? (active.classroomName ? t("Dari {classroomName}", { classroomName: active.classroomName }) : t("Lanjutkan petualanganmu")) : t("Punya catatan atau topik sendiri?")}
         </div>
-        <h2 className="eh-title text-[clamp(24px,3vw,31px)]">{active ? active.title : t("Jadikan petualangan baru")}</h2>
+        <h2 className="eh-title text-[clamp(22px,3vw,31px)]">{active ? active.title : t("Jadikan petualangan baru")}</h2>
         {active ? (
           <div className="mt-2.5 flex items-center gap-3">
             <Meter
@@ -84,23 +86,39 @@ export function LearnHomeClient({
   const finished = (contexts ?? []).filter((context) => context.completedAt);
   const done = (subject: SubjectWithCount) => subject.chapterTitles.filter((title) => findChapterContext(finished, grade, title)).length;
   return (
-    <div className="relative eh-fill overflow-clip bg-[#C4E7FF]">
+    <div className="relative eh-panel overflow-clip bg-[#C4E7FF]">
       <Cloud className="left-[42%] top-11 w-32" />
       <Cloud className="right-[3%] top-[520px] w-40" delay={5} />
       <Cloud className="left-[1%] top-[880px] w-36" delay={9} />
-      <div className="relative mx-auto flex max-w-[980px] flex-col gap-7 px-5 pb-16 pt-8 md:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-          <h1 className="eh-title text-[clamp(30px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
-          <div className="flex flex-wrap items-center gap-3">
+      <div className="relative mx-auto flex max-w-[980px] flex-col gap-7 px-5 pb-10 pt-5 max-md:gap-5 md:px-6 md:pb-16 md:pt-8">
+        <div className="flex items-center justify-between gap-x-4 md:flex-wrap md:gap-x-5 md:gap-y-3.5">
+          <h1 className="eh-title text-[clamp(26px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
+          <div className="flex flex-none flex-wrap items-center gap-3">
             <RewardPills className="max-md:hidden" />
-            <Link href="/learn/start" className="eh-btn eh-btn-white eh-btn-sm">
+            <Link href="/learn/start" className="eh-btn eh-btn-white eh-btn-sm max-md:!gap-1.5 max-md:!px-3">
               {t("Kelas {grade} {level}", { grade, level })}
-              <span className="text-[#4830A9]">{t("Ganti")}</span>
+              <span className="text-[#4830A9] max-md:sr-only">{t("Ganti")}</span>
+              <ChevronDown aria-hidden="true" className="h-5 w-5 text-[#4830A9] md:hidden" strokeWidth={3} />
             </Link>
           </div>
         </div>
         <ContinueCard />
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:gap-x-5">
+        {/* Di layar lebar keduanya sudah ada di menu samping dan di ujung daftar. */}
+        <div className="grid grid-cols-2 gap-3 md:hidden">
+          <Link href="/exam/setup" className={SHORTCUT}>
+            <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#FFE8EC] text-[#96203A]">
+              <FileText className="h-6 w-6" strokeWidth={2.6} />
+            </span>
+            {t("Latihan ujian")}
+          </Link>
+          <Link href="/learn/new" className={SHORTCUT}>
+            <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#E6DEFF] text-[#4830A9]">
+              <Plus className="h-6 w-6" strokeWidth={3} />
+            </span>
+            {t("Topik sendiri")}
+          </Link>
+        </div>
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-5 md:gap-y-7 md:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:gap-x-5">
           {subjects.map((subject, index) => (
             <li key={subject.id} className="eh-pin" style={{ animationDelay: `${index * 0.05}s` }}>
               <Link href={`/learn/subjects/${subject.id}`} className="eh-lift flex flex-col items-center rounded-3xl p-1 text-center">
@@ -123,7 +141,7 @@ export function LearnHomeClient({
               </Link>
             </li>
           ))}
-          <li className="eh-pin" style={{ animationDelay: `${subjects.length * 0.05}s` }}>
+          <li className="eh-pin max-md:hidden" style={{ animationDelay: `${subjects.length * 0.05}s` }}>
             <Link href="/learn/new" className="eh-lift flex h-full flex-col items-center justify-center gap-3 rounded-[26px] border-[3px] border-dashed border-[#4830A9] bg-white/55 p-4 text-center text-[#4830A9]">
               <Plus aria-hidden="true" className="h-12 w-12" strokeWidth={3} />
               <span className="eh-title text-[21px]">{t("Topik atau materi sendiri")}</span>

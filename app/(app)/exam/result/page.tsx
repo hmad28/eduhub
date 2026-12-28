@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, Printer, Share2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Burst } from "@/components/eduhub/Confetti";
 import { ResultSkeleton } from "@/components/eduhub/PanelLoading";
 import { Logo } from "@/components/eduhub/Logo";
@@ -168,12 +169,12 @@ export default function ExamResultPage() {
   const back = status === "authenticated" ? { href: "/settings?tab=ujian", label: t("Riwayat ujian") } : { href: "/exam/setup", label: t("Latihan ujian") };
 
   return (
-    <div className="eh eh-fill bg-white pb-16">
+    <div className="eh eh-panel bg-white pb-16">
       <section className="relative overflow-hidden bg-[#6346D9] text-white print:bg-white print:text-[#24243A]">
         <Image src="/eduhub/finish-sky.svg" alt="" width={1280} height={820} unoptimized className="absolute inset-0 h-full w-full object-cover print:hidden" />
         <div className="relative mx-auto max-w-[980px] px-5 pb-[76px] pt-4 md:px-7">
           <div className="flex items-center justify-between gap-4 print:hidden">
-            <Link href={back.href} className="eh-up inline-flex min-h-11 items-center gap-1.5 font-extrabold">
+            <Link href={back.href} className={cn("eh-up inline-flex min-h-11 items-center gap-1.5 font-extrabold", status === "authenticated" && "max-md:hidden")}>
               <ArrowLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
               {back.label}
             </Link>

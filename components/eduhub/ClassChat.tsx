@@ -322,14 +322,14 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
 
   return (
     <section aria-label={t("Chat {className}", { className: data.className })} className="flex h-full flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b-2 border-[#ECEDF5] pb-3">
+      <header className="flex items-center justify-between gap-x-4 gap-y-2 border-b-2 border-[#ECEDF5] pb-3 max-md:-mx-4 max-md:gap-x-2 max-md:px-4 max-md:pb-1.5 md:flex-wrap">
         <div className="flex min-w-0 items-center gap-1.5">
           <Link href={backHref} aria-label={t("Kembali ke kelas")} className="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-[#F1F1F8]">
             <ChevronLeft aria-hidden="true" className="h-7 w-7" strokeWidth={3} />
           </Link>
           <div className="min-w-0">
-            <h1 className="eh-title break-words text-[27px]">{t("Chat {className}", { className: data.className })}</h1>
-            <p className="flex items-center gap-1.5 text-base text-[#4A4C66]">
+            <h1 className="eh-title break-words text-[27px] max-md:truncate max-md:text-[21px]">{t("Chat {className}", { className: data.className })}</h1>
+            <p className="flex items-center gap-1.5 text-base text-[#4A4C66] max-md:block max-md:truncate max-md:text-sm">
               <ShieldCheck aria-hidden="true" className="h-[18px] w-[18px] flex-none max-sm:hidden" />
               {isTeacher ? t("Hanya anggota kelas ini yang bisa baca") : t("Gurumu bisa baca semua pesan di sini")}
             </p>
@@ -339,7 +339,7 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
           <button
             type="button"
             disabled={busy}
-            className="eh-btn eh-btn-white eh-btn-sm"
+            className="eh-btn eh-btn-white eh-btn-sm flex-none max-md:!px-3"
             onClick={() =>
               void attempt(async () => {
                 await api(chat.path, { method: "PATCH", body: { enabled: !data.enabled } });

@@ -221,7 +221,7 @@ export function Sk({ className, style }: { className?: string; style?: CSSProper
 
 /** Tab yang mengganti isi halaman: tetap menempel di atas panel saat isinya digulir. */
 export function PinnedBar({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("sticky top-16 z-10 -mx-5 bg-white px-5 py-3 md:top-0 md:-mx-7 md:px-7", className)}>{children}</div>;
+  return <div className={cn("sticky top-[var(--appbar,0px)] z-10 -mx-5 bg-white px-5 py-3 md:top-0 md:-mx-7 md:px-7", className)}>{children}</div>;
 }
 
 /** Bentuk isi yang sedang diambil. Pembaca layar cukup mendengar satu kalimat. */

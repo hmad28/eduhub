@@ -41,6 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
   metadataBase: new URL(SITE_URL),
   manifest: "/manifest.json",
+  appleWebApp: { capable: true, title: "EduHub", statusBarStyle: "default" },
   openGraph: { type: "website", siteName: "EduHub", images: [{ url: "/og.png", width: 1200, height: 630, alt: "EduHub" }] },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   title: t("EduHub: petualangan belajar untuk SD, SMP, dan SMA"),
@@ -62,7 +63,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#6346D9",
+  viewportFit: "cover",
+  // Papan ketik Android ikut mengecilkan layar, jadi kolom chat dan tombol bawah tidak tertutup.
+  interactiveWidget: "resizes-content",
+  themeColor: "#FFFFFF",
 };
 
 export default async function RootLayout({

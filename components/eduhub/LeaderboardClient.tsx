@@ -110,10 +110,10 @@ export function LeaderboardClient({ grade }: { grade: number | null }) {
       <section className="relative overflow-clip bg-[#C4E7FF]">
         <Cloud className="left-[2%] top-36 w-32" />
         <Cloud className="right-[3%] top-28 w-40" delay={6} />
-        <div className="relative mx-auto flex max-w-[860px] flex-col gap-6 px-5 pb-7 pt-8 md:px-7">
+        <div className="relative mx-auto flex max-w-[860px] flex-col gap-6 px-5 pb-7 pt-4 max-md:gap-4 md:px-7 md:pt-8">
           <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-            <div>
-              <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("Peringkat")}</h1>
+            <div className="max-md:order-last max-md:w-full max-md:text-center">
+              <h1 className="eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only">{t("Peringkat")}</h1>
               <p className="text-[#2D4256]">{t("XP minggu ini. Mulai dari nol lagi hari Senin.")}</p>
             </div>
             <Segmented label={t("Peringkat siapa")} value={tab ?? ""} onChange={setChosen} options={tabs} className="!bg-white [&>button[aria-pressed=true]]:!bg-[#6346D9] [&>button[aria-pressed=true]]:!text-white" />

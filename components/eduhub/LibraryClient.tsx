@@ -70,7 +70,7 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
     <>
       {materials.length ? (
         <div className="flex flex-wrap items-center gap-3">
-        <label className="block w-full max-w-[350px]">
+        <label className="block w-full md:max-w-[350px]">
           <span className="sr-only">{t("Cari materi")}</span>
           <input
             type="search"
@@ -80,7 +80,7 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
             className="eh-field !min-h-[46px] !rounded-full"
           />
         </label>
-        <div role="group" aria-label={t("Saring materi")} className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t("Saring materi")} className="flex gap-2 max-md:-mx-5 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] md:flex-wrap">
           {FILTERS.map((item) => (
             <button
               key={item.value}
@@ -88,7 +88,7 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
               aria-pressed={filter === item.value}
               onClick={() => setFilter(item.value)}
               className={cn(
-                "eh-up min-h-[46px] cursor-pointer rounded-full border-[2.5px] px-[18px] text-base font-black",
+                "eh-up min-h-[46px] flex-none cursor-pointer rounded-full border-[2.5px] px-[18px] text-base font-black",
                 filter === item.value ? "border-[#24243A] bg-[#24243A] text-white" : "border-[#DADBEA] bg-white hover:border-[#24243A]"
               )}
             >
@@ -167,8 +167,9 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
       {selected ? (
         <div
           role="region"
+          data-picked
           aria-label={t("Materi terpilih")}
-          className="eh-pop sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-white p-5 shadow-[0_6px_0_#24243A] md:bottom-6 md:flex-row md:items-center"
+          className="eh-pop sticky bottom-[calc(var(--tabs,0px)+12px)] z-10 flex flex-col gap-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-white p-5 shadow-[0_6px_0_#24243A] md:bottom-6 md:flex-row md:items-center"
         >
           <div className="min-w-0 flex-1">
             <h3 className="eh-title break-words text-[23px]">{titleOf(selected.fileName)}</h3>
@@ -290,13 +291,13 @@ export function LibraryClient() {
   const owned = useApi<TeacherAdventureDTO[]>("/adventures");
   const unopened = owned.data?.filter((item) => item.state === "READY") ?? [];
   return (
-    <div className="mx-auto flex max-w-[940px] flex-col gap-6 px-5 pb-14 pt-8 md:px-7">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto flex max-w-[940px] flex-col gap-6 px-5 pb-24 pt-4 md:px-7 md:pb-14 md:pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 max-md:-mb-2">
         <div>
-          <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("Pustaka")}</h1>
+          <h1 className="eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only">{t("Pustaka")}</h1>
           <p className="text-[#4A4C66]">{t("Materimu sendiri. Cuma kamu yang bisa lihat.")}</p>
         </div>
-        <Link href="/learn/new" className="eh-btn eh-btn-primary max-md:w-full">
+        <Link href="/learn/new" className="eh-fab eh-btn eh-btn-primary">
           <Plus aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} />
           {t("Tambah materi")}
         </Link>

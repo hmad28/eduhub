@@ -71,7 +71,7 @@ Halaman murid ada di `app/(app)/**` dan memakai satu kerangka, `app/(app)/layout
 |---|---|
 | Menu samping, header HP, tab bawah, header studio guru dan superadmin | Diam |
 | Panel utama | Satu-satunya yang digulir |
-| Tab Profil dan deretan mapel | Menempel di atas panel, lewat `PinnedBar` atau `sticky top-16 md:top-0` |
+| Tab Profil dan deretan mapel | Menempel di atas panel, lewat `PinnedBar` atau `sticky top-[var(--appbar,0px)] md:top-0` |
 | Peta: kartu judul (tablet dan laptop) dan kolom ringkasan (laptop) | Menempel di atas |
 | Latihan, ujian, bikin petualangan, pilih kelas | Bilah atas dan tombol bawah diam. Pilih kelas cuma tombol bawahnya |
 
@@ -81,6 +81,20 @@ Aturan memuat:
 2. Bentuknya mengikuti halaman yang dituju. Halaman baru ditambahkan ke daftar `PANELS`, dan `<Loaded>` di dalamnya memakai kerangka yang sama lewat `skeleton`.
 3. Rubah hanya untuk tunggu yang memang lama: menyusun petualangan, membuat soal, dan menilai ujian.
 4. Halaman yang dibuka lagi dalam 30 detik langsung tampil. Setelah mengubah profil dari klien, panggil `router.refresh()`.
+
+## Tampilan HP
+
+Di bawah 768 px, aplikasinya memakai susunan aplikasi ponsel. Bilahnya ada di `components/eduhub/MobileBars.tsx`, ukurannya di `app/globals.css` (`--appbar`, `--tabs`, `--bars`).
+
+| Bagian | Aturan |
+|---|---|
+| Bilah atas | Layar utama: judul layar. Layar turunan: tombol kembali dan judul. Beranda: logo. Judul baru didaftarkan di `screenFor` (`AppShell.tsx`) atau `StudioAppBar` |
+| `<h1>` halaman | Tetap ada, tapi `max-md:sr-only` kalau isinya sama dengan bilah atas |
+| Tab bawah | Lima paling banyak. Murid dan guru punya tabnya sendiri. Chat, atur ujian, dan hasil ujian tanpa tab |
+| Tombol utama | Yang jauh di bawah ditempel lewat `StickyAction`. Tombol tambah memakai `eh-fab` |
+| Dialog | Pakai `Sheet` atau `ConfirmDialog`: di HP naik dari bawah, di layar lebar di tengah |
+| Pilihan sebaris | `Segmented` otomatis selebar layar |
+| Tabel | Di HP jadi kartu, bukan digeser ke samping |
 
 ## Dua bahasa
 

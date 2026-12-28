@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, ChevronLeft, Flag, Play, RotateCcw, Star } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, Flag, List, Map as MapIcon, Play, RotateCcw, Star } from "lucide-react";
 import type {
   AdventureThemeId,
   JourneyMapDTO,
@@ -210,7 +210,7 @@ function ListView({ map, islands }: { map: JourneyMapDTO; islands: Island[] }) {
           <ul className="mt-2">
             {island.nodes.map((node) => (
               <li key={node.nodeId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-2 border-[#ECEDF5] py-3">
-                <div className="min-w-0 flex-[1_1_220px]">
+                <div className="min-w-0 flex-[1_1_150px] md:flex-[1_1_220px]">
                   <div className="font-black">
                     {t(KIND_LABEL[node.kind])}
                     <span className={cn("ml-2 font-extrabold", isDone(node) ? "text-[#167A4B]" : "text-[#4830A9]")}>
@@ -315,16 +315,17 @@ function WeekDots({ rewards }: { rewards: RewardsSummaryDTO }) {
 function JourneyMap({ map }: { map: JourneyMapDTO }) {
   const t = useT();
   const [view, setView] = useState<"peta" | "daftar">("peta");
+  const ViewIcon = view === "peta" ? List : MapIcon;
   const islands = toIslands(t, map);
   const { data: rewards } = useApi<RewardsSummaryDTO>("/me/rewards");
   const mission = map.recoveryRecommendations.find((item) => item.hasAvailableReserve);
   return (
     <div className="xl:flex">
-      <div className="relative min-w-0 flex-1 overflow-clip bg-[#BFE6FF]">
+      <div className="relative min-w-0 flex-1 overflow-clip bg-[#BFE6FF] max-md:pt-3.5">
         <Cloud className="left-[3%] top-48 w-32" />
         <Cloud className="right-[2%] top-[640px] w-36" delay={5} />
         <Cloud className="-left-[4%] top-[1010px] w-40" delay={8} />
-        <div className="relative z-[4] flex flex-wrap items-center justify-between gap-2.5 px-5 pt-5">
+        <div className="relative z-[4] flex flex-wrap items-center justify-between gap-2.5 px-5 pt-5 max-md:hidden">
           <Link href="/learn" className="eh-up flex min-h-[46px] items-center gap-1.5 rounded-full bg-white pl-3 pr-[18px] text-base font-extrabold">
             <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
             {t("Semua mapel")}
@@ -339,10 +340,20 @@ function JourneyMap({ map }: { map: JourneyMapDTO }) {
             ]}
           />
         </div>
-        <header className="relative z-[6] mx-5 md:sticky md:top-3 mb-8 mt-3.5 flex flex-col gap-2.5 rounded-[22px] border-[2.5px] border-[#24243A] bg-[#6346D9] px-[22px] pb-5 pt-[18px] text-white shadow-[0_6px_0_#24243A]">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h1 className="eh-title text-[29px]">{map.title}</h1>
-            {map.classroomName ? <span className="text-base">{map.classroomName}</span> : null}
+        <header className="relative z-[6] mx-5 md:sticky md:top-3 mb-8 mt-3.5 flex flex-col gap-2.5 rounded-[22px] max-md:mx-4 max-md:mb-6 max-md:mt-0 max-md:px-4 max-md:pb-4 max-md:pt-3.5 border-[2.5px] border-[#24243A] bg-[#6346D9] px-[22px] pb-5 pt-[18px] text-white shadow-[0_6px_0_#24243A]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4">
+              <h1 className="eh-title text-[22px] md:text-[29px]">{map.title}</h1>
+              {map.classroomName ? <span className="text-base">{map.classroomName}</span> : null}
+            </div>
+            <button
+              type="button"
+              aria-label={view === "peta" ? t("Tampilkan sebagai daftar") : t("Tampilkan sebagai peta")}
+              onClick={() => setView(view === "peta" ? "daftar" : "peta")}
+              className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-[14px] bg-[#4830A9] md:hidden"
+            >
+              <ViewIcon aria-hidden="true" className="h-6 w-6" strokeWidth={2.6} />
+            </button>
           </div>
           <div className="flex items-center gap-3.5">
             <Meter label={t("Aktivitas selesai")} value={map.completedNodes} max={map.totalRequiredNodes} tone="#F8B83E" track="#4830A9" className="flex-1" />

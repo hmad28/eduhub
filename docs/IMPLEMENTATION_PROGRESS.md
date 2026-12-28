@@ -452,3 +452,12 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Mengerjakan:** satu kerangka untuk semua halaman murid, bentuk memuat per halaman, dan bagian yang diam atau digulir.
 - **Dibuang:** `app/loading.tsx`, `components/exam/ExamShell.tsx`, dan `AppShell` di halaman pengaturan.
 - **Verifikasi:** typecheck, lint, `npm test` (73/73), build produksi, pindah halaman dengan jaringan diperlambat (menu sampingnya elemen yang sama), 77 cek API, 36 cek chat, dan alur ujian di 1280, 390, dan 360 px.
+
+---
+
+## Tampilan HP ala aplikasi (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-28, atas permintaan Hammad
+- **Mengerjakan:** bilah judul, tab bawah murid dan guru, lembar bawah, tombol aksi menempel, kartu progres murid, dan pintasan Latihan ujian di beranda.
+- **Memperbaiki:** isi bar progres yang terpotong karena nama gaya `eh-fill` dipakai dua kali. Tinggi panel sekarang bernama `eh-panel`.
+- **Verifikasi:** typecheck, lint, `npm test` (73/73), build produksi, 77 cek API, 36 cek chat, alur ujian, dan semua layar di 320, 360, 390, dan 430 px tanpa geser ke samping.

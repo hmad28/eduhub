@@ -309,7 +309,7 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
   return (
     <>
       <div>
-        <Link href="/teacher" className="-ml-1 inline-flex min-h-11 items-center gap-1 font-extrabold text-[#4A4C66]">
+        <Link href="/teacher" className="-ml-1 inline-flex min-h-11 items-center gap-1 font-extrabold text-[#4A4C66] max-md:hidden">
           <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
           {t("Studio guru")}
         </Link>
@@ -328,7 +328,7 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4">
-            <h1 className="eh-title text-[clamp(32px,4.2vw,46px)]">{draft.title}</h1>
+            <h1 className="eh-title text-[clamp(28px,4.2vw,46px)]">{draft.title}</h1>
             {editable ? (
               <button type="button" onClick={heading.open} className="eh-link min-h-11 cursor-pointer">
                 {t("Ubah judul")}

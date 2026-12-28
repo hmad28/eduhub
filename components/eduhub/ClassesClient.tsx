@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, MessagesSquare, Play, Trophy } from "lucide-react";
+import { BookOpen, Check, MessagesSquare, Play, Plus, Trophy } from "lucide-react";
 import type { ClassroomDetailDTO, ClassroomPublicationDTO, ClassroomSummaryDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { api, failureMessage, newRequestId, useApi } from "./api";
 import { Art, Cloud, Fox, FormError, Loaded, StateMessage, UnreadBadge, SubjectIcon } from "./ui";
+import { Sheet } from "./Sheet";
 import { ClassesSkeleton, TasksSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 
@@ -15,8 +16,9 @@ import { useT } from "@/components/i18n/LocaleProvider";
 const CODE_MIN = 6;
 const CODE_MAX = 24;
 
-function JoinForm({ onJoined }: { onJoined: (id: string) => void }) {
+function JoinForm({ onJoined, inSheet }: { onJoined: (id: string) => void; inSheet?: boolean }) {
   const t = useT();
+  const field = useId();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -39,14 +41,14 @@ function JoinForm({ onJoined }: { onJoined: (id: string) => void }) {
   }
 
   return (
-    <form onSubmit={join} className="flex min-w-0 flex-[1_1_340px] flex-col gap-3">
-      <h1 className="eh-title text-[clamp(32px,4.2vw,46px)]">{t("Punya kode dari guru?")}</h1>
-      <label htmlFor="kode" className="font-extrabold">
+    <form onSubmit={join} className={cn("flex min-w-0 flex-col gap-3", !inSheet && "flex-[1_1_340px]")}>
+      {inSheet ? null : <h1 className="eh-title text-[clamp(28px,4.2vw,46px)]">{t("Punya kode dari guru?")}</h1>}
+      <label htmlFor={field} className="font-extrabold">
         {t("Kode kelas")}
       </label>
       <div className="flex flex-wrap gap-3.5">
         <input
-          id="kode"
+          id={field}
           value={code}
           onChange={(event) => {
             setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, CODE_MAX));
@@ -55,14 +57,14 @@ function JoinForm({ onJoined }: { onJoined: (id: string) => void }) {
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          aria-describedby="pesan-kode"
+          aria-describedby={`${field}-pesan`}
           className="eh-field eh-title min-w-0 flex-[1_1_200px] !text-[26px] uppercase tracking-[.16em]"
         />
         <button type="submit" disabled={busy} className="eh-btn eh-btn-primary max-sm:w-full">
           {busy ? t("Mengecek") : t("Gabung")}
         </button>
       </div>
-      <p id="pesan-kode" role="status" className={cn("min-h-[26px] font-extrabold", note?.ok ? "text-[#0F5A37]" : "text-[#96203A]")}>
+      <p id={`${field}-pesan`} role="status" className={cn("min-h-[26px] font-extrabold", note?.ok ? "text-[#0F5A37]" : "text-[#96203A]")}>
         {note?.text}
       </p>
     </form>
@@ -147,9 +149,12 @@ export function ClassesClient() {
   const t = useT();
   const classes = useApi<ClassroomSummaryDTO[]>("/classes");
   const [chosen, setChosen] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
+  const joined = classes.data?.some((item) => item.role === "student") ?? true;
   return (
     <div>
-      <section className="relative overflow-clip bg-[#C4E7FF]">
+      {/* Di HP, yang sudah punya kelas langsung melihat kelasnya. Kodenya pindah ke lembar bawah. */}
+      <section className={cn("relative overflow-clip bg-[#C4E7FF]", joined && "max-md:hidden")}>
         <Cloud className="left-[46%] top-6 w-28" />
         <Cloud className="right-[2%] top-8 w-36" delay={6} />
         <div className="relative mx-auto flex max-w-[940px] flex-wrap-reverse items-center justify-center gap-x-10 gap-y-4 px-5 pb-5 pt-8 md:px-7">
@@ -164,7 +169,7 @@ export function ClassesClient() {
           </div>
         </div>
       </section>
-      <div className="mx-auto flex max-w-[940px] flex-col gap-[26px] px-5 pb-14 pt-8 md:px-7">
+      <div className="mx-auto flex max-w-[940px] flex-col gap-[26px] px-5 pb-10 pt-5 md:px-7 md:pb-14 md:pt-8">
         <Loaded state={classes} loading={t("Lagi cari kelasmu")} skeleton={<ClassesSkeleton />}>
           {(all) => {
             const list = all.filter((item) => item.role === "student");
@@ -180,7 +185,7 @@ export function ClassesClient() {
               <>
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-x-[18px] gap-y-2.5">
-                    <h2 className="eh-title text-[32px]">{t("Kelasmu")}</h2>
+                    <h2 className="eh-title text-[32px] max-md:text-[26px]">{t("Kelasmu")}</h2>
                     <Link href="/learn/leaderboard" className="eh-link flex min-h-11 items-center gap-2">
                       <Trophy aria-hidden="true" className="h-6 w-6" />
                       {t("Peringkat kelas")}
@@ -205,6 +210,10 @@ export function ClassesClient() {
                       </button>
                     ))}
                   </div>
+                  <button type="button" onClick={() => setJoining(true)} className="mt-3 flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-[22px] border-[2.5px] border-dashed border-[#6346D9] font-black text-[#4830A9] active:bg-[#F4F1FF] md:hidden">
+                    <Plus aria-hidden="true" className="h-5 w-5" strokeWidth={3.4} />
+                    {t("Gabung kelas lain")}
+                  </button>
                 </div>
                 <Link
                   href={`/learn/classes/${current.id}/chat`}
@@ -229,6 +238,18 @@ export function ClassesClient() {
           <p className="text-[#3A3B57]">{t("Gurumu bisa lihat progres tugas kelas. Materi pribadimu tetap cuma kamu yang lihat.")}</p>
         </div>
       </div>
+      {joining ? (
+        <Sheet title={t("Punya kode dari guru?")} onClose={() => setJoining(false)}>
+          <JoinForm
+            inSheet
+            onJoined={(id) => {
+              setChosen(id);
+              setJoining(false);
+              classes.reload();
+            }}
+          />
+        </Sheet>
+      ) : null}
     </div>
   );
 }

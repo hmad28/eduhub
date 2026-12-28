@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { Fox, type FoxMood } from "@/components/eduhub/ui";
+import { Fox, type FoxMood } from "./ui";
 import { useT } from "@/components/i18n/LocaleProvider";
 
-/** Kotak dialog ujian. Fokus terkunci dan Escape menutup lewat <dialog> bawaan. */
-export function ExamDialog({ title, mood, onClose, children }: { title: string; mood?: FoxMood; onClose: () => void; children: ReactNode }) {
+/** Lembar dari bawah di HP, kotak di tengah di layar lebar. Fokus terkunci dan Escape menutup lewat <dialog> bawaan. */
+export function Sheet({ title, mood, onClose, children }: { title: string; mood?: FoxMood; onClose: () => void; children: ReactNode }) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -25,9 +25,9 @@ export function ExamDialog({ title, mood, onClose, children }: { title: string; 
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="eh eh-pop m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-[28px] border-[2.5px] border-[#24243A] bg-white p-0 backdrop:bg-[#24243A]/50"
+      className="eh eh-dialog overflow-y-auto border-[#24243A] bg-white p-0 md:m-auto md:max-h-[calc(100dvh-32px)] md:w-[min(440px,calc(100vw-32px))] md:rounded-[28px] md:border-[2.5px] backdrop:bg-[#24243A]/50"
     >
-      <div className="p-6">
+      <div className="p-6 max-md:px-5 max-md:pt-3">
         <button type="button" onClick={onClose} aria-label={t("Tutup")} className="eh-up float-right -mr-2 -mt-2 grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-[#5A5D75]">
           <X aria-hidden="true" className="h-6 w-6" strokeWidth={3} />
         </button>
