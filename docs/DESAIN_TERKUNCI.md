@@ -40,6 +40,8 @@
 | Hasil ujian | [hasil-ujian](desain/hasil-ujian.webp), [HP](desain/hasil-ujian-hp.webp) | `/exam/result` | `app/(app)/exam/result/page.tsx`, `components/exam/ReviewItem.tsx` |
 | Memuat | [memuat](desain/memuat.webp), [HP](desain/memuat-hp.webp) | semua halaman di dalam kerangka | `components/eduhub/PanelLoading.tsx` |
 | Studio guru | [studio](desain/studio.webp), [HP](desain/studio-hp.webp) | `/teacher`, `/teacher/classes/[id]`, `/teacher/adventures/[id]/review` | `components/eduhub/teacher/**` |
+| Coba tanpa akun | [mulai](desain/coba-mulai.webp), [HP](desain/coba-mulai-hp.webp), [beranda](desain/coba-beranda.webp), [HP](desain/coba-beranda-hp.webp), [profil](desain/coba-profil.webp), [HP](desain/coba-profil-hp.webp), [butuh akun](desain/coba-kelas.webp), [HP](desain/coba-kelas-hp.webp), [simpan](desain/coba-tanya.webp), [HP](desain/coba-tanya-hp.webp) | `/learn/start` dan semua `/learn/**` tanpa login | `components/eduhub/guest.tsx`, `lib/guest/**` |
+| Energi | [energi](desain/energi.webp), [HP](desain/energi-hp.webp), [habis](desain/energi-habis.webp), [HP](desain/energi-habis-hp.webp) | pil di beranda, `/learn/new` | `components/eduhub/Energy.tsx`, `lib/energy.ts` |
 | Superadmin | [admin](desain/admin.webp), [HP](desain/admin-hp.webp) | `/admin` | `components/eduhub/admin/AdminDashboard.tsx` |
 | Logo | [logo](desain/logo.webp) | Semua halaman | `components/eduhub/Logo.tsx` |
 
@@ -59,6 +61,7 @@ Nama file tanpa folder di kolom terakhir ada di `components/eduhub/`.
 | Muncul saat digulir | `Reveal` dan `data-scene`. Jangan bikin pengamat scroll baru |
 | Ilustrasi | Rubah, pulau, avatar, dan medali asli di `public/eduhub/`. Tidak menjiplak aset Duolingo |
 | Gerak | Berhenti total saat sistem meminta gerak dikurangi atau setelan Kurangi animasi menyala |
+| Superadmin | Satu layar tanpa gulir di laptop: menu samping, enam angka utama, tiga grafik, empat daftar. Kartunya yang bergulir, bukan halamannya. Angka selalu dibanding rentang sebelumnya; hari sebelum pencatatan ditulis "Belum dicatat", bukan nol |
 | Studio guru dan superadmin | Tenang, tanpa XP, medali, atau maskot yang bergerak ramai |
 | Bahasa Indonesia | Santai dan pendek, pakai "kamu". Tanpa istilah teknis dan tanpa klaim yang belum terbukti |
 | Bahasa Inggris | Wajib ada untuk semua teks. Caranya di bagian *Dua bahasa* |
@@ -69,7 +72,7 @@ Halaman murid ada di `app/(app)/**` dan memakai satu kerangka, `app/(app)/layout
 
 | Bagian | Perilaku |
 |---|---|
-| Menu samping, header HP, tab bawah, header studio guru dan superadmin | Diam |
+| Menu samping, header HP, tab bawah, header studio guru, menu samping superadmin | Diam |
 | Panel utama | Satu-satunya yang digulir |
 | Tab Profil dan deretan mapel | Menempel di atas panel, lewat `PinnedBar` atau `sticky top-[var(--appbar,0px)] md:top-0` |
 | Peta: kartu judul (tablet dan laptop) dan kolom ringkasan (laptop) | Menempel di atas |

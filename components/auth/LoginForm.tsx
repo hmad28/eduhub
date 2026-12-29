@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { forgetSeenData } from "@/components/eduhub/api";
 import { FormError } from "@/components/eduhub/ui";
@@ -27,7 +26,6 @@ export function LoginForm({
   googleReady: boolean;
 }) {
   const t = useT();
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -44,8 +42,8 @@ export function LoginForm({
         setError(t("Email atau kata sandinya belum cocok, atau terlalu banyak percobaan. Coba lagi nanti."));
         return;
       }
-      router.replace(nextPath);
-      router.refresh();
+      // Muat penuh: router masih ingat pengalihan dan data dari sebelum masuk.
+      window.location.replace(nextPath);
     } catch {
       setError(t("Tidak bisa terhubung ke server. Coba lagi."));
     } finally {
@@ -59,8 +57,11 @@ export function LoginForm({
       footer={
         <>
           {t("Belum punya akun?")}{" "}
-          <Link href="/register" className="eh-link inline-flex min-h-11 items-center">
+          <Link href={`/register?next=${encodeURIComponent(nextPath)}`} className="eh-link inline-flex min-h-11 items-center">
             {t("Daftar")}
+          </Link>
+          <Link href="/learn/start" className="eh-link flex min-h-11 items-center justify-center">
+            {t("Coba dulu tanpa akun")}
           </Link>
         </>
       }

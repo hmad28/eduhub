@@ -1,6 +1,6 @@
 import { CreateAdventureClient } from "@/components/eduhub/CreateAdventureClient";
 import { getSubject } from "@/lib/curriculum";
-import { isTeacher, requirePageUser } from "@/lib/page-user";
+import { isTeacher, requirePageLearner } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
 import { pageMetadata } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/translate";
@@ -12,7 +12,7 @@ export default async function NewAdventurePage({
 }: {
   searchParams: Promise<{ mapel?: string; topik?: string; materi?: string; untuk?: string }>;
 }) {
-  const [{ userId }, query] = await Promise.all([requirePageUser(), searchParams]);
+  const [{ userId }, query] = await Promise.all([requirePageLearner(), searchParams]);
   const [profile, teacher] = await Promise.all([getLearnerProfile(userId), isTeacher(userId)]);
   const subject = query.mapel ? getSubject(query.mapel) : null;
   return (

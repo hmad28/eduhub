@@ -8,7 +8,10 @@ import { cn } from "@/lib/utils";
 import { applyReducedMotionToDocument, readLocalPreferences } from "./client-api";
 import { Logo } from "./Logo";
 import { AppBar, NavIcon, TabBar } from "./MobileBars";
+import { EnergyPill } from "./Energy";
+import { SaveLink } from "./guest";
 import { RewardPills } from "./RewardPill";
+import { useViewer } from "./Viewer";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { SUBJECTS } from "@/lib/subjects";
 import { msg } from "@/lib/i18n/translate";
@@ -34,25 +37,28 @@ const NO_TABS = /^\/(exam\/|learn\/classes\/[^/]+\/chat)/;
 /** Chat punya kepala sendiri dengan nama kelas dan tombol kembali. */
 const OWN_BAR = /^\/learn\/classes\/[^/]+\/chat/;
 
-function screenFor(pathname: string): { title?: string; back?: string } {
+function screenFor(pathname: string, guest: boolean): { title?: string; back?: string } {
   if (pathname === "/learn") return {};
-  if (pathname.startsWith("/exam/result")) return { title: msg("Hasil ujian"), back: "/settings?tab=ujian" };
+  if (pathname.startsWith("/exam/result")) return { title: msg("Hasil ujian"), back: guest ? "/exam/setup" : "/settings?tab=ujian" };
   if (pathname.startsWith("/exam")) return { title: msg("Latihan ujian"), back: "/learn" };
   if (pathname.startsWith("/learn/adventures/")) return { title: msg("Peta"), back: "/learn" };
   if (pathname.startsWith("/learn/subjects/")) return { title: SUBJECTS.find((item) => pathname.endsWith(`/${item.id}`))?.name, back: "/learn" };
   return { title: NAV.find((item) => item.href === pathname)?.label };
 }
 
-function SideLink({
+export function SideLink({
   href,
   label,
   icon: Icon,
   active,
+  badge = 0,
 }: {
   href: string;
   label: string;
   icon: typeof Compass;
   active?: boolean;
+  /** Jumlah yang menunggu ditangani. */
+  badge?: number;
 }) {
   const t = useT();
   return (
@@ -67,7 +73,8 @@ function SideLink({
       )}
     >
       <NavIcon icon={Icon} className="h-[26px] w-[26px]" />
-      {t(label)}
+      <span className="min-w-0 flex-1">{t(label)}</span>
+      {badge ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-[#B52E47] px-1.5 text-sm font-black text-white">{badge}</span> : null}
     </Link>
   );
 }
@@ -84,6 +91,7 @@ export function AppShell({
   const t = useT();
   const pathname = usePathname() ?? "";
   const active = activeHref(pathname);
+  const guest = useViewer() === "guest";
 
   useEffect(() => {
     applyReducedMotionToDocument(readLocalPreferences().reducedMotion);
@@ -114,19 +122,39 @@ export function AppShell({
         {isTeacher ? <SideLink href="/teacher" label={msg("Studio guru")} icon={School} /> : null}
         {isSuperadmin ? <SideLink href="/admin" label={msg("Superadmin")} icon={ChartColumn} /> : null}
         </div>
+        {guest ? (
+          <div className="mx-[18px] mb-5 flex flex-none flex-col gap-2.5 rounded-[20px] bg-[#EEE9FF] p-4 short:mb-3 short:p-3">
+            <p className="text-base font-extrabold leading-snug">{t("Belum tersimpan. Masuk biar progresmu aman.")}</p>
+            <SaveLink next={pathname} className="eh-btn eh-btn-primary eh-btn-sm w-full">
+              {t("Masuk")}
+            </SaveLink>
+          </div>
+        ) : null}
       </aside>
 
       <div className="min-w-0 flex-1 pb-[var(--tabs,0px)] print:!pb-0">
         {OWN_BAR.test(pathname) ? null : (
-          <AppBar {...screenFor(pathname)} homeHref="/learn" homeLabel={msg("EduHub, ke halaman belajar")}>
-            {pathname.startsWith("/exam/setup") ? (
+          <AppBar {...screenFor(pathname, guest)} homeHref="/learn" homeLabel={msg("EduHub, ke halaman belajar")}>
+            {guest ? (
+              pathname === "/settings" ? null : (
+                <div className="flex flex-none items-center gap-2">
+                  {pathname === "/learn" ? <EnergyPill /> : null}
+                  <SaveLink next={pathname} className="eh-btn eh-btn-primary eh-btn-sm !min-h-11 flex-none !px-4">
+                    {t("Masuk")}
+                  </SaveLink>
+                </div>
+              )
+            ) : pathname.startsWith("/exam/setup") ? (
               <Link href="/settings?tab=ujian" aria-label={t("Riwayat ujian")} className="-mr-2 grid h-11 w-11 flex-none place-items-center rounded-full text-[#4830A9] active:bg-[#F1F1F8]">
                 <History aria-hidden="true" className="h-6 w-6" strokeWidth={2.6} />
               </Link>
             ) : pathname.startsWith("/exam") || pathname.startsWith("/learn/subjects/") ? null : (
-              <Link href="/learn/leaderboard" aria-label={t("XP dan hari belajarmu, buka peringkat")} className="flex min-h-11 flex-none items-center rounded-full">
-                <RewardPills className="!gap-1.5 text-sm [&>span]:!min-h-9 [&>span]:!h-9 [&>span]:px-2.5 [&>span]:text-[15px]" />
-              </Link>
+              <div className="flex flex-none items-center gap-1.5">
+                <EnergyPill />
+                <Link href="/learn/leaderboard" aria-label={t("XP dan hari belajarmu, buka peringkat")} className="flex min-h-11 flex-none items-center rounded-full">
+                  <RewardPills short className="!gap-1.5 [&>span]:!h-9 [&>span]:!min-h-9 [&>span]:gap-1 [&>span]:px-2.5" />
+                </Link>
+              </div>
             )}
           </AppBar>
         )}

@@ -1,5 +1,5 @@
 import { apiOk } from "@/lib/api-response";
-import { readBody, withUser } from "@/lib/api-route";
+import { readBody, withLearner } from "@/lib/api-route";
 import { enforceLimit, requireGeneration } from "@/lib/api-limits";
 import {
   assertNoActiveJob,
@@ -8,20 +8,27 @@ import {
   generateRequestSchema,
   getJobStatus,
 } from "@/lib/adventure/generation";
+import { refundEnergy, spendEnergy } from "@/lib/energy";
 import { checkGenerationDailyQuotas } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 /** Membuat job saja. Tahap AI dijalankan oleh /advance milik pembuatnya atau runner terjadwal. */
-export const POST = withUser("Generate adventure", async ({ request, userId }) => {
+export const POST = withLearner("Generate adventure", async ({ request, userId, isGuest }) => {
   requireGeneration();
   const input = await readBody(request, generateRequestSchema);
   const { existing, inputHash } = await findExistingJob(userId, input);
   if (existing) return apiOk(await getJobStatus(userId, existing.id), { status: 202 });
 
-  await enforceLimit(request, "adventureGenerate", userId);
+  await enforceLimit(request, "adventureGenerate", isGuest ? null : userId);
   await assertNoActiveJob(userId);
-  const overQuota = await checkGenerationDailyQuotas(userId);
+  const overQuota = await checkGenerationDailyQuotas({ isGuest });
   if (overQuota) return overQuota;
-  return apiOk(await createGenerationJob(userId, input, inputHash), { status: 202 });
+  await spendEnergy({ userId, isGuest });
+  try {
+    return apiOk(await createGenerationJob(userId, input, inputHash), { status: 202 });
+  } catch (error) {
+    await refundEnergy(userId);
+    throw error;
+  }
 });

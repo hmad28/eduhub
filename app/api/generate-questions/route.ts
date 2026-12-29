@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { refundEnergy, spendEnergy } from "@/lib/energy";
+import { ServiceError } from "@/lib/service-error";
+import { readOrStartLearner } from "@/lib/guest/session";
 import { createExam, toPublicExam } from "@/lib/exam/store";
 import { and, eq } from "drizzle-orm";
 import { db, materials } from "@/lib/db";
@@ -23,6 +25,8 @@ interface RequestBody {
 }
 
 export async function POST(request: NextRequest) {
+  /** Terisi selama energinya sudah dipakai tapi ujiannya belum jadi. */
+  let charged: string | null = null;
   try {
     const body: RequestBody = await request.json();
     const {
@@ -60,8 +64,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const session = await auth();
-    const limited = await limitCaller(request, "generate", session?.user?.id);
+    // Tamu memakai batas per IP; ujiannya tetap dicatat ke sesi cobanya supaya bisa disimpan setelah masuk.
+    const learner = await readOrStartLearner(request);
+    const accountId = learner && !learner.isGuest ? learner.userId : null;
+    const limited = await limitCaller(request, "generate", accountId);
     if (limited) return limited;
 
     const finalPGCount = Math.max(
@@ -76,11 +82,11 @@ export async function POST(request: NextRequest) {
     console.log(`\n${"=".repeat(50)}`);
     let materi: string | undefined;
     if (materialId) {
-      if (!session?.user?.id) {
+      if (!accountId) {
         return NextResponse.json({ error: "Silakan login untuk memakai materi" }, { status: 401 });
       }
       const material = await db.query.materials.findFirst({
-        where: and(eq(materials.id, String(materialId)), eq(materials.userId, session.user.id)),
+        where: and(eq(materials.id, String(materialId)), eq(materials.userId, accountId)),
       });
       if (!material) {
         return NextResponse.json({ error: "Materi tidak ditemukan" }, { status: 404 });
@@ -98,7 +104,7 @@ export async function POST(request: NextRequest) {
     // Uploaded material always gets fresh questions; otherwise reuse the bank when it is big enough.
     let exam = materi
       ? null
-      : await takeFromBank(scope, mapelInfo.nama, finalPGCount, finalEssayCount, session?.user?.id ?? null);
+      : await takeFromBank(scope, mapelInfo.nama, finalPGCount, finalEssayCount, learner?.userId ?? null);
     if (exam) console.log(`[Generate] ${mapelInfo.nama}: served from question bank`);
 
     if (!exam) {
@@ -106,6 +112,11 @@ export async function POST(request: NextRequest) {
       const globalLimited = await rateLimit("generate:global", LIMITS.generateGlobal);
       if (globalLimited) return globalLimited;
 
+      // Soal dari materi sendiri selalu disusun AI. Tanpa materi, hasilnya masuk bank soal untuk semua murid, jadi gratis.
+      if (materi && accountId) {
+        await spendEnergy({ userId: accountId, isGuest: false });
+        charged = accountId;
+      }
       exam = await generateQuestions({
         jenjang,
         kelas: Number(kelas),
@@ -121,6 +132,7 @@ export async function POST(request: NextRequest) {
     const { pilihanGanda, essay } = exam;
 
     if (pilihanGanda.length < EXAM_CONFIG.MIN_SOAL_PG || essay.length < EXAM_CONFIG.MIN_SOAL_ESSAY) {
+      if (charged) await refundEnergy(charged);
       return NextResponse.json(
         {
           error: `Hanya ${pilihanGanda.length} soal PG dan ${essay.length} soal essay yang berhasil dibuat. Coba lagi.`,
@@ -130,7 +142,7 @@ export async function POST(request: NextRequest) {
     }
 
     const created = await createExam({
-      userId: session?.user?.id ?? null,
+      userId: learner?.userId ?? null,
       jenjang,
       kelas: Number(kelas),
       semester: Number(semester),
@@ -142,6 +154,8 @@ export async function POST(request: NextRequest) {
     // Answer keys stay in the database; the client only gets the questions.
     return NextResponse.json({ success: true, data: toPublicExam(created) });
   } catch (error) {
+    if (error instanceof ServiceError) return NextResponse.json({ error: error.message }, { status: error.status });
+    if (charged) await refundEnergy(charged).catch(() => {});
     console.error("Generate error:", error);
     return NextResponse.json({ error: "Gagal membuat soal. Coba lagi." }, { status: 500 });
   }

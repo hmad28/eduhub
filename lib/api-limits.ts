@@ -8,7 +8,8 @@ import { ServiceError } from "@/lib/service-error";
 export async function enforceLimit(
   request: NextRequest,
   action: keyof typeof LIMITS,
-  userId: string
+  /** null memakai batas tamu, dihitung per IP. */
+  userId: string | null
 ): Promise<void> {
   if (await limitCaller(request, action, userId)) {
     throw new ServiceError(429, "RATE_LIMITED", "Terlalu sering. Tunggu sebentar, lalu coba lagi.");

@@ -197,6 +197,9 @@ export async function LandingPage() {
                   {t("Coba satu soal")}
                 </a>
               </Reveal>
+              <Reveal now delay={0.3}>
+                <p className="-mt-1 text-[17px] font-extrabold text-[#34355A]">{t("Langsung coba, nggak perlu akun.")}</p>
+              </Reveal>
             </div>
             <div className="relative w-full max-w-[430px] lg:max-w-none lg:flex-[1_1_520px]">
               <Cloud className="right-[-4%] top-[55%] w-28" delay={7} />

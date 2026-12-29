@@ -23,6 +23,7 @@ export const PRIVACY: LegalDocument = {
       points: [
         msg("Akun: nama, email, foto profil, dan kata sandi yang sudah diacak. Kata sandi aslinya nggak pernah disimpan."),
         msg("Login Google: nama, email, foto profil, dan kode akses login dari Google. EduHub nggak meminta akses ke Gmail, Drive, atau kontakmu."),
+        msg("Coba tanpa akun: kelas yang kamu pilih, jawaban, nilai, dan XP disimpan sementara tanpa nama atau email. Isinya pindah ke akunmu kalau kamu masuk dan memilih menyimpannya."),
         msg("Belajar: tingkat kelas, jawaban, nilai, XP, dan riwayat ujian."),
         msg("Materi: file yang kamu unggah dan teks di dalamnya."),
         msg("Kelas: kelas yang kamu ikuti, pesan di chat kelas, dan laporan yang kamu kirim."),
@@ -64,7 +65,7 @@ export const PRIVACY: LegalDocument = {
       id: "kue",
       title: msg("Kue dan penghitung kunjungan"),
       text: [
-        msg("Kue cuma dipakai untuk login dan mengingat bahasa pilihanmu. Nggak ada kue iklan."),
+        msg("Kue cuma dipakai untuk login, mengingat bahasa pilihanmu, dan mengenali sesi coba tanpa akun selama 7 hari. Nggak ada kue iklan."),
         msg("EduHub menghitung kunjungan halaman tanpa kue. Tanda pengunjungnya diacak ulang tiap hari, jadi nggak bisa dipakai mengikuti kamu dari hari ke hari."),
       ],
     },
@@ -79,6 +80,7 @@ export const PRIVACY: LegalDocument = {
       text: [
         msg("Materi bisa kamu hapus sendiri di Pustaka. Untuk menghapus akun beserta datanya, atau minta salinan data, kirim email dari alamat yang kamu pakai di EduHub."),
         msg("Data disimpan selama akunmu masih ada, kecuali kamu menghapusnya lebih dulu."),
+        msg("Progres coba tanpa akun bisa kamu hapus sendiri di Profil. Kalau dibiarkan, isinya nggak bisa dibuka lagi setelah 7 hari, lalu dihapus berkala."),
       ],
     },
     {

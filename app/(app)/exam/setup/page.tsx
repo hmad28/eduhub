@@ -4,11 +4,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { X } from "lucide-react";
 import type { Jenjang, Kelas, Semester } from "@/types";
 import type { LearnerProfileDTO } from "@/types/eduhub";
 import { useApi, failureMessage, uploadMaterial } from "@/components/eduhub/api";
+import { SaveLink } from "@/components/eduhub/guest";
+import { useViewer } from "@/components/eduhub/Viewer";
 import { Logo } from "@/components/eduhub/Logo";
 import { StickyAction } from "@/components/eduhub/MobileBars";
 import { FormError, Segmented, StateMessage, SubjectIcon } from "@/components/eduhub/ui";
@@ -65,9 +66,9 @@ export default function ExamSetupPage() {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
-  const { status } = useSession();
-  const signedIn = status === "authenticated";
-  const profile = useApi<LearnerProfileDTO>(signedIn ? "/me/profile" : null);
+  const viewer = useViewer();
+  const signedIn = viewer === "account";
+  const profile = useApi<LearnerProfileDTO>(viewer === "none" ? null : "/me/profile");
   const { isLoading, error, generateExam, reset } = useGenerateExam();
 
   const [chosenGrade, setChosenGrade] = useState<number | null>(null);
@@ -150,7 +151,7 @@ export default function ExamSetupPage() {
 
   return (
     <div className="eh eh-panel bg-white">
-      {signedIn ? null : (
+      {viewer !== "none" ? null : (
         <header className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-5 py-4 md:px-7">
           <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center rounded-xl">
             <Logo size={34} />
@@ -164,7 +165,7 @@ export default function ExamSetupPage() {
         </header>
       )}
       <div className="mx-auto max-w-[1080px] px-5 pt-4 md:px-7 md:pb-16 md:pt-6">
-        <div className={cn("flex flex-wrap items-center justify-between gap-x-5", signedIn && "max-md:sr-only")}>
+        <div className={cn("flex flex-wrap items-center justify-between gap-x-5", viewer !== "none" && "max-md:sr-only")}>
           <h1 className="eh-title text-[clamp(34px,4.4vw,48px)]">{t("Latihan ujian")}</h1>
           {signedIn ? (
             <Link href="/settings?tab=ujian" className="eh-link flex min-h-11 items-center">
@@ -239,7 +240,7 @@ export default function ExamSetupPage() {
             <section className="rounded-3xl bg-[#F7F7FC] px-6 py-5">
               <h2 className="eh-title text-2xl">{t("Pakai materi sendiri")}</h2>
               <p className="text-[#4A4C66]">
-                {signedIn ? t("Boleh dilewati. PDF, Word, atau PowerPoint, maksimal 10 MB.") : t("Masuk dulu kalau mau pakai materimu. Tanpa materi, soal dibuat dari kurikulum.")}
+                {signedIn ? t("Boleh dilewati. PDF, Word, atau PowerPoint, maksimal 10 MB. Memakai 1 energi.") : t("Masuk dulu kalau mau pakai materimu. Tanpa materi, soal dibuat dari kurikulum.")}
               </p>
               {material ? (
                 <p className="mt-3 flex items-center gap-3 font-extrabold text-[#167A4B]">
@@ -262,7 +263,11 @@ export default function ExamSetupPage() {
                     }}
                   />
                 </label>
-              ) : null}
+              ) : (
+                <SaveLink next="/exam/setup" className="eh-btn eh-btn-white eh-btn-sm mt-3">
+                  {t("Masuk")}
+                </SaveLink>
+              )}
               <FormError>{uploadError}</FormError>
             </section>
           </div>

@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { ArrowLeft, Printer, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Burst } from "@/components/eduhub/Confetti";
 import { ResultSkeleton } from "@/components/eduhub/PanelLoading";
+import { SaveCard } from "@/components/eduhub/guest";
+import { useViewer } from "@/components/eduhub/Viewer";
 import { Logo } from "@/components/eduhub/Logo";
 import { Reveal } from "@/components/eduhub/Reveal";
 import { Fox, FormError, Segmented, Waiting } from "@/components/eduhub/ui";
@@ -61,7 +62,7 @@ function ScoreRing({ score, passed }: { score: number; passed: boolean }) {
 export default function ExamResultPage() {
   const t = useT();
   const router = useRouter();
-  const { status } = useSession();
+  const viewer = useViewer();
   const [result, setResult] = useState<ExamResult | null>(null);
   const [kind, setKind] = useState<Kind>("pg");
   const [filter, setFilter] = useState<Filter>("all");
@@ -166,7 +167,7 @@ export default function ExamResultPage() {
     setTimeout(() => window.print(), 100);
   }
 
-  const back = status === "authenticated" ? { href: "/settings?tab=ujian", label: t("Riwayat ujian") } : { href: "/exam/setup", label: t("Latihan ujian") };
+  const back = viewer === "account" ? { href: "/settings?tab=ujian", label: t("Riwayat ujian") } : { href: "/exam/setup", label: t("Latihan ujian") };
 
   return (
     <div className="eh eh-panel bg-white pb-16">
@@ -174,11 +175,11 @@ export default function ExamResultPage() {
         <Image src="/eduhub/finish-sky.svg" alt="" width={1280} height={820} unoptimized className="absolute inset-0 h-full w-full object-cover print:hidden" />
         <div className="relative mx-auto max-w-[980px] px-5 pb-[76px] pt-4 md:px-7">
           <div className="flex items-center justify-between gap-4 print:hidden">
-            <Link href={back.href} className={cn("eh-up inline-flex min-h-11 items-center gap-1.5 font-extrabold", status === "authenticated" && "max-md:hidden")}>
+            <Link href={back.href} className={cn("eh-up inline-flex min-h-11 items-center gap-1.5 font-extrabold", viewer !== "none" && "max-md:hidden")}>
               <ArrowLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
               {back.label}
             </Link>
-            {status === "unauthenticated" ? (
+            {viewer === "none" ? (
               <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center">
                 <Logo size={32} tone="onDark" />
               </Link>
@@ -227,6 +228,11 @@ export default function ExamResultPage() {
           ))}
         </dl>
         <FormError>{error}</FormError>
+        {viewer === "account" ? null : (
+          <SaveCard title={t("Simpan nilai ini?")} next="/settings?tab=ujian" className="mt-6 print:hidden">
+            {t("Kamu belum punya akun. Masuk biar nilainya masuk ke riwayat ujianmu.")}
+          </SaveCard>
+        )}
 
         <div className="mt-11 flex flex-wrap items-start gap-x-14 gap-y-11">
           <section aria-labelledby="pembahasan" className="min-w-0 flex-[999_1_520px]">

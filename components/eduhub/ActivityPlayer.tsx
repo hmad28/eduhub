@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { useCountUp } from "@/hooks/eduhub/useCountUp";
 import { api, failureMessage, newRequestId, useApi } from "./api";
 import { readLocalPreferences } from "./client-api";
+import { SaveCard } from "./guest";
+import { useViewer } from "./Viewer";
 import { RecoveryButton, recoveryText } from "./JourneyMapClient";
 import { Reveal } from "./Reveal";
 import { FocusSkeleton } from "./PanelLoading";
@@ -289,6 +291,7 @@ function Result({
   const t = useT();
   const { data: rewards } = useApi<RewardsSummaryDTO>("/me/rewards");
   const xp = useCountUp(result.xpAwarded);
+  const guest = useViewer() === "guest";
   const review = session.kind === "CHALLENGE" ? result.feedback : [];
   const ratio = result.scoreDen === 0 ? 1 : result.scoreNum / result.scoreDen;
   const good = ratio >= 0.6;
@@ -368,6 +371,11 @@ function Result({
             </button>
           )}
         </Reveal>
+        {guest ? (
+          <SaveCard title={t("Simpan hasilmu?")} next={mapHref} className="mt-2 w-full">
+            {t("Kamu belum punya akun. Masuk biar XP dan petamu nggak hilang.")}
+          </SaveCard>
+        ) : null}
         {review.length ? (
           <section className="mt-6 w-full rounded-3xl border-[2.5px] border-[#24243A] bg-white p-5 text-left text-[#24243A]">
             <h2 className="eh-title mb-3 text-[27px]">{t("Pembahasan")}</h2>

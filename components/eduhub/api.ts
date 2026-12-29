@@ -104,7 +104,7 @@ export function activeJobHref(): string | null {
  * Daftar yang sering dibuka ulang. Isinya langsung tampil dari kunjungan sebelumnya, lalu disegarkan diam-diam.
  * Yang disalin ke formulir (draf, kelas guru, sesi latihan) sengaja tidak ikut, supaya tidak mengedit data basi.
  */
-const REUSABLE = /^\/(learning-contexts$|me\/(rewards|exams)$|materials\?|classes$|adventures$|leaderboard\?|admin\/overview\?)/;
+const REUSABLE = /^\/(learning-contexts$|me\/(rewards|exams|energy)$|materials\?|classes$|adventures$|leaderboard\?|admin\/overview\?)/;
 const seen = new Map<string, unknown>();
 
 /** Dipanggil saat masuk akun, supaya data akun sebelumnya di tab yang sama tidak pernah tampil. */

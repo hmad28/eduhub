@@ -1,19 +1,34 @@
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/eduhub/AppShell";
-import { auth } from "@/lib/auth";
+import { ClaimGuest } from "@/components/eduhub/guest";
+import { ViewerProvider } from "@/components/eduhub/Viewer";
+import { getGuestSummary } from "@/lib/guest/data";
+import { readGuestId, readLearner } from "@/lib/guest/session";
 import { isSuperadmin, isTeacher } from "@/lib/page-user";
 
 /**
  * Satu kerangka untuk semua halaman murid, jadi menunya tetap di tempat saat pindah halaman.
- * Tamu bisa sampai ke sini cuma lewat latihan ujian; halaman lain sudah dijaga proxy.ts.
+ * Yang belum mulai mencoba cuma sampai ke pilih kelas dan latihan ujian; halaman lain sudah dijaga proxy.ts.
  */
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const userId = (await auth())?.user?.id;
-  if (!userId) return children;
-  const [teacher, superadmin] = await Promise.all([isTeacher(userId), isSuperadmin(userId)]);
+  const learner = await readLearner();
+  if (!learner) return <ViewerProvider viewer="none">{children}</ViewerProvider>;
+  if (learner.isGuest) {
+    return (
+      <ViewerProvider viewer="guest">
+        <AppShell isTeacher={false} isSuperadmin={false}>
+          {children}
+        </AppShell>
+      </ViewerProvider>
+    );
+  }
+  const [teacher, superadmin, guestId] = await Promise.all([isTeacher(learner.userId), isSuperadmin(learner.userId), readGuestId()]);
   return (
-    <AppShell isTeacher={teacher} isSuperadmin={superadmin}>
-      {children}
-    </AppShell>
+    <ViewerProvider viewer="account">
+      <AppShell isTeacher={teacher} isSuperadmin={superadmin}>
+        {children}
+      </AppShell>
+      {guestId ? <ClaimGuest summary={await getGuestSummary(guestId)} /> : null}
+    </ViewerProvider>
   );
 }

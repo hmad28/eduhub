@@ -26,6 +26,7 @@ import {
 import type { AdventureBrief, SourceSegment } from "@/lib/ai/adventure-prompts";
 import { getAiGenerator, type AiGenerator } from "@/lib/ai/provider";
 import { canonicalHash, toPayloads, type ContentItem, type Outline } from "@/lib/adventure/schema";
+import { refundEnergy } from "@/lib/energy";
 import { getJobRunnerConfig } from "@/lib/feature-flags";
 import type {
   AdventureThemeId,
@@ -100,6 +101,11 @@ async function commit(
     )
     .returning({ id: generationJobs.id });
   return rows.length > 0;
+}
+
+/** Energinya balik cuma kalau job ini benar-benar berpindah ke gagal, bukan karena sudah dibatalkan. */
+async function fail(job: JobRow, errorCode: string): Promise<void> {
+  if (await commit(job, { state: "failed", errorCode })) await refundEnergy(job.actorId);
 }
 
 async function persistAdventure(job: JobRow, data: JobIntermediate): Promise<boolean> {
@@ -284,7 +290,7 @@ export async function advanceJob(
   const job = await claimJob(jobId, config.leaseDurationSec);
   if (!job) return "skipped";
   if (job.attempts > config.maxAttempts) {
-    await commit(job, { state: "failed", errorCode: job.errorCode ?? "TIMEOUT" });
+    await fail(job, job.errorCode ?? "TIMEOUT");
     return "failed";
   }
   try {
@@ -294,7 +300,7 @@ export async function advanceJob(
     console.error(`Generation job ${job.id} stage ${job.stage}:`, code, (error as Error).message);
     const final = code === "SOURCE_TOO_THIN" || job.attempts >= config.maxAttempts;
     if (final) {
-      await commit(job, { state: "failed", errorCode: code });
+      await fail(job, code);
       return "failed";
     }
     // Soal yang gagal diperiksa dibuat ulang; memeriksa isi yang sama lagi tidak akan membantu.

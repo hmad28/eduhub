@@ -157,24 +157,47 @@ export function SettingRowsSkeleton() {
   );
 }
 
+/** Setinggi sisa layar di laptop, sama seperti panel superadmin yang asli. */
 export function StatsSkeleton() {
+  const card = "rounded-[18px] border-[1.5px] border-[#DADBEA] bg-white p-4";
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-x-5 gap-y-6 rounded-[26px] bg-[#F7F7FC] p-6 md:grid-cols-4">
-        {times(8, (index) => (
-          <span key={index}>
-            <Sk className="h-4 w-24 max-w-full" />
-            <Sk className="mt-2.5 h-8 w-14" />
-          </span>
-        ))}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        {[0, 1].map((index) => (
-          <div key={index} className="rounded-[26px] border-[2.5px] border-[#ECEDF5] p-6">
-            <Sk className="h-6 w-40" />
-            <Sk className="mt-6 h-[200px] !rounded-2xl" />
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {times(6, (index) => (
+          <div key={index} className={card}>
+            <Sk className="h-4 w-20 max-w-full" />
+            <Sk className="mt-2.5 h-7 w-14" />
+            <Sk className="mt-2.5 h-4 w-24 max-w-full" />
           </div>
         ))}
+      </div>
+      <div className="grid gap-3 lg:flex-1 lg:grid-cols-4 lg:grid-rows-2">
+        {times(7, (index) => (
+          <div key={index} className={cn(card, "min-h-[230px]", index === 0 && "lg:col-span-2")}>
+            <Sk className="h-5 w-32 max-w-full" />
+            <Sk className="mt-4 h-[70%] !rounded-xl" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AdminSkeleton() {
+  return (
+    <div className="md:flex">
+      <div className="hidden h-dvh w-[232px] flex-none border-r-[1.5px] border-[#DADBEA] bg-white px-4 pt-5 md:block">
+        <Sk className="ml-3 h-9 w-28" />
+        {times(5, (index) => (
+          <Sk key={index} className={cn("h-[46px] !rounded-2xl", index ? "mt-2.5" : "mt-7")} />
+        ))}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 bg-[#F7F7FC] px-5 py-4 md:h-dvh md:px-6">
+        <div className="flex items-center justify-between gap-4">
+          <Sk className="h-8 w-36 max-md:hidden" />
+          <Sk className="h-12 w-64 !rounded-[14px] max-md:w-full" />
+        </div>
+        <StatsSkeleton />
       </div>
     </div>
   );
@@ -520,7 +543,7 @@ const PANELS: [RegExp, () => ReactNode][] = [
   [/^\/exam/, ExamSetupPanel],
   [/^\/teacher\/classes\/[^/]+\/chat/, () => <div className="h-[calc(100dvh-var(--bars,0px))] max-md:-mb-10 max-md:-mt-4 max-md:py-3 md:-mb-14 md:-mt-6 md:h-[calc(100dvh-90px)]"><ChatSkeleton /></div>],
   [/^\/teacher$/, () => <div className="flex flex-col gap-9"><Sk className="h-11 w-60 max-md:hidden" /><StudioSkeleton /><StudioRowsSkeleton /></div>],
-  [/^\/admin/, () => <div className="flex flex-col gap-6"><Sk className="h-11 w-72 max-w-full" /><StatsSkeleton /></div>],
+  [/^\/admin/, AdminSkeleton],
 ];
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect;

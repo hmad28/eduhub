@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { forgetSeenData } from "@/components/eduhub/api";
 import { FormError } from "@/components/eduhub/ui";
@@ -11,9 +10,8 @@ import { AuthShell } from "./AuthShell";
 import { GoogleSignIn } from "./GoogleSignIn";
 import { useT } from "@/components/i18n/LocaleProvider";
 
-export function RegisterForm({ googleReady }: { googleReady: boolean }) {
+export function RegisterForm({ googleReady, nextPath = "/learn" }: { googleReady: boolean; nextPath?: string }) {
   const t = useT();
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,8 +35,8 @@ export function RegisterForm({ googleReady }: { googleReady: boolean }) {
       }
       forgetSeenData();
       const login = await signIn("credentials", { email, password, redirect: false });
-      router.replace(login?.error ? "/login" : "/learn");
-      router.refresh();
+      // Muat penuh: router masih ingat pengalihan dan data dari sebelum masuk.
+      window.location.replace(login?.error ? "/login" : nextPath);
     } catch {
       setError(t("Tidak bisa terhubung ke server. Coba lagi."));
     } finally {
@@ -52,13 +50,16 @@ export function RegisterForm({ googleReady }: { googleReady: boolean }) {
       footer={
         <>
           {t("Sudah punya akun?")}{" "}
-          <Link href="/login" className="eh-link inline-flex min-h-11 items-center">
+          <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="eh-link inline-flex min-h-11 items-center">
             {t("Masuk")}
+          </Link>
+          <Link href="/learn/start" className="eh-link flex min-h-11 items-center justify-center">
+            {t("Coba dulu tanpa akun")}
           </Link>
         </>
       }
     >
-      <GoogleSignIn label={t("Daftar dengan Google")} nextPath="/learn" ready={googleReady} />
+      <GoogleSignIn label={t("Daftar dengan Google")} nextPath={nextPath} ready={googleReady} />
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <AuthField id="name" label={t("Nama")} type="text" autoComplete="name" maxLength={100} placeholder={t("Contoh: Alya Putri")} value={name} onValue={setName} />
         <AuthField id="email" label={t("Email")} type="email" autoComplete="email" placeholder="nama@contoh.id" value={email} onValue={setEmail} />

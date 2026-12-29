@@ -27,7 +27,9 @@ export const LIMITS = {
   materialsRead: { user: { max: 60, windowSec: 60 } },
   materialsWrite: { user: { max: 20, windowSec: 3600 } },
   mediaUpload: { user: { max: 20, windowSec: 3600 } },
-  adventureGenerate: { user: { max: 10, windowSec: 3600 } },
+  adventureGenerate: { user: { max: 10, windowSec: 3600 }, guest: { max: 10, windowSec: 3600 } },
+  // Satu sekolah sering memakai satu IP, jadi batasnya cukup untuk satu kelas penuh.
+  guestStart: { guest: { max: 60, windowSec: 3600 } },
   classJoin: { user: { max: 10, windowSec: 900 } },
   activityCheck: { user: { max: 300, windowSec: 3600 } },
   activitySubmit: { user: { max: 120, windowSec: 3600 } },
@@ -99,28 +101,18 @@ export async function limitCaller(
 }
 
 /**
- * Enforces daily per-user and global AI adventure generation quotas configured via env
- * (`EDUHUB_GEN_MAX_PER_USER_DAY`, `EDUHUB_GEN_MAX_GLOBAL_DAY`), returning a standard EduHub 429 envelope.
+ * Batas harian gabungan untuk memanggil AI (`EDUHUB_GEN_MAX_GUEST_DAY`, `EDUHUB_GEN_MAX_GLOBAL_DAY`).
+ * Jatah per orang diatur lewat energi, lihat lib/energy.ts.
  */
 export async function checkGenerationDailyQuotas(
-  userId: string,
-  env: Record<string, string | undefined> = process.env
+  { isGuest = false, env = process.env }: { isGuest?: boolean; env?: Record<string, string | undefined> } = {}
 ): Promise<NextResponse | null> {
   const quotas = getGenerationQuotas(env);
   const windowSec = 86_400;
 
-  const userHit = await rateLimit(`adv-gen-day:user:${userId}`, {
-    max: quotas.maxPerUserDay,
-    windowSec,
-  });
-  if (userHit) {
-    const retryAfter = userHit.headers.get("Retry-After") ?? String(windowSec);
-    return apiError(
-      429,
-      "RATE_LIMITED",
-      "Kuota harian pembuatan petualangan untuk akunmu sudah penuh. Coba lagi besok.",
-      { headers: { "Retry-After": retryAfter } }
-    );
+  // Jatah tamu dipisah, supaya ramainya percobaan tidak menghabiskan kuota murid yang sudah punya akun.
+  if (isGuest && (await rateLimit("adv-gen-day:guest", { max: quotas.maxGuestDay, windowSec }))) {
+    return apiError(429, "RATE_LIMITED", "Jatah coba buat semua tamu hari ini sudah habis. Masuk dulu kalau mau bikin petualangan.");
   }
 
   const globalHit = await rateLimit("adv-gen-day:global", {

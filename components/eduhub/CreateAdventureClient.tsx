@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileText, Upload, X } from "lucide-react";
+import { FileText, Upload, X, Zap } from "lucide-react";
 import { EXAM_CONFIG } from "@/lib/constants";
 import type {
   AdventureThemeId,
@@ -14,6 +14,9 @@ import type {
 } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { activeJobHref, api, ApiFailure, failureMessage, newRequestId, rememberActiveJob, uploadMaterial, useApi } from "./api";
+import { OutOfEnergy, useEnergy } from "./Energy";
+import { SaveLink } from "./guest";
+import { useViewer } from "./Viewer";
 import { Art, Fox, FormError, Meter, Segmented, type FoxMood } from "./ui";
 import { useLocale, useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
@@ -53,9 +56,10 @@ export function CreateAdventureClient(props: Props) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
-  const materials = useApi<MaterialListItem[]>("/materials?limit=100");
+  const guest = useViewer() === "guest";
+  const materials = useApi<MaterialListItem[]>(guest ? null : "/materials?limit=100");
   const [step, setStep] = useState<1 | 2>(props.initialTopic || props.initialMaterialId ? 2 : 1);
-  const [mode, setMode] = useState<"material" | "topic">(props.initialTopic || props.subjectName ? "topic" : "material");
+  const [mode, setMode] = useState<"material" | "topic">(guest || props.initialTopic || props.subjectName ? "topic" : "material");
   const [topic, setTopic] = useState(props.initialTopic);
   const [materialId, setMaterialId] = useState(props.initialMaterialId);
   const [uploaded, setUploaded] = useState<string | null>(null);
@@ -65,6 +69,9 @@ export function CreateAdventureClient(props: Props) {
   const [busy, setBusy] = useState<"upload" | "create" | null>(null);
   const [error, setError] = useState("");
   const [ongoing, setOngoing] = useState<string | null>(null);
+  const energy = useEnergy();
+  const empty = energy.data?.left === 0;
+  const [overQuota, setOverQuota] = useState(false);
   // Satu ID per isian, supaya klik ganda atau coba lagi tidak membuat dua petualangan.
   const [requestId, setRequestId] = useState(newRequestId);
 
@@ -121,6 +128,8 @@ export function CreateAdventureClient(props: Props) {
       router.push(href);
     } catch (failure) {
       if (failure instanceof ApiFailure && failure.status === 409) setOngoing(activeJobHref());
+      energy.reload();
+      setOverQuota(failure instanceof ApiFailure && failure.status === 429);
       setError(failureMessage(failure));
       setBusy(null);
     }
@@ -164,6 +173,13 @@ export function CreateAdventureClient(props: Props) {
                 />
                 <span className="mt-1 block text-base text-[#4A4C66]">{t("{length} dari 200 karakter", { length: topic.length })}</span>
               </label>
+            ) : guest ? (
+              <div className="flex flex-col items-center gap-4 rounded-[30px] bg-[#F4F1FF] px-6 py-8 text-center">
+                <p className="max-w-[26em]">{t("Filemu disimpan di akunmu, jadi masuk dulu ya. Kalau mau langsung coba, tulis topiknya aja.")}</p>
+                <SaveLink next="/learn/new" className="eh-btn eh-btn-primary">
+                  {t("Masuk atau daftar")}
+                </SaveLink>
+              </div>
             ) : (
               <>
                 <label
@@ -220,6 +236,8 @@ export function CreateAdventureClient(props: Props) {
               </>
             )}
           </>
+        ) : empty && energy.data ? (
+          <OutOfEnergy energy={energy.data} />
         ) : (
           <>
             <Bubble mood="thinking" title={t("Mau belajar buat apa?")}>
@@ -289,6 +307,27 @@ export function CreateAdventureClient(props: Props) {
             {t("Buka yang sedang disusun")}
           </Link>
         ) : null}
+        {guest && overQuota && error ? (
+          <SaveLink next="/learn" className="eh-link flex min-h-11 items-center">
+            {t("Masuk atau daftar")}
+          </SaveLink>
+        ) : null}
+        {empty && step === 2 ? (
+          <div className="flex w-full max-w-[560px] flex-wrap justify-center gap-3 [&>a]:flex-[1_1_200px]">
+            {guest ? (
+              <SaveLink next="/learn" className="eh-btn eh-btn-primary">
+                {t("Masuk, dapat energi lebih banyak")}
+              </SaveLink>
+            ) : (
+              <Link href="/learn/library" className="eh-btn eh-btn-primary">
+                {t("Buka petualanganku")}
+              </Link>
+            )}
+            <Link href="/exam/setup" className="eh-btn eh-btn-white">
+              {t("Latihan ujian")}
+            </Link>
+          </div>
+        ) : (
         <button
           type="button"
           disabled={!ready || busy !== null}
@@ -296,7 +335,15 @@ export function CreateAdventureClient(props: Props) {
           className="eh-btn eh-btn-primary eh-btn-lg w-full max-w-[440px]"
         >
           {step === 1 ? t("Lanjut") : busy === "create" ? t("Menyiapkan") : t("Bikin petualangan")}
+          {step === 2 && busy === null ? (
+            <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-white/20 px-2.5 py-0.5 text-base">
+              <Zap aria-hidden="true" className="h-4 w-4" strokeWidth={2.6} fill="currentColor" />
+              <span className="sr-only">{t("memakai 1 energi")}</span>
+              <span aria-hidden="true">1</span>
+            </span>
+          ) : null}
         </button>
+        )}
       </footer>
     </div>
   );

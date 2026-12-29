@@ -28,20 +28,20 @@ test("feature flags default enabled and honor explicit disable values", () => {
 });
 
 test("generation quotas and job runner config clamp out-of-range and invalid values", () => {
-  assert.deepEqual(getGenerationQuotas({}), { maxPerUserDay: 5, maxGlobalDay: 100 });
+  assert.deepEqual(getGenerationQuotas({}), { maxPerUserDay: 5, maxGlobalDay: 100, maxPerGuestDay: 2, maxGuestDay: 30 });
   assert.deepEqual(
     getGenerationQuotas({
       EDUHUB_GEN_MAX_PER_USER_DAY: "0",
       EDUHUB_GEN_MAX_GLOBAL_DAY: "999999",
     }),
-    { maxPerUserDay: 1, maxGlobalDay: 10_000 }
+    { maxPerUserDay: 1, maxGlobalDay: 10_000, maxPerGuestDay: 2, maxGuestDay: 30 }
   );
   assert.deepEqual(
     getGenerationQuotas({
       EDUHUB_GEN_MAX_PER_USER_DAY: "abc",
       EDUHUB_GEN_MAX_GLOBAL_DAY: "12.5",
     }),
-    { maxPerUserDay: 5, maxGlobalDay: 100 }
+    { maxPerUserDay: 5, maxGlobalDay: 100, maxPerGuestDay: 2, maxGuestDay: 30 }
   );
   assert.deepEqual(getJobRunnerConfig({}), {
     maxBatchSize: 3,

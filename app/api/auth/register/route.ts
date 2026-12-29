@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db, users } from "@/lib/db";
 import { eq } from "drizzle-orm";
+import { isGuestEmail } from "@/lib/guest/rules";
 import { limitCaller } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!EMAIL_RE.test(email) || email.length > 254) {
+    if (!EMAIL_RE.test(email) || email.length > 254 || isGuestEmail(email)) {
       return NextResponse.json({ error: "Format email tidak valid" }, { status: 400 });
     }
 

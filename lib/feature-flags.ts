@@ -4,6 +4,9 @@
 export interface GenerationQuotaConfig {
   maxPerUserDay: number;
   maxGlobalDay: number;
+  /** Per tamu, dan untuk semua tamu digabung. */
+  maxPerGuestDay: number;
+  maxGuestDay: number;
 }
 
 export interface JobRunnerConfig {
@@ -14,6 +17,8 @@ export interface JobRunnerConfig {
 
 const DEFAULT_MAX_PER_USER_DAY = 5;
 const DEFAULT_MAX_GLOBAL_DAY = 100;
+const DEFAULT_MAX_PER_GUEST_DAY = 2;
+const DEFAULT_MAX_GUEST_DAY = 30;
 
 function parseFlag(raw: string | undefined, defaultValue: boolean): boolean {
   if (raw === undefined) return defaultValue;
@@ -63,6 +68,8 @@ export function getGenerationQuotas(
       1,
       10_000
     ),
+    maxPerGuestDay: parseBoundedInt(env.EDUHUB_GEN_MAX_PER_GUEST_DAY, DEFAULT_MAX_PER_GUEST_DAY, 1, 100),
+    maxGuestDay: parseBoundedInt(env.EDUHUB_GEN_MAX_GUEST_DAY, DEFAULT_MAX_GUEST_DAY, 0, 10_000),
   };
 }
 

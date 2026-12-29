@@ -553,6 +553,23 @@ export interface ActivitySessionDTO {
   result: ActivityResultDTO | null;
 }
 
+// ============ MODE COBA TANPA AKUN ============
+
+export interface GuestSummaryDTO {
+  adventures: number;
+  exams: number;
+  xp: number;
+}
+
+// ============ ENERGI UNTUK FITUR AI ============
+
+export interface EnergyDTO {
+  left: number;
+  max: number;
+  /** Sampai tengah malam WIB, saat energinya penuh lagi. */
+  minutesToFull: number;
+}
+
 // ============ PROFIL MURID & PAPAN PERINGKAT ============
 
 export interface LearnerProfileDTO {
@@ -596,6 +613,23 @@ export interface AdminDayDTO {
   views: number;
   signupsGoogle: number;
   signupsEmail: number;
+  /** Murid yang menyelesaikan aktivitas belajar atau ujian hari itu. */
+  activeStudents: number;
+}
+
+/** Jumlah pada rentang sebelumnya yang sama panjang. null berarti datanya belum cukup untuk dibandingkan. */
+export interface AdminPreviousDTO {
+  visitors: number | null;
+  signups: number;
+  activeStudents: number;
+  exams: number;
+}
+
+export interface AdminGuestsDTO {
+  /** Mulai mencoba tanpa akun, termasuk yang akhirnya menyimpan. */
+  started: number;
+  /** Progresnya dipindah ke akun. */
+  saved: number;
 }
 
 export interface AdminCountDTO {
@@ -639,8 +673,16 @@ export interface AdminChatReportDTO {
 }
 
 export interface AdminOverviewDTO {
+  generatedAt: string;
   onlineNow: number;
   totalUsers: number;
+  /** Hari pertama kunjungan tercatat; null bila belum ada sama sekali. */
+  trackedFrom: string | null;
+  previous: AdminPreviousDTO;
+  /** Murid unik dan ujian selesai sepanjang rentang. */
+  activeStudents: number;
+  exams: number;
+  guests: AdminGuestsDTO;
   people: AdminPeopleDTO;
   levels: AdminCountDTO[];
   largestClasses: { id: string; name: string; teacherName: string; studentCount: number }[];

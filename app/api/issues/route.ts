@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { apiOk } from "@/lib/api-response";
-import { readBody, uuidSchema, withUser } from "@/lib/api-route";
+import { readBody, uuidSchema, withLearner } from "@/lib/api-route";
 import { enforceLimit } from "@/lib/api-limits";
 import { reportIssue } from "@/lib/adventure/issues";
 
@@ -15,7 +15,7 @@ const bodySchema = z
   })
   .strict();
 
-export const POST = withUser("Report issue", async ({ request, userId }) => {
+export const POST = withLearner("Report issue", async ({ request, userId }) => {
   await enforceLimit(request, "issueReport", userId);
   return apiOk(await reportIssue(userId, await readBody(request, bodySchema)), { status: 201 });
 });

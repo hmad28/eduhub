@@ -2,6 +2,7 @@
 // Hitungan guru, kelas, murid, dan laporan chat untuk dashboard superadmin.
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { isGuestSql } from "@/lib/guest/data";
 import type { AdminChatReportDTO, AdminOverviewDTO, AdminPeopleDTO, ChatReportReason } from "@/types/eduhub";
 
 const LEVEL_ORDER = ["SD", "SMP", "SMA"];
@@ -10,11 +11,40 @@ async function query<T>(statement: SQL): Promise<T[]> {
   return (await db.execute(statement)).rows as T[];
 }
 
-// Murid = semua akun selain guru dan superadmin.
+// Murid = semua akun selain guru dan superadmin. Tamu belum punya akun, jadi tidak dihitung.
 const STUDENTS = sql`students AS (
   SELECT u.id FROM users u
-  WHERE NOT EXISTS (SELECT 1 FROM user_capabilities c WHERE c.user_id = u.id)
+  WHERE NOT EXISTS (SELECT 1 FROM user_capabilities c WHERE c.user_id = u.id) AND NOT ${isGuestSql(sql`u.email`)}
 )`;
+
+const examDay = sql`((e.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta')::date`;
+const activeSince = (from: string) => sql`active AS (
+  SELECT d.user_id, d.local_date AS day FROM learning_days d JOIN students s ON s.id = d.user_id WHERE d.local_date >= ${from}
+  UNION
+  SELECT e.user_id, ${examDay} FROM exam_results e JOIN students s ON s.id = e.user_id WHERE ${examDay} >= ${from}
+)`;
+
+/** Kegiatan belajar pada rentang sekarang dan rentang sebelumnya, plus murid aktif per hari. */
+export async function getActivity(previousFrom: string, from: string) {
+  const [[totals], days] = await Promise.all([
+    query<{ activeStudents: number; previousActive: number; exams: number; previousExams: number; guestsWaiting: number; guestsSaved: number }>(sql`
+      WITH ${STUDENTS}, ${activeSince(previousFrom)},
+      done AS (SELECT ${examDay} AS day FROM exam_results e JOIN students s ON s.id = e.user_id)
+      SELECT
+        (SELECT count(DISTINCT user_id)::int FROM active WHERE day >= ${from}) AS "activeStudents",
+        (SELECT count(DISTINCT user_id)::int FROM active WHERE day < ${from}) AS "previousActive",
+        (SELECT count(*)::int FROM done WHERE day >= ${from}) AS "exams",
+        (SELECT count(*)::int FROM done WHERE day >= ${previousFrom} AND day < ${from}) AS "previousExams",
+        (SELECT count(*)::int FROM users u WHERE ${isGuestSql(sql`u.email`)} AND ((u.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta')::date >= ${from}) AS "guestsWaiting",
+        (SELECT count(*)::int FROM audit_events a WHERE a.action = 'guest.claimed' AND (a.created_at AT TIME ZONE 'Asia/Jakarta')::date >= ${from}) AS "guestsSaved"
+    `),
+    query<{ day: string; n: number }>(sql`
+      WITH ${STUDENTS}, ${activeSince(from)}
+      SELECT day::text AS day, count(DISTINCT user_id)::int AS n FROM active GROUP BY 1
+    `),
+  ]);
+  return { totals, activeOn: new Map(days.map((row) => [row.day, row.n])) };
+}
 
 export async function getPeople(today: string, weekStart: string): Promise<Pick<AdminOverviewDTO, "people" | "levels" | "largestClasses" | "chatReports">> {
   const [[people], levels, largestClasses, reports] = await Promise.all([

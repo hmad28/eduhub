@@ -7,6 +7,8 @@ import { BookOpen, Plus, Trash2, X } from "lucide-react";
 import type { LearningContextSummaryDTO, MaterialListItem, TeacherAdventureDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { activateAdventure, api, failureMessage, useApi } from "./api";
+import { SaveLink } from "./guest";
+import { useViewer } from "./Viewer";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Art, FormError, Loaded, Meter, StateMessage } from "./ui";
 import { CardsSkeleton, ShelfSkeleton } from "./PanelLoading";
@@ -286,7 +288,8 @@ function Adventures({ items }: { items: LearningContextSummaryDTO[] }) {
 
 export function LibraryClient() {
   const t = useT();
-  const materials = useApi<MaterialListItem[]>("/materials?limit=100");
+  const guest = useViewer() === "guest";
+  const materials = useApi<MaterialListItem[]>(guest ? null : "/materials?limit=100");
   const adventures = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
   const owned = useApi<TeacherAdventureDTO[]>("/adventures");
   const unopened = owned.data?.filter((item) => item.state === "READY") ?? [];
@@ -299,12 +302,26 @@ export function LibraryClient() {
         </div>
         <Link href="/learn/new" className="eh-fab eh-btn eh-btn-primary">
           <Plus aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} />
-          {t("Tambah materi")}
+          {guest ? t("Tulis topik") : t("Tambah materi")}
         </Link>
       </div>
-      <Loaded state={materials} loading={t("Lagi ambil bukumu")} skeleton={<ShelfSkeleton />}>
-        {(list) => <Bookshelf materials={list} onDeleted={(id) => materials.mutate((all) => all.filter((m) => m.id !== id))} />}
-      </Loaded>
+      {guest ? (
+        <StateMessage
+          mood="read"
+          title={t("Unggah materi butuh akun")}
+          action={
+            <SaveLink next="/learn/library" className="eh-btn eh-btn-primary">
+              {t("Masuk atau daftar")}
+            </SaveLink>
+          }
+        >
+          {t("Filemu disimpan di akunmu, jadi cuma kamu yang bisa lihat. Sambil coba, kamu bisa tulis topiknya dulu.")}
+        </StateMessage>
+      ) : (
+        <Loaded state={materials} loading={t("Lagi ambil bukumu")} skeleton={<ShelfSkeleton />}>
+          {(list) => <Bookshelf materials={list} onDeleted={(id) => materials.mutate((all) => all.filter((m) => m.id !== id))} />}
+        </Loaded>
+      )}
       <section aria-labelledby="petualanganmu" className="mt-4 flex flex-col gap-4">
         <h2 id="petualanganmu" className="eh-title text-[30px]">
           {t("Petualanganmu")}

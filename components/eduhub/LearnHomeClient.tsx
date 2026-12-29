@@ -5,7 +5,10 @@ import { ChevronDown, FileText, Plus } from "lucide-react";
 import type { SubjectWithCount } from "@/lib/curriculum";
 import type { LearningContextSummaryDTO } from "@/types/eduhub";
 import { useApi } from "./api";
+import { EnergyPill } from "./Energy";
+import { SaveCard } from "./guest";
 import { RewardPills } from "./RewardPill";
+import { useViewer } from "./Viewer";
 import { Art, Cloud, Fox, Meter, Sk, Waiting } from "./ui";
 import { findChapterContext } from "@/lib/chapter-progress";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -82,6 +85,7 @@ export function LearnHomeClient({
   subjects: SubjectWithCount[];
 }) {
   const t = useT();
+  const guest = useViewer() === "guest";
   const { data: contexts } = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
   const finished = (contexts ?? []).filter((context) => context.completedAt);
   const done = (subject: SubjectWithCount) => subject.chapterTitles.filter((title) => findChapterContext(finished, grade, title)).length;
@@ -94,7 +98,8 @@ export function LearnHomeClient({
         <div className="flex items-center justify-between gap-x-4 md:flex-wrap md:gap-x-5 md:gap-y-3.5">
           <h1 className="eh-title text-[clamp(26px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
           <div className="flex flex-none flex-wrap items-center gap-3">
-            <RewardPills className="max-md:hidden" />
+            <EnergyPill className="max-md:hidden" />
+            <RewardPills short className="max-md:hidden" />
             <Link href="/learn/start" className="eh-btn eh-btn-white eh-btn-sm max-md:!gap-1.5 max-md:!px-3">
               {t("Kelas {grade} {level}", { grade, level })}
               <span className="text-[#4830A9] max-md:sr-only">{t("Ganti")}</span>
@@ -103,6 +108,7 @@ export function LearnHomeClient({
           </div>
         </div>
         <ContinueCard />
+        {guest && contexts?.length ? <SaveCard /> : null}
         {/* Di layar lebar keduanya sudah ada di menu samping dan di ujung daftar. */}
         <div className="grid grid-cols-2 gap-3 md:hidden">
           <Link href="/exam/setup" className={SHORTCUT}>

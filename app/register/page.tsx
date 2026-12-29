@@ -1,4 +1,5 @@
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { safeInternalRedirectPath } from "@/lib/authz/errors";
 import { isGoogleLoginConfigured } from "@/lib/feature-flags";
 import { constructMetadata } from "@/lib/metadata";
 import { getT } from "@/lib/i18n/server";
@@ -15,6 +16,7 @@ export async function generateMetadata() {
   });
 }
 
-export default function RegisterPage() {
-  return <RegisterForm googleReady={isGoogleLoginConfigured()} />;
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <RegisterForm googleReady={isGoogleLoginConfigured()} nextPath={safeInternalRedirectPath(next, "/learn")} />;
 }

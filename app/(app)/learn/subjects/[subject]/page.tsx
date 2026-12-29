@@ -4,7 +4,7 @@ import { SubjectClient } from "@/components/eduhub/SubjectClient";
 import { getBooks, getSubject, getSubjects } from "@/lib/curriculum";
 import { pageMetadata } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/translate";
-import { requirePageUser } from "@/lib/page-user";
+import { requirePageLearner } from "@/lib/page-user";
 import { getLearnerProfile } from "@/lib/progression/profile";
 
 type Props = { params: Promise<{ subject: string }> };
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SubjectPage({ params }: Props) {
   const subject = getSubject((await params).subject);
   if (!subject) notFound();
-  const { userId } = await requirePageUser();
+  const { userId } = await requirePageLearner();
   const { educationLevel, grade } = await getLearnerProfile(userId);
   if (!educationLevel || !grade) redirect("/learn/start");
   return (

@@ -2,6 +2,7 @@
 import { sql } from "drizzle-orm";
 import { requireClassroomMember } from "@/lib/authz";
 import { db } from "@/lib/db";
+import { isGuestSql } from "@/lib/guest/data";
 import { ServiceError } from "@/lib/service-error";
 import type { LeaderboardDTO, LeaderboardRowDTO, LeaderboardScope } from "@/types/eduhub";
 import { getLearnerProfile } from "./profile";
@@ -58,6 +59,7 @@ export async function getLeaderboard(
       where x.local_day >= ${weekStart}::date
         and coalesce(p.leaderboard_visible, true)
         and not exists (select 1 from user_capabilities c where c.user_id = u.id)
+        and not ${isGuestSql(sql`u.email`)}
         and ${filter}
       group by u.id, u.name, p.grade
       having sum(x.amount) > 0

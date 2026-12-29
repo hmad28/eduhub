@@ -1,5 +1,5 @@
 import { desc, eq, sql } from "drizzle-orm";
-import { auth } from "@/lib/auth";
+import { readLearner } from "@/lib/guest/session";
 import { db, learningDays, userPreferences, xpLedger } from "@/lib/db";
 import { apiError, apiOk } from "@/lib/api-response";
 import { buildRewardsSummary, DEFAULT_TIMEZONE, normalizeTimezone } from "@/lib/progression/rewards";
@@ -13,8 +13,7 @@ function toIsoDay(value: unknown): string {
 }
 
 export async function GET() {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = (await readLearner())?.userId;
   if (!userId) return apiError(401, "UNAUTHORIZED", "Silakan login untuk melihat progres XP.");
 
   try {

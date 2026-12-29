@@ -494,3 +494,16 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Verifikasi:** seluruh `24/24` tautan gambar di `README.md` valid (`0` hilang, `0` yatim), `0` kebocoran password/data pribadi, cek visual sampel bebas skeleton/loading dan menampilkan denominator nyata guru & Misi Pemulihan.
 - **Catatan opsional untuk `H5`:** menyetel `grade: 8` pada akun seed Nara dan menambahkan contoh pesan chat demo bila diperlukan saat gladi bersih.
 - **Status jalur frontend:** seluruh tugas Dzaki (`D1`–`D8`) selesai; `H5` kini hanya menunggu **`Z8`**.
+
+---
+
+## Coba tanpa akun, energi, dan dashboard superadmin satu layar (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-29, atas permintaan Hammad
+- **Coba tanpa akun:** `lib/guest/**`, `withLearner()` di `lib/api-route.ts`, `POST /api/guest/claim`, `DELETE /api/guest`, dan `proxy.ts`. Rute yang terbuka untuk tamu dicatat di `tests/guest.test.ts`; menambah rute harus lewat daftar itu.
+- **Energi:** `lib/energy.ts`, `GET /api/me/energy`, `components/eduhub/Energy.tsx`. Pengaturannya `EDUHUB_GEN_MAX_PER_USER_DAY`, `EDUHUB_GEN_MAX_PER_GUEST_DAY`, `EDUHUB_GEN_MAX_GUEST_DAY`, dan `EDUHUB_GEN_MAX_GLOBAL_DAY`.
+- **Superadmin:** menu samping, ringkasan satu layar, perbandingan dengan rentang sebelumnya, murid aktif per hari, dan jumlah tamu.
+- **Memperbaiki:** setelah login atau memilih kelas, halaman dimuat penuh karena router Next.js masih memakai pengalihan lama.
+- **Tidak ada migrasi database.** Tes Ziyad yang ikut disesuaikan: `tests/h2-security.test.ts` (kuota tamu).
+- **Untuk `Z8`:** pembersihan tamu kedaluwarsa (`deleteExpiredGuests()`) sekarang berjalan sesekali saat ada tamu baru; pindahkan ke penjadwal kalau sudah ada.
+- **Verifikasi:** typecheck, lint, `npm test` (118/118), build produksi, 77 cek API, 36 cek chat, alur tamu sampai progres tersimpan di laptop dan HP, dan dashboard di 320 sampai 1920 px.

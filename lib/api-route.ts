@@ -4,6 +4,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/api-response";
 import { AuthzError, authzErrorResponse, requireSessionUser } from "@/lib/authz";
+import { requireLearner } from "@/lib/guest/session";
 import { ServiceError } from "@/lib/service-error";
 
 export const requestIdSchema = z.string().trim().min(8).max(100);
@@ -23,6 +24,20 @@ export function withUser<P = Record<string, never>>(
     try {
       const { userId } = await requireSessionUser();
       return await handler({ request, userId, params: await segment.params });
+    } catch (error) {
+      return toErrorResponse(label, error);
+    }
+  };
+}
+
+/** Untuk fitur belajar yang boleh dicoba tanpa akun. Rute lain tetap memakai withUser(). */
+export function withLearner<P = Record<string, never>>(
+  label: string,
+  handler: (ctx: RouteContext<P> & { isGuest: boolean }) => Promise<NextResponse>
+) {
+  return async (request: NextRequest, segment: { params: Promise<P> }): Promise<NextResponse> => {
+    try {
+      return await handler({ request, ...(await requireLearner()), params: await segment.params });
     } catch (error) {
       return toErrorResponse(label, error);
     }
