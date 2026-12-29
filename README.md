@@ -52,6 +52,31 @@ Catatan statis sering terasa berat untuk dimulai, nilai ujian mentah jarang memb
 
 ---
 
+## Preview Tampilan & Alur Demo
+
+Seluruh tangkapan layar di bawah diambil langsung dari aplikasi asli (`https://eduhub.hammad.studio`) memakai data seed sintetis (**Ekspedisi Ekosistem: Rantai Makanan** dan **Kelas VIII A - Demo**), tanpa data pribadi orang asli.
+
+| Tahap Demo | Laptop (`1440×900`) | HP (`390×844`) |
+|---|---|---|
+| **1. Landing Page EduHub** (`/`) | ![Landing page laptop](docs/demo/01-landing-laptop.webp) | ![Landing page HP](docs/demo/01-landing-hp.webp) |
+| **2. Tinjauan Guru atas Revisi & Sumber** (`/teacher/adventures/:id/review`) | ![Tinjau petualangan laptop](docs/demo/04-tinjau-petualangan-laptop.webp) | ![Tinjau petualangan HP](docs/demo/04-tinjau-petualangan-hp.webp) |
+| **3. Peta Petualangan & Misi Pemulihan** (`/learn/adventures/:id`) | ![Peta petualangan laptop](docs/demo/06-peta-petualangan-laptop.webp) | ![Peta petualangan HP](docs/demo/06-peta-petualangan-hp.webp) |
+| **4. Latihan Interaktif Mode Fokus** (`/learn/adventures/:id/play/:nodeId`) | ![Latihan aktivitas laptop](docs/demo/07-latihan-aktivitas-laptop.webp) | ![Latihan aktivitas HP](docs/demo/07-latihan-aktivitas-hp.webp) |
+| **5. Progres Kelas Guru (Denominator Nyata)** (`/teacher/classes/:id`) | ![Progres kelas guru laptop](docs/demo/09-progres-kelas-guru-laptop.webp) | ![Progres kelas guru HP](docs/demo/09-progres-kelas-guru-hp.webp) |
+| **6. Latihan Ujian Klasik** (`/exam/setup`) | ![Latihan ujian laptop](docs/demo/12-latihan-ujian-laptop.webp) | ![Latihan ujian HP](docs/demo/12-latihan-ujian-hp.webp) |
+
+### Urutan Alur Demo & Layar Pendukung Lainnya
+
+1. **Perkenalan produk:** buka [Landing Page](docs/demo/01-landing-laptop.webp) ([HP](docs/demo/01-landing-hp.webp)) untuk menjelaskan perubahan catatan pasif menjadi jalur belajar bertahap.
+2. **Buat petualangan dari materi/topik:** buka `/learn/new` ([laptop](docs/demo/02-buat-petualangan-laptop.webp) · [HP](docs/demo/02-buat-petualangan-hp.webp)) untuk menampilkan pilihan unggah PDF/Word/PowerPoint (maks. 10 MB) atau tulis topik.
+3. **Studio guru & tinjauan draf:** masuk sebagai **Guru Rina** di `/teacher` ([laptop](docs/demo/03-studio-guru-laptop.webp) · [HP](docs/demo/03-studio-guru-hp.webp)), lalu tinjau soal beserta sitasi sumber (`S1`–`S4`) sebelum dibagikan ke kelas ([laptop](docs/demo/04-tinjau-petualangan-laptop.webp) · [HP](docs/demo/04-tinjau-petualangan-hp.webp)).
+4. **Orientasi & kelas murid:** masuk sebagai **Nara** di `/learn/start` ([laptop](docs/demo/05-pilih-kelas-laptop.webp) · [HP](docs/demo/05-pilih-kelas-hp.webp)), cek ruang kelas di `/learn/classes` ([laptop](docs/demo/08-kelas-murid-laptop.webp) · [HP](docs/demo/08-kelas-murid-hp.webp)), dan buka ruang chat kelas ([laptop](docs/demo/10-chat-kelas-laptop.webp) · [HP](docs/demo/10-chat-kelas-hp.webp)).
+5. **Peta perjalanan, latihan & misi pemulihan:** buka peta *Ekspedisi Ekosistem: Rantai Makanan* (menampilkan XP, *Pemahamanmu*, dan tawaran **Misi pemulihan: Aliran Rantai Makanan** dari 2 jawaban observasi awal seed), lalu kerjakan soal mode fokus ([laptop](docs/demo/07-latihan-aktivitas-laptop.webp) · [HP](docs/demo/07-latihan-aktivitas-hp.webp)).
+6. **Dashboard progres guru & profil murid:** kembali ke akun guru untuk menunjukkan denominator nyata (`1 dari 2 murid sudah mulai, 0 selesai`, **Bima** *Belum mulai*, **Nara** perlu bantuan di *Aliran Rantai Makanan*), lalu lihat ringkasan profil & medali murid ([laptop](docs/demo/11-profil-murid-laptop.webp) · [HP](docs/demo/11-profil-murid-hp.webp)).
+7. **Mode ujian klasik:** tunjukkan `/exam/setup` ([laptop](docs/demo/12-latihan-ujian-laptop.webp) · [HP](docs/demo/12-latihan-ujian-hp.webp)) sebagai mode latihan ulangan yang tetap berjalan di samping mode petualangan.
+
+---
+
 ## Arsitektur Sistem
 
 ```mermaid
