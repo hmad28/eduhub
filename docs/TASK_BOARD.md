@@ -52,7 +52,7 @@ flowchart TD
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
 | **Tahap 6: Cek Hasil Redesign** | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll + tampilan HP di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `✅ DISETUJUI HAMMAD` — Tes otomatis backend redesign + integrasi DB uji PGlite (PR #9 `c4ac830`) | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
-| **Tahap 7: Penguatan** *(sekarang)* | *(cek `Z7`)* | **`Z7`** `🔵 SEDANG DIKERJAKAN` — Uji AI asli dengan 10 materi (PR #10) | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
+| **Tahap 7: Penguatan** *(sekarang)* | *(cek `Z7`)* | **`Z7`** `🔵 SEDANG DIKERJAKAN` — Uji AI asli dengan 10 materi (PR #10 merged; lanjutan Draft PR #11) | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
 | **Tahap 8: Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🔒 TERKUNCI` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🔒 TERKUNCI` — Screenshot & bahan demo |
 
 ---
@@ -227,7 +227,7 @@ flowchart TD
   - [x] `tsc`, `lint`, `test` (`101/101`), `build` lulus
 
 ### Tugas `Z7` — Uji AI Asli dengan 10 Materi
-- **Status:** `🔵 SEDANG DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z6` dan `H3` selesai; runner awal merged di PR #10. Batas biaya sudah diberikan Hammad 2026-12-29: 15 run petualangan / ~80–100 panggilan API, model `gemini-3.5-flash-lite` limit ~15 RPM, tambahan 1–2 materi `language: "en"`. Ziyad memasang gerbang anggaran kumulatif + pacing RPM di runner dan mengganti M04 (SMP) & M06 (SMA) ke materi Inggris tetap total 10 materi. Live run Gemini asli kini hanya menunggu `GEMINI_API_KEY_1` yang dikirim Hammad lewat DM ke `.env.local` lokal Ziyad)* — PR #10 (lanjutan: branch `feat/ziyad-z7-uji-ai`)
+- **Status:** `🔵 SEDANG DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z6` dan `H3` selesai; runner awal merged di PR #10. Batas biaya sudah diberikan Hammad 2026-12-29: 15 run petualangan / ~80–100 panggilan API, model `gemini-3.5-flash-lite` limit ~15 RPM, tambahan 1–2 materi `language: "en"`. Ziyad memasang gerbang anggaran kumulatif + pacing RPM di runner dan mengganti M04 (SMP) & M06 (SMA) ke materi Inggris tetap total 10 materi. Live run Gemini asli kini hanya menunggu `GEMINI_API_KEY_1` yang dikirim Hammad lewat DM ke `.env.local` lokal Ziyad)* — PR #10 (merged) & Draft PR #11
 - **Branch:** `feat/ziyad-z7-uji-ai`
 - **Tujuan:** Membuktikan petualangan buatan Gemini benar dan layak dipakai, karena selama ini baru diuji dengan AI tiruan.
 - **Langkah kerja konkret:**
