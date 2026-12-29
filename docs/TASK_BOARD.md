@@ -227,7 +227,7 @@ flowchart TD
   - [x] `tsc`, `lint`, `test` (`101/101`), `build` lulus
 
 ### Tugas `Z7` — Uji AI Asli dengan 10 Materi
-- **Status:** `🔵 SEDANG DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z6` dan `H3` selesai; Ziyad menyiapkan runner+10 materi+instrumentasi token 2026-12-29, live run menunggu batas biaya Hammad & `GEMINI_API_KEY_1`) — PR #10*
+- **Status:** `🔵 SEDANG DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z6` dan `H3` selesai; runner awal merged di PR #10. Batas biaya sudah diberikan Hammad 2026-12-29: 15 run petualangan / ~80–100 panggilan API, model `gemini-3.5-flash-lite` limit ~15 RPM, tambahan 1–2 materi `language: "en"`. Ziyad memasang gerbang anggaran kumulatif + pacing RPM di runner dan mengganti M04 (SMP) & M06 (SMA) ke materi Inggris tetap total 10 materi. Live run Gemini asli kini hanya menunggu `GEMINI_API_KEY_1` yang dikirim Hammad lewat DM ke `.env.local` lokal Ziyad)* — PR #10 (lanjutan: branch `feat/ziyad-z7-uji-ai`)
 - **Branch:** `feat/ziyad-z7-uji-ai`
 - **Tujuan:** Membuktikan petualangan buatan Gemini benar dan layak dipakai, karena selama ini baru diuji dengan AI tiruan.
 - **Langkah kerja konkret:**

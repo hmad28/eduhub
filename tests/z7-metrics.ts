@@ -23,6 +23,14 @@ const STOPWORDS = new Set([
   "manakah",
   "berikut",
   "berapakah",
+  "the",
+  "and",
+  "for",
+  "with",
+  "from",
+  "what",
+  "which",
+  "how",
 ]);
 
 const RECONCILIATION_CUES = [

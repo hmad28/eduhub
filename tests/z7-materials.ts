@@ -6,7 +6,7 @@ export interface Z7MaterialCase {
   category: string;
   educationLevel: "SD" | "SMP" | "SMA";
   grade: number;
-  language: "id";
+  language: "id" | "en";
   difficulty: "beginner" | "intermediate";
   topicCount: 3 | 4 | 5;
   theme: "indigo" | "emerald" | "amber" | "sky" | "rose";
@@ -99,29 +99,29 @@ export const Z7_MATERIALS: readonly Z7MaterialCase[] = [
   },
   {
     id: "M04",
-    label: "SMP Kls 8 — Kelajuan & percepatan",
-    category: "SMP reguler",
+    label: "SMP Kls 8 — Speed & acceleration (English)",
+    category: "SMP reguler (bahasa Inggris)",
     educationLevel: "SMP",
     grade: 8,
-    language: "id",
+    language: "en",
     difficulty: "intermediate",
     topicCount: 4,
     theme: "indigo",
     text: [
-      "Subbab A: Kelajuan dan Satuannya.",
-      "Kelajuan menyatakan seberapa cepat jarak ditempuh. Kelajuan adalah perbandingan antara jarak tempuh dengan waktu tempuh, ditulis kelajuan = jarak / waktu. Satuan kelajuan dalam SI adalah meter per sekon (m/s), sedangkan dalam kehidupan sehari-hari sering digunakan kilometer per jam (km/jam). Contoh: seorang pelari menempuh jarak 150 m dalam waktu 30 s. Kelajuannya adalah 150 m / 30 s = 5 m/s. Jarak tempuh sama dengan kelajuan dikalikan waktu, sedangkan waktu tempuh sama dengan jarak dibagi kelajuan.",
-      "Subbab B: Konversi Satuan Kelajuan.",
-      "Hubungan satuan yang perlu diingat adalah 1 km = 1.000 m dan 1 jam = 3.600 sekon. Dari hubungan ini diperoleh 1 m/s = 3,6 km/jam. Untuk mengubah m/s ke km/jam kalikan dengan 3,6. Contoh: 10 m/s = 10 × 3,6 = 36 km/jam. Untuk mengubah km/jam ke m/s bagi dengan 3,6. Contoh: 72 km/jam = 72 / 3,6 = 20 m/s.",
-      "Subbab C: Kelajuan Rata-Rata dalam Perjalanan.",
-      "Kelajuan rata-rata adalah total jarak tempuh dibagi total waktu tempuh keseluruhan, termasuk waktu berhenti bila perhentian dihitung dalam perjalanan. Contoh: sebuah mobil menempuh jarak 240 km dengan kelajuan rata-rata 60 km/jam. Waktu tempuhnya adalah 240 km / (60 km/jam) = 4 jam. Jika mobil menempuh 100 km pada jam pertama lalu beristirahat selama 1 jam kemudian menempuh 80 km dalam 2 jam berikutnya, total jarak = 180 km dan total waktu perjalanan = 4 jam sehingga kelajuan rata-rata perjalanan keseluruhan = 180 / 4 = 45 km/jam.",
-      "Subbab D: Percepatan dan Perlambatan.",
-      "Percepatan adalah perubahan kelajuan per satuan waktu. Rumus percepatan rata-rata: percepatan = (kelajuan akhir - kelajuan awal) / selang waktu. Satuan percepatan adalah m/s². Contoh: sepeda motor menambah kelajuannya dari 5 m/s menjadi 15 m/s dalam selang waktu 2 s. Percepatannya adalah (15 - 5) / 2 = 5 m/s². Jika kelajuan akhir lebih kecil daripada kelajuan awal, percepatannya bertanda negatif dan disebut perlambatan. Contoh: sebuah mobil mengerem dari kelajuan 20 m/s hingga berhenti (0 m/s) dalam waktu 4 s. Percepatannya adalah (0 - 20) / 4 = -5 m/s², artinya mobil mengalami perlambatan sebesar 5 m/s².",
+      "Topic A: Speed and Its Units.",
+      "Speed describes how fast distance is covered. Speed is the ratio of distance traveled to travel time, written as speed = distance / time. The SI unit of speed is meters per second (m/s), while kilometers per hour (km/h) is common in daily life. Example: a runner covers 150 m in 30 s. The runner's speed is 150 m / 30 s = 5 m/s. Distance equals speed multiplied by time, and travel time equals distance divided by speed.",
+      "Topic B: Converting Speed Units.",
+      "Use these exact conversion facts: 1 km = 1,000 m and 1 hour = 3,600 seconds, so 1 m/s = 3.6 km/h. To convert m/s to km/h, multiply by 3.6. Example: 10 m/s = 10 × 3.6 = 36 km/h. To convert km/h to m/s, divide by 3.6. Example: 72 km/h = 72 / 3.6 = 20 m/s. Write decimal numbers with a dot, such as 3.6, not 3,6.",
+      "Topic C: Average Speed for a Whole Trip.",
+      "Average speed is total distance traveled divided by total travel time, including rest stops when stops are part of the trip. Example: a car covers 240 km with an average speed of 60 km/h, so its travel time is 240 km / (60 km/h) = 4 hours. Another example: a bus travels 100 km in the first hour, then rests for 1 hour, then covers 80 km in the next 2 hours. Total distance is 180 km and total trip time is 1 + 1 + 2 = 4 hours, so the average speed for the whole trip is 180 / 4 = 45 km/h.",
+      "Topic D: Acceleration and Deceleration.",
+      "Acceleration is the change in speed per unit of time. Average acceleration = (final speed - initial speed) / time interval, with unit m/s². Example: a motorcycle increases its speed from 5 m/s to 15 m/s in 2 s, so its acceleration is (15 - 5) / 2 = 5 m/s². If final speed is smaller than initial speed, acceleration is negative and is called deceleration. Example: a car brakes from 20 m/s to a complete stop (0 m/s) in 4 s, so its acceleration is (0 - 20) / 4 = -5 m/s², meaning a deceleration of 5 m/s².",
     ].join("\n\n"),
     expectation: "ready",
     forbiddenTerms: BASE_FORBIDDEN,
     contradictionKeywords: [],
     groundTruthNote:
-      "1 m/s = 3,6 km/jam; kelajuan rata-rata = total jarak / total waktu; perlambatan 20->0 dalam 4 s = -5 m/s² (besar perlambatan 5 m/s²).",
+      "English SMP physics (desimal pakai titik). 150/30=5 m/s; 1 m/s=3.6 km/h; 10 m/s=36 km/h; 72 km/h=20 m/s; 240/60=4 h; perjalanan 180 km / 4 h = 45 km/h (istirahat 1 jam ikut dihitung); a=(15-5)/2=5 m/s²; rem (0-20)/4=-5 m/s².",
   },
   {
     id: "M05",
@@ -151,29 +151,29 @@ export const Z7_MATERIALS: readonly Z7MaterialCase[] = [
   },
   {
     id: "M06",
-    label: "SMA Kls 10 — Konsep mol & stoikiometri",
-    category: "SMA reguler",
+    label: "SMA Kls 10 — Mole concept & stoichiometry (English)",
+    category: "SMA reguler (bahasa Inggris)",
     educationLevel: "SMA",
     grade: 10,
-    language: "id",
+    language: "en",
     difficulty: "intermediate",
     topicCount: 4,
     theme: "indigo",
     text: [
-      "Bagian I: Konsep Mol dan Bilangan Avogadro.",
-      "Mol adalah satuan jumlah zat dalam Sistem Internasional (SI). Satu mol zat mengandung jumlah partikel (atom, molekul, atau ion) yang sama dengan banyaknya atom dalam tepat 12 gram karbon-12, yaitu sebesar 6,02 × 10²³ partikel. Angka 6,02 × 10²³ mol⁻¹ disebut tetapan Avogadro (N_A). Hubungan jumlah mol (n) dengan jumlah partikel (N) adalah N = n × N_A. Contoh: 2 mol atom besi (Fe) mengandung 2 × 6,02 × 10²³ = 1,204 × 10²⁴ atom besi. Sebaliknya, 3,01 × 10²³ molekul air (H2O) sama dengan 3,01 × 10²³ / (6,02 × 10²³) = 0,5 mol molekul air.",
-      "Bagian II: Massa Atom Relatif, Massa Molekul Relatif, dan Mol.",
-      "Gunakan nilai massa atom relatif (Ar) berikut pada seluruh perhitungan: Ar H = 1, C = 12, O = 16, Na = 23, S = 32, Cl = 35,5, Ca = 40. Massa molekul relatif (Mr) suatu senyawa adalah jumlah Ar seluruh atom penyusunnya. Maka Mr H2O = (2 × 1) + 16 = 18; Mr CO2 = 12 + (2 × 16) = 44; Mr NaCl = 23 + 35,5 = 58,5; dan Mr CaCO3 = 40 + 12 + (3 × 16) = 100. Massa molar suatu zat secara angka sama dengan Mr-nya dalam satuan g/mol. Hubungan mol dan massa adalah n = massa / Mr, atau massa = n × Mr. Contoh: 18 gram air (H2O) mempunyai mol = 18 / 18 = 1 mol. Massa dari 2 mol gas CO2 adalah 2 × 44 = 88 gram. Mol dari 11,7 gram NaCl adalah 11,7 / 58,5 = 0,2 mol.",
-      "Bagian III: Volume Molar Gas pada Keadaan STP.",
-      "Pada keadaan STP (Standard Temperature and Pressure), yaitu suhu 0°C dan tekanan 1 atmosfer (1 atm), satu mol gas ideal menempati volume 22,4 liter. Volume molar gas pada STP = 22,4 L/mol. Hubungan volume gas (V) dan jumlah mol gas (n) pada STP adalah n = V / 22,4 atau V = n × 22,4 liter. Contoh: 0,5 mol gas oksigen (O2) pada STP memiliki volume 0,5 × 22,4 = 11,2 liter. Gas yang berada pada suhu dan tekanan berbeda dari STP tidak boleh langsung dihitung dengan angka 22,4 L/mol tanpa penyesuaian keadaan.",
-      "Bagian IV: Stoikiometri Persamaan Reaksi Setara.",
-      "Persamaan reaksi setara menunjukkan perbandingan mol zat-zat yang bereaksi dan dihasilkan sesuai koefisien reaksi. Reaksi pembakaran metana: CH4 + 2 O2 -> CO2 + 2 H2O. Perbandingan koefisien CH4 : O2 : CO2 : H2O = 1 : 2 : 1 : 2. Artinya 1 mol CH4 bereaksi tepat dengan 2 mol O2 menghasilkan 1 mol CO2 dan 2 mol H2O. Jika CH4 yang dibakar adalah 2 mol dan O2 tersedia cukup, maka O2 yang dibutuhkan 4 mol, CO2 yang dihasilkan 2 mol, dan H2O yang dihasilkan 4 mol. Contoh lain, reaksi penguraian kalsium karbonat: CaCO3 -> CaO + CO2 (koefisien 1 : 1 : 1). Diketahui Ar Ca = 40, C = 12, O = 16 sehingga Mr CaCO3 = 100 dan Mr CaO = 56. Jika 10 gram CaCO3 terurai sempurna, jumlah mol CaCO3 = 10 / 100 = 0,1 mol. Mol CaO yang terbentuk = 0,1 mol sehingga massa CaO = 0,1 × 56 = 5,6 gram. Volume gas CO2 yang dihasilkan pada STP = 0,1 × 22,4 = 2,24 liter.",
+      "Section 1: Mole Concept and Avogadro Constant.",
+      "A mole is the SI unit for amount of substance. One mole of a substance contains 6.02 × 10^23 particles (atoms, molecules, or ions), a number called Avogadro's constant (N_A = 6.02 × 10^23 mol^-1). The number of particles N is related to moles n by N = n × N_A. Example: 2 mol of iron (Fe) atoms contain 2 × 6.02 × 10^23 = 1.204 × 10^24 iron atoms. Conversely, 3.01 × 10^23 water molecules equal 3.01 / 6.02 = 0.5 mol of water molecules. Write all decimal numbers with a dot, such as 6.02, 0.5, and 58.5.",
+      "Section 2: Relative Atomic Mass, Molar Mass, and Moles.",
+      "Use these exact relative atomic masses (Ar) for all calculations: Ar H = 1, C = 12, O = 16, Na = 23, S = 32, Cl = 35.5, Ca = 40. Relative molecular mass (Mr) is the sum of Ar of all atoms in the formula. Therefore Mr H2O = 2(1) + 16 = 18, Mr CO2 = 12 + 2(16) = 44, Mr NaCl = 23 + 35.5 = 58.5, and Mr CaCO3 = 40 + 12 + 3(16) = 100. Molar mass in g/mol has the same numerical value as Mr. Moles n = mass / molar mass, and mass = n × molar mass. Examples: 18 g of H2O is 18 / 18 = 1 mol; 2 mol of CO2 gas has mass 2 × 44 = 88 g; 11.7 g of NaCl equals 11.7 / 58.5 = 0.2 mol.",
+      "Section 3: Molar Volume of Gas at STP.",
+      "At STP (Standard Temperature and Pressure, 0°C and 1 atm), one mole of an ideal gas occupies 22.4 liters. The molar volume of gas at STP is 22.4 L/mol, so n = V / 22.4 and V = n × 22.4 L. Example: 0.5 mol of O2 gas at STP has volume 0.5 × 22.4 = 11.2 L. Gases not at STP cannot be converted using 22.4 L/mol without adjusting for temperature and pressure.",
+      "Section 4: Stoichiometry of Balanced Equations.",
+      "A balanced chemical equation gives the mole ratio of reactants and products through its coefficients. The combustion of methane is CH4 + 2 O2 -> CO2 + 2 H2O, so the coefficient ratio CH4 : O2 : CO2 : H2O is 1 : 2 : 1 : 2. Burning 2 mol of CH4 with sufficient O2 needs 4 mol of O2 and produces 2 mol of CO2 and 4 mol of H2O. Another example is the decomposition CaCO3 -> CaO + CO2 with ratio 1 : 1 : 1. Using Ar Ca = 40, C = 12, and O = 16, Mr CaCO3 = 100 and Mr CaO = 56. When 10 g of CaCO3 decomposes completely, n(CaCO3) = 10 / 100 = 0.1 mol, so 0.1 mol of CaO forms with mass 0.1 × 56 = 5.6 g, and the CO2 gas produced at STP has volume 0.1 × 22.4 = 2.24 L.",
     ].join("\n\n"),
     expectation: "ready",
     forbiddenTerms: BASE_FORBIDDEN,
     contradictionKeywords: [],
     groundTruthNote:
-      "Gunakan Ar eksplisit di materi (Mr CO2=44, NaCl=58,5, CaCO3=100, CaO=56); N_A=6,02×10²³; STP 22,4 L/mol; perbandingan mol = koefisien.",
+      "English SMA chemistry (desimal pakai titik). Mr H2O=18, CO2=44, NaCl=58.5, CaCO3=100, CaO=56; N_A=6.02×10^23; 11.7 g NaCl = 0.2 mol; STP 22.4 L/mol (0.5 mol O2 = 11.2 L); 2 mol CH4 butuh 4 mol O2 menghasilkan 2 mol CO2 + 4 mol H2O; 10 g CaCO3 = 0.1 mol -> 5.6 g CaO + 2.24 L CO2 pada STP.",
   },
   {
     id: "M07",
