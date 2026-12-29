@@ -305,6 +305,14 @@ export interface ActivateAdventureResponseDTO {
   versionId: string;
 }
 
+export interface ChatRetentionSummaryDTO {
+  retentionDays: number;
+  cutoffIso: string;
+  scanned: number;
+  deleted: number;
+  retainedOpenReports: number;
+}
+
 export interface JobRunnerBatchSummaryDTO {
   claimed: number;
   advanced: number;
@@ -312,6 +320,9 @@ export interface JobRunnerBatchSummaryDTO {
   failed: number;
   cancelled: number;
   skipped: number;
+  chatRetention?: ChatRetentionSummaryDTO | null;
+  expiredGuestsDeleted?: number | null;
+  generationPaused?: boolean;
 }
 
 // ============ NODE, AKTIVITAS & ADAPTASI (Z3 / Z4 / D3 / D4) ============

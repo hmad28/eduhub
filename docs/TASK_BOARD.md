@@ -53,7 +53,7 @@ flowchart TD
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
 | **Tahap 6: Cek Hasil Redesign** | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll + tampilan HP di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `✅ DISETUJUI HAMMAD` — Tes otomatis backend redesign + integrasi DB uji PGlite (PR #9 `c4ac830`) | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
 | **Tahap 7: Penguatan** | *(Z7 & D7 ACC — siap cek `Z8` & `D8`)* | **`Z7`** `✅ DISETUJUI HAMMAD` — Uji AI asli 10 materi + EN (`gemini-3.5-flash-lite`, perbaikan `adv-2` + `practiceMatching`) | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
-| **Tahap 8: Siap Demo** *(sekarang)* | **`H5`** `🔒 TERKUNCI` *(menunggu `Z8`)* — Gerbang rilis & latihan demo | **`Z8`** `🟡 SIAP DIKERJAKAN` — Masa simpan chat, penjadwal & uji beban | **`D8`** `✅ DISETUJUI HAMMAD` — Screenshot & bahan demo (PR #12 `feed8c4`) |
+| **Tahap 8: Siap Demo** *(sekarang)* | **`H5`** `🟡 SIAP DIKERJAKAN` — Gerbang rilis & latihan demo | **`Z8`** `✅ DISETUJUI HAMMAD` — Masa simpan chat 90 hari, penjadwal & uji beban (PR #13) | **`D8`** `✅ DISETUJUI HAMMAD` — Screenshot & bahan demo (PR #12 `feed8c4`) |
 
 ---
 
@@ -104,7 +104,7 @@ flowchart TD
 - **Status:** digabung ke `H3` langkah 5 dan `Z6`.
 
 ### Tugas `H5` — Gerbang Rilis Final, Smoke Live Gemini & Demo IDN Fest
-- **Status:** `🔒 TERKUNCI` *(terbuka setelah `Z8` & `D8` disetujui)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka 2026-12-29 setelah `Z8` dan `D8` selesai — seluruh tugas Ziyad `Z1`–`Z8` & Dzaki `D1`–`D8` tuntas!)*
 - **Membuka kunci:** rilis final
 - **Langkah kerja konkret:**
   1. Jalankan verifikasi akhir (`tsc`, `lint`, `test`, `build`, `npm audit`) dan 1 smoke test Gemini live beranggaran.
@@ -238,15 +238,15 @@ flowchart TD
   5. [x] Waktu dan token per petualangan dicatat di [Z7_AI_EVAL_REPORT.md](Z7_AI_EVAL_REPORT.md).
 - **Bukti setor ke Hammad:** [Z7_AI_EVAL_REPORT.md](Z7_AI_EVAL_REPORT.md) + verifikasi `typecheck`, `lint`, `test`, `build` lulus.
 
-### Tugas `Z8` — Masa Simpan Chat, Penjadwal & Uji Beban
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z7` selesai; kebijakan H3 di `docs/15_DECISIONS_OPEN_QUESTIONS.md`: retensi chat 90 hari kecuali pesan dengan laporan belum selesai, cron eksternal 1–5 menit memanggil `POST /api/internal/jobs/run`)*
+### Tugas `Z8` — Masa Simpan Chat, Penjadwal & Uji Beban *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #13 — 2026-12-29, dikerjakan Dzaki atas pengalihan Ziyad + resolusi `fail()` energi & kait `deleteExpiredGuests()` oleh Hammad; seluruh tugas `Z1`–`Z8` tuntas!)*
 - **Branch:** `feat/ziyad-z8-penguatan`
 - **Langkah kerja konkret:**
-  1. Buat penghapusan pesan chat sesuai masa simpan yang diputuskan Hammad. Pesan yang laporannya belum selesai tidak ikut terhapus.
-  2. Pastikan penyusunan petualangan tetap lanjut saat halamannya ditutup, lewat `POST /api/internal/jobs/run`.
-  3. Ukur chat dengan beberapa kelas aktif bersamaan. Tiap halaman mengambil pesan tiap 5 detik, jadi catat beban database dan usulkan jeda yang pas.
-  4. Kebutuhan kolom baru atau konfigurasi hosting diajukan ke Hammad.
-- **Bukti setor ke Hammad:** hasil tes, angka uji beban, dan perintah yang dipakai.
+  1. [x] Penghapusan pesan chat kelas `> 90 hari` secara batch & idempoten (`purgeExpiredMessages` di `lib/classroom/chat.ts`), menahan seluruh pesan dengan laporan belum selesai (`resolved_at IS NULL`) termasuk laporan campuran, dan cascade laporan selesai.
+  2. [x] Job runner (`POST /api/internal/jobs/run` + `lib/jobs/runner.ts`) teraudit memproses petualangan sampai `ready` tanpa `/advance`, memulihkan lease kedaluwarsa, memperbaiki guard `!locked` & `advanceJobDetailed` (tidak memutus batch saat 1 job backoff), dan menjalankan `purgeExpiredMessages()` + `deleteExpiredGuests()` di luar saklar `EDUHUB_GENERATION_ENABLED`.
+  3. [x] Uji beban simulasi lokal PGlite (`tests/z8-chat-load.ts`, 50 kelas × 60 pesan, 5/10/20/50 poller) + proyeksi analitis & usulan backoff polling adaptif `5s -> 15s -> 30s` + penggabungan query `roomState`.
+  4. [x] Ajuan konfigurasi cron eksternal (`1–5 menit` ke `/api/internal/jobs/run` memakai `x-job-runner-secret`) & tipe `JobRunnerBatchSummaryDTO` opsional di `types/eduhub.ts` selesai dicatat/diterapkan.
+- **Bukti setor ke Hammad:** `tests/z8-hardening.test.ts`, `tests/z8-chat-load.ts`, dan verifikasi `typecheck`, `lint`, `test` (`123/123`), `build` lulus.
 
 ---
 

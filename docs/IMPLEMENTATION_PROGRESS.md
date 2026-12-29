@@ -507,3 +507,12 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **Tidak ada migrasi database.** Tes Ziyad yang ikut disesuaikan: `tests/h2-security.test.ts` (kuota tamu).
 - **Untuk `Z8`:** pembersihan tamu kedaluwarsa (`deleteExpiredGuests()`) sekarang berjalan sesekali saat ada tamu baru; pindahkan ke penjadwal kalau sudah ada.
 - **Verifikasi:** typecheck, lint, `npm test` (118/118), build produksi, 77 cek API, 36 cek chat, alur tamu sampai progres tersimpan di laptop dan HP, dan dashboard di 320 sampai 1920 px.
+
+---
+
+## Tugas `Z8` — Masa Simpan Chat, Penjadwal & Uji Beban (`✅ DISETUJUI HAMMAD`)
+
+- **Pemilik:** Ziyad / dilanjutkan Dzaki (PR #13 `074df8c` — 2026-12-29) + Resolusi merge `fail()` energi & integrasi `deleteExpiredGuests()` oleh Hammad
+- **File berubah:** `lib/classroom/chat.ts` (`purgeExpiredMessages`, retensi 90 hari batch & idempoten, tahan laporan aktif/campuran), `lib/jobs/runner.ts` (guard `!locked` di `persistAdventure`, `advanceJobDetailed` tidak memutus batch saat backoff, tetap memanggil `fail()` untuk refund energi), `app/api/internal/jobs/run/route.ts` (jalankan `purgeExpiredMessages()` & `deleteExpiredGuests()` di luar saklar `EDUHUB_GENERATION_ENABLED`), `types/eduhub.ts` (`ChatRetentionSummaryDTO` & field opsional `JobRunnerBatchSummaryDTO`), `tests/z8-hardening.test.ts`, dan `tests/z8-chat-load.ts`.
+- **Hasil uji beban (simulasi lokal PGlite, 50 kelas × 60 pesan, 3 ronde):** 5–50 poller paralel (`p95` `131–658 ms` lokal, `83–84 poll/dtk`). Rekomendasi produksi P1: backoff adaptif polling chat `5s -> 15s -> 30s` + gabungkan query `roomState` ke helper keanggotaan (hemat ~75–87,5% query DB saat idle).
+- **Status jalur tim:** seluruh tugas Ziyad (`Z1`–`Z8`) dan Dzaki (`D1`–`D8`) selesai; membuka **`H5`** (`🟡 SIAP DIKERJAKAN`).

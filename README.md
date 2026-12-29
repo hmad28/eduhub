@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini (29 Desember 2026):** `H3`, `D6`–`D8` (seluruh frontend `D1`–`D8` tuntas), `Z6`, `Z7` (uji live Gemini `3.5-flash-lite` 10 materi + EN & perbaikan `adv-2`), dan tampilan HP ala aplikasi sudah selesai & di-ACC di `main`. Tugas terbuka terakhir sebelum gerbang rilis final di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z8`** (Ziyad — retensi chat 90 hari, penjadwal, uji beban); **`H5`** (Hammad) menunggu `Z8`.
+> **Status Saat Ini (29 Desember 2026):** Seluruh tugas Ziyad (`Z1`–`Z8`) dan Dzaki (`D1`–`D8`) sudah selesai & di-ACC di `main` (termasuk redesign terkunci, tampilan HP ala aplikasi, coba tanpa akun + energi, dashboard superadmin 1 layar, uji live Gemini `Z7`, 24 screenshot demo `D8`, serta retensi chat 90 hari, penjadwal & uji beban `Z8`). Tugas terakhir yang terbuka di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`H5`** (Hammad — gerbang rilis final & gladi bersih demo IDN Fest).
 
 ---
 
@@ -30,8 +30,8 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H3`** `✅ DISETUJUI HAMMAD` *(siap review `Z8` -> lanjut `H5`)* | Redesign, tampilan HP, migrasi `0010`–`0012`, audit keamanan, login Google, Gemini `3.5-flash-lite`, superadmin `hello@hammad.studio`, `Z6` handoff, & live `Z7` tuntas (`H5` menunggu `Z8`). |
-| **Ziyad (Fitur / Backend / AI)** | **`Z8`** `🟡 SIAP DIKERJAKAN` | Retensi chat 90 hari (tahan pesan terlapor aktif), penjadwal `POST /api/internal/jobs/run` saat halaman ditutup, dan uji beban polling chat beberapa kelas bersamaan. |
+| **Hammad (Leader)** | **`H5`** `🟡 SIAP DIKERJAKAN` | Gerbang rilis final: verifikasi akhir (`tsc`, `lint`, `test`, `build`, `npm audit`), smoke live, & gladi bersih demo 3–5 menit IDN Fest. |
+| **Ziyad (Fitur / Backend / AI)** | **`Z8`** `✅ DISETUJUI HAMMAD` *(seluruh tugas `Z1`–`Z8` selesai)* | Retensi chat 90 hari tahan laporan aktif, audit penjadwal `/api/internal/jobs/run` (+ `deleteExpiredGuests()`), dan uji beban chat PGlite sudah ACC & merge ke `main` (PR #13). |
 | **Dzaki (Tampilan / UI / UX)** | **`D8`** `✅ DISETUJUI HAMMAD` *(seluruh tugas `D1`–`D8` selesai)* | 24 screenshot asli laptop & HP (`docs/demo/*.webp`) dan bagian *Preview Tampilan & Alur Demo* di `README.md` sudah ACC & merge ke `main` (`feed8c4`). |
 
 ---
