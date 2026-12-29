@@ -6,7 +6,7 @@ import type { ContentItem } from "../lib/adventure/schema.ts";
 import type { AiGenerator, AiUsageEvent } from "../lib/ai/provider.ts";
 import type { AdventureBrief } from "../lib/ai/adventure-prompts.ts";
 import type { DraftItemDTO, GenerateAdventureRequestDTO, LessonBlockDTO } from "../types/eduhub.ts";
-import { Z7_MATERIALS, getZ7MaterialById, type Z7MaterialCase } from "./z7-materials.ts";
+import { Z7_EN_MATERIALS, Z7_MATERIALS, getZ7MaterialById, type Z7MaterialCase } from "./z7-materials.ts";
 import {
   checkCitations,
   duplicateHashIndices,
@@ -45,6 +45,8 @@ export interface Z7RunnerArgs {
   only: string[] | null;
   maxTotalTokens: number | null;
   estTokensPerAdventure: number;
+  delayMs: number;
+  includeEn: boolean;
   outDir: string;
   envFile: string | null;
   skipRecheck: boolean;
@@ -59,6 +61,8 @@ export function parseRunnerArgs(argv: readonly string[]): Z7RunnerArgs {
     estTokensPerAdventure: process.env.Z7_EST_TOKENS_PER_ADVENTURE
       ? Number(process.env.Z7_EST_TOKENS_PER_ADVENTURE)
       : 30_000,
+    delayMs: process.env.Z7_DELAY_MS ? Number(process.env.Z7_DELAY_MS) : 4_200,
+    includeEn: false,
     outDir: "tests/z7-results",
     envFile: null,
     skipRecheck: false,
@@ -76,6 +80,8 @@ export function parseRunnerArgs(argv: readonly string[]): Z7RunnerArgs {
     else if (arg === "--only") args.only = next().split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
     else if (arg === "--max-tokens") args.maxTotalTokens = Number(next());
     else if (arg === "--est-tokens-per-adventure") args.estTokensPerAdventure = Number(next());
+    else if (arg === "--delay-ms") args.delayMs = Number(next());
+    else if (arg === "--include-en") args.includeEn = true;
     else if (arg === "--out-dir") args.outDir = next();
     else if (arg === "--env-file") args.envFile = next();
     else if (arg === "--skip-recheck") args.skipRecheck = true;
@@ -423,12 +429,36 @@ async function main(): Promise<number> {
 
   const runId = crypto.randomUUID().slice(0, 8);
   const startedAt = new Date();
+  const catalog = args.includeEn ? [...Z7_MATERIALS, ...Z7_EN_MATERIALS] : [...Z7_MATERIALS];
   if (args.only) {
     for (const id of args.only) getZ7MaterialById(id);
   }
-  const selectedIds = args.only ?? Z7_MATERIALS.map((m) => m.id);
-  const targets = Z7_MATERIALS.filter((m) => selectedIds.includes(m.id));
+  const targets = args.only
+    ? args.only.map((id) => getZ7MaterialById(id))
+    : catalog;
   if (targets.length === 0) throw new Error("Tidak ada materi Z7 yang dipilih.");
+
+  let nextCallNotBefore = 0;
+  async function waitThrottle(extraMs = 0) {
+    const wait = nextCallNotBefore + extraMs - Date.now();
+    if (wait > 0) await new Promise((done) => setTimeout(done, wait));
+    nextCallNotBefore = Date.now() + Math.max(0, args.delayMs);
+  }
+
+  function withThrottle(base: AiGenerator): AiGenerator {
+    return async (request) => {
+      await waitThrottle();
+      try {
+        return await base(request);
+      } catch (error) {
+        const msg = (error as Error).message ?? "";
+        if (msg.includes(":429") || msg.includes(":503")) {
+          nextCallNotBefore = Date.now() + Math.max(args.delayMs, 10_000);
+        }
+        throw error;
+      }
+    };
+  }
 
   const allResults: Z7MaterialResult[] = [];
   let budgetStopped = false;
@@ -438,8 +468,7 @@ async function main(): Promise<number> {
 
   const emptyUsage = (): UsageSummary => summarizeUsage([]);
 
-  for (const material of Z7_MATERIALS) {
-    if (!targets.some((t) => t.id === material.id)) continue;
+  for (const material of targets) {
 
     if (
       args.maxTotalTokens !== null &&
@@ -487,8 +516,8 @@ async function main(): Promise<number> {
     console.log(`\n[Z7] Menjalankan ${material.id} (${material.label})...`);
     const events: AiUsageEvent[] = [];
     const recheckEvents: AiUsageEvent[] = [];
-    const generate: AiGenerator = createGeminiGenerator({ onUsage: (e) => events.push(e) });
-    const recheckGenerate: AiGenerator = createGeminiGenerator({ onUsage: (e) => recheckEvents.push(e) });
+    const generate: AiGenerator = withThrottle(createGeminiGenerator({ onUsage: (e) => events.push(e) }));
+    const recheckGenerate: AiGenerator = withThrottle(createGeminiGenerator({ onUsage: (e) => recheckEvents.push(e) }));
 
     const fileName = `z7-${material.id.toLowerCase()}-${runId}.txt`;
     const materialId = crypto.randomUUID();

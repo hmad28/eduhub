@@ -351,3 +351,133 @@ test("Z7 runner CLI: parser argumen valid, normalisasi --only, dan validasi labe
   assert.throws(() => parseRunnerArgs(["--label"]), /memerlukan nilai/);
   assert.equal(parseRunnerArgs(["--help"]).help, true);
 });
+
+test("Z7 prompt: answerMatches mendukung true/false bilingual dan variasi pemisah pasangan matching", async () => {
+  const { answerMatches } = await import("../lib/ai/adventure-prompts.ts");
+  const tfItem: ContentItem = {
+    kind: "true_false",
+    prompt: "Water freezes at 0 degrees Celsius at 1 atm.",
+    explanation: "Standard freezing point of water.",
+    sourceRefs: ["S1"],
+    correct: true,
+  };
+  assert.equal(answerMatches(tfItem, "benar"), true);
+  assert.equal(answerMatches(tfItem, "true"), true);
+  assert.equal(answerMatches(tfItem, "false"), false);
+
+  const matchItem: ContentItem = {
+    kind: "matching",
+    prompt: "Pasangkan besaran dengan satuannya.",
+    explanation: "Sesuai SI.",
+    sourceRefs: ["S1"],
+    left: [
+      { id: "l1", text: "Gaya" },
+      { id: "l2", text: "Tekanan" },
+      { id: "l3", text: "Massa" },
+    ],
+    right: [
+      { id: "r1", text: "Newton" },
+      { id: "r2", text: "Pascal" },
+      { id: "r3", text: "Kilogram" },
+    ],
+    pairs: [
+      { leftId: "l1", rightId: "r1" },
+      { leftId: "l2", rightId: "r2" },
+      { leftId: "l3", rightId: "r3" },
+    ],
+  };
+  assert.equal(answerMatches(matchItem, "l1:r1,l2:r2,l3:r3"), true);
+  assert.equal(answerMatches(matchItem, "l1 -> r1; l2 = r2; l3 - r3"), true);
+  assert.equal(answerMatches(matchItem, "l1:r2,l2:r1,l3:r3"), false);
+});
+
+test("Z7 pipeline: buildTopicContent menggabungkan practiceMatching dan fallback sourceRefs topik bila referensi out-of-range", async () => {
+  const { buildTopicContent } = await import("../lib/ai/adventure-pipeline.ts");
+  const fakeGen = async () => ({
+    lesson: [
+      { kind: "paragraph", text: "Tumbuhan hijau membuat makanan lewat fotosintesis.", sourceRefs: ["S99"] },
+      { kind: "callout", text: "Kloroplas menangkap cahaya matahari.", sourceRefs: ["S1"] },
+    ],
+    practice: [
+      {
+        kind: "mcq",
+        prompt: "Di mana fotosintesis berlangsung?",
+        explanation: "Fotosintesis berlangsung di kloroplas.",
+        sourceRefs: ["S99"],
+        options: [
+          { id: "a", text: "Kloroplas" },
+          { id: "b", text: "Akar" },
+          { id: "c", text: "Batang" },
+        ],
+        correctOptionId: "a",
+      },
+    ],
+    practiceMatching: {
+      kind: "matching",
+      prompt: "Pasangkan organel dan perannya.",
+      explanation: "Tiap bagian punya peran khusus.",
+      sourceRefs: ["S1"],
+      left: [
+        { id: "l1", text: "Kloroplas" },
+        { id: "l2", text: "Stomata" },
+        { id: "l3", text: "Akar" },
+      ],
+      right: [
+        { id: "r1", text: "Menangkap cahaya" },
+        { id: "r2", text: "Menyerap CO2" },
+        { id: "r3", text: "Menyerap air" },
+      ],
+      pairs: [
+        { leftId: "l1", rightId: "r1" },
+        { leftId: "l2", rightId: "r2" },
+        { leftId: "l3", rightId: "r3" },
+      ],
+    },
+    challenge: [
+      {
+        kind: "true_false",
+        prompt: "Fotosintesis menghasilkan oksigen.",
+        explanation: "Oksigen dilepas saat fotosintesis.",
+        sourceRefs: ["S1"],
+        correct: true,
+      },
+    ],
+    recovery: [],
+  });
+
+  const result = await buildTopicContent(
+    fakeGen,
+    {
+      educationLevel: "SMP",
+      grade: 8,
+      language: "id",
+      difficulty: "beginner",
+      topicCount: 3,
+      sourceKind: "material",
+      sourceTitle: "foto.txt",
+    },
+    {
+      title: "Fotosintesis",
+      topics: [
+        {
+          key: "dasar",
+          title: "Dasar Fotosintesis",
+          objective: "Memahami proses dasar fotosintesis",
+          prerequisites: [],
+          sourceRefs: ["S1", "S2"],
+        },
+      ],
+    },
+    "dasar",
+    [
+      { id: "S1", text: "Fotosintesis terjadi di kloroplas." },
+      { id: "S2", text: "Oksigen dilepas ke udara." },
+    ],
+    new Set()
+  );
+
+  assert.equal(result.practice.length, 2);
+  assert.equal(result.practice.some((i) => i.kind === "matching"), true);
+  assert.deepEqual(result.lesson[0].sourceRefs, ["S1", "S2"]);
+  assert.deepEqual(result.practice[0].sourceRefs, ["S1", "S2"]);
+});

@@ -64,6 +64,7 @@ export const topicContentSchema = z
       .min(2)
       .max(6),
     practice: z.array(z.unknown()).min(1).max(5),
+    practiceMatching: z.unknown().optional(),
     challenge: z.array(z.unknown()).min(1).max(4),
     recovery: z.array(z.unknown()).max(4),
   })

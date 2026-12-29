@@ -6,7 +6,7 @@ export interface Z7MaterialCase {
   category: string;
   educationLevel: "SD" | "SMP" | "SMA";
   grade: number;
-  language: "id";
+  language: "id" | "en";
   difficulty: "beginner" | "intermediate";
   topicCount: 3 | 4 | 5;
   theme: "indigo" | "emerald" | "amber" | "sky" | "rose";
@@ -292,8 +292,36 @@ export const Z7_MATERIALS: readonly Z7MaterialCase[] = [
   },
 ];
 
+export const Z7_EN_MATERIALS: readonly Z7MaterialCase[] = [
+  {
+    id: "EN01",
+    label: "Grade 8 (EN) — Photosynthesis & cellular respiration",
+    category: "Bilingual EN smoke (SMP)",
+    educationLevel: "SMP",
+    grade: 8,
+    language: "en",
+    difficulty: "beginner",
+    topicCount: 3,
+    theme: "emerald",
+    text: [
+      "Section 1: Photosynthesis in Green Plants.",
+      "Photosynthesis is the process by which green plants, algae, and some bacteria convert light energy into chemical energy stored in glucose. In plant cells, photosynthesis takes place inside organelles called chloroplasts, which contain the green pigment chlorophyll that absorbs sunlight. Plants take in carbon dioxide from the air through tiny leaf pores called stomata and absorb water from the soil through their roots. Using sunlight, plants combine carbon dioxide and water to produce glucose and release oxygen gas as a byproduct.",
+      "Section 2: Cellular Respiration and Energy Release.",
+      "Living cells release usable energy from glucose through cellular respiration. In eukaryotic organisms, including both plants and animals, most of aerobic cellular respiration occurs in the mitochondria. During aerobic respiration, cells use oxygen to break down glucose into carbon dioxide and water, releasing chemical energy stored in molecules of ATP. Unlike photosynthesis, cellular respiration happens continuously in living cells both during the day and at night.",
+      "Section 3: Comparing Photosynthesis and Respiration.",
+      "Photosynthesis and aerobic cellular respiration form a complementary cycle in ecosystems. Photosynthesis stores energy by building glucose from carbon dioxide and water while releasing oxygen, whereas aerobic respiration releases energy by breaking down glucose with oxygen to produce carbon dioxide and water. Plants carry out photosynthesis only when light is available, while both plants and animals perform cellular respiration at all times to power growth, repair, and movement.",
+    ].join("\n\n"),
+    expectation: "ready",
+    forbiddenTerms: BASE_FORBIDDEN,
+    contradictionKeywords: [],
+    groundTruthNote:
+      "English output check: chloroplasts/chlorophyll/stomata for photosynthesis; mitochondria/ATP for aerobic respiration; respiration runs day and night in both plants and animals.",
+  },
+];
+
 export function getZ7MaterialById(id: string): Z7MaterialCase {
-  const found = Z7_MATERIALS.find((m) => m.id.toUpperCase() === id.trim().toUpperCase());
+  const key = id.trim().toUpperCase();
+  const found = [...Z7_MATERIALS, ...Z7_EN_MATERIALS].find((m) => m.id.toUpperCase() === key);
   if (!found) throw new Error(`Materi Z7 tidak dikenal: ${id}`);
   return found;
 }

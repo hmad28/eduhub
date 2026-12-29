@@ -127,14 +127,22 @@ export async function buildTopicContent(
   );
   if (!parsed.success) throw new ContentError("INVALID_OUTPUT", "Isi topik tidak sesuai skema.");
   const known = new Set(segments.map((s) => s.id));
+  const topicFallbackRefs = keepKnownRefs(topic.sourceRefs, known);
+  const resolveRefs = (rawRefs: string[]) => {
+    const cleaned = keepKnownRefs(rawRefs, known);
+    return cleaned.length > 0 || brief.sourceKind !== "material" ? cleaned : topicFallbackRefs;
+  };
   const items = (raw: unknown[]) =>
     cleanItems(raw.map(pickItem), seen).map((i) =>
-      relabel({ ...i, sourceRefs: keepKnownRefs(i.sourceRefs, known) })
+      relabel({ ...i, sourceRefs: resolveRefs(i.sourceRefs) })
     );
+  const rawPractice = parsed.data.practiceMatching
+    ? [...parsed.data.practice, parsed.data.practiceMatching]
+    : parsed.data.practice;
   const content = {
     key: topicKey,
-    lesson: parsed.data.lesson.map((b) => ({ ...b, sourceRefs: keepKnownRefs(b.sourceRefs, known) })),
-    practice: items(parsed.data.practice),
+    lesson: parsed.data.lesson.map((b) => ({ ...b, sourceRefs: resolveRefs(b.sourceRefs) })),
+    practice: items(rawPractice),
     challenge: items(parsed.data.challenge),
     recovery: items(parsed.data.recovery),
   };

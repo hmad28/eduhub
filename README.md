@@ -4,7 +4,7 @@
 
 EduHub mengembangkan **UjianKu** menjadi platform belajar interaktif berbasis petualangan dengan lapisan kelas ringan. Unggah materi belajar (PDF, DOCX, PPTX) atau pilih topik untuk membuat perjalanan belajar terstruktur dan tervalidasi, selesaikan aktivitas singkat dengan penjelasan instan, kerjakan tantangan akhir yang dinilai di server, lalu dapatkan **Misi Pemulihan (Comeback Mission)** sesuai bukti jawaban nyata.
 
-> **Status Saat Ini (29 Desember 2026):** `H3`, `D6`, `D7`, `Z6`, dan tampilan HP ala aplikasi sudah selesai & di-ACC di `main` (redesign terkunci di [docs/DESAIN_TERKUNCI.md](docs/DESAIN_TERKUNCI.md), mode Inggris `/en` & `/id`, migrasi `0010`–`0012`, login Google, Gemini `3.5-flash-lite`, superadmin `hello@hammad.studio`, dan 101 tes otomatis termasuk integrasi DB uji PGlite aktif). Tugas terbuka di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: `Z7` (Ziyad); `D8` (Dzaki) menunggu `Z7`, dan `H5` (Hammad) menunggu `Z8` & `D8`.
+> **Status Saat Ini (29 Desember 2026):** `H3`, `D6`, `D7`, `Z6`, `Z7` (uji live Gemini `3.5-flash-lite` 10 materi + EN & perbaikan `adv-2`), dan tampilan HP ala aplikasi sudah selesai & di-ACC di `main`. Tugas terbuka di **[docs/TASK_BOARD.md](docs/TASK_BOARD.md)**: **`Z8`** (Ziyad — retensi chat 90 hari, penjadwal, uji beban) dan **`D8`** (Dzaki — screenshot & bahan demo); `H5` (Hammad) menunggu `Z8` & `D8`.
 
 ---
 
@@ -30,9 +30,9 @@ flowchart LR
 
 | Anggota | Tugas Aktif Sekarang | Fokus Kerja |
 |---|---|---|
-| **Hammad (Leader)** | **`H3`** `✅ DISETUJUI HAMMAD` *(siap review `Z7`)* | Redesign, tampilan HP, migrasi `0010`–`0012`, audit keamanan, login Google, Gemini `3.5-flash-lite`, superadmin `hello@hammad.studio`, kebijakan `Z8`, & handoff `Z6` tuntas; menunggu PR `Z7` (`H5` menunggu `Z8` & `D8`). |
-| **Ziyad (Fitur / Backend / AI)** | **`Z7`** `🟡 SIAP DIKERJAKAN` | Uji AI asli Gemini (`gemini-3.5-flash-lite`) dengan 10 materi SD–SMA (termasuk kasus tepi), audit kualitas soal, catat waktu & token, dan rapikan prompt bila perlu. |
-| **Dzaki (Tampilan / UI / UX)** | **`D7`** `✅ DISETUJUI HAMMAD` *(menunggu `Z7` untuk `D8`)* | `D6` & `D7` sudah ACC dan merge ke `main`; `D8` (screenshot & bahan demo) dibuka setelah `Z7` selesai. |
+| **Hammad (Leader)** | **`H3`** `✅ DISETUJUI HAMMAD` *(siap review `Z8` & `D8`)* | Redesign, tampilan HP, migrasi `0010`–`0012`, audit keamanan, login Google, Gemini `3.5-flash-lite`, superadmin `hello@hammad.studio`, `Z6` handoff, & live `Z7` tuntas (`H5` menunggu `Z8` & `D8`). |
+| **Ziyad (Fitur / Backend / AI)** | **`Z8`** `🟡 SIAP DIKERJAKAN` | Retensi chat 90 hari (tahan pesan terlapor aktif), penjadwal `POST /api/internal/jobs/run` saat halaman ditutup, dan uji beban polling chat beberapa kelas bersamaan. |
+| **Dzaki (Tampilan / UI / UX)** | **`D8`** `🟡 SIAP DIKERJAKAN` | Siapkan akun demo dari seed sintetis, ambil screenshot alur demo laptop & HP terbaru, dan perbarui gambar README. |
 
 ---
 

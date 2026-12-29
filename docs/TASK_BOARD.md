@@ -52,8 +52,8 @@ flowchart TD
 | **Tahap 2: Fondasi & Data Demo** | **`H1`** `✅ DISETUJUI HAMMAD` — Migrasi DB `0006–0009`, `lib/authz`, `proxy.ts`, UploadThing (`Q13`) | **`Z2`** `✅ DISETUJUI HAMMAD` — API preferensi, hadiah XP, seed demo & sinkron UploadThing (PR #4 `2033b26`) | **`D2`** `✅ DISETUJUI HAMMAD` — Landing Page EduHub, Shell `/learn`, `/settings` & komponen dasar (PR #3 `638f862`) |
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
 | **Tahap 6: Cek Hasil Redesign** | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll + tampilan HP di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `✅ DISETUJUI HAMMAD` — Tes otomatis backend redesign + integrasi DB uji PGlite (PR #9 `c4ac830`) | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
-| **Tahap 7: Penguatan** *(sekarang)* | *(cek `Z7`)* | **`Z7`** `🔵 SEDANG DIKERJAKAN` — Uji AI asli dengan 10 materi (PR #10) | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
-| **Tahap 8: Siap Demo** | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🔒 TERKUNCI` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🔒 TERKUNCI` — Screenshot & bahan demo |
+| **Tahap 7: Penguatan** | *(Z7 & D7 ACC — siap cek `Z8` & `D8`)* | **`Z7`** `✅ DISETUJUI HAMMAD` — Uji AI asli 10 materi + EN (`gemini-3.5-flash-lite`, perbaikan `adv-2` + `practiceMatching`) | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
+| **Tahap 8: Siap Demo** *(sekarang)* | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🟡 SIAP DIKERJAKAN` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🟡 SIAP DIKERJAKAN` — Screenshot & bahan demo |
 
 ---
 
@@ -226,20 +226,20 @@ flowchart TD
   - [x] Tidak ada perubahan tampilan
   - [x] `tsc`, `lint`, `test` (`101/101`), `build` lulus
 
-### Tugas `Z7` — Uji AI Asli dengan 10 Materi
-- **Status:** `🔵 SEDANG DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z6` dan `H3` selesai; Ziyad menyiapkan runner+10 materi+instrumentasi token 2026-12-29, live run menunggu batas biaya Hammad & `GEMINI_API_KEY_1`) — PR #10*
+### Tugas `Z7` — Uji AI Asli dengan 10 Materi *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(2026-12-29 — prep runner & 10 materi PR #10 `301b775` oleh Ziyad + eksekusi live `gemini-3.5-flash-lite`, audit manual, & perbaikan `adv-2` oleh Hammad; laporan lengkap di [Z7_AI_EVAL_REPORT.md](Z7_AI_EVAL_REPORT.md); membuka kunci `Z8` & `D8`!)*
 - **Branch:** `feat/ziyad-z7-uji-ai`
 - **Tujuan:** Membuktikan petualangan buatan Gemini benar dan layak dipakai, karena selama ini baru diuji dengan AI tiruan.
 - **Langkah kerja konkret:**
-  1. Minta batas biaya ke Hammad sebelum memanggil Gemini.
-  2. Jalankan 10 materi buatan sendiri dari SD, SMP, dan SMA, termasuk materi kosong, materi yang saling bertentangan, dan materi berisi perintah titipan.
-  3. Periksa tiap soal: kunci benar, sesuai materi, sesuai tingkat, dan tidak kembar. Catat apa adanya.
-  4. Rapikan prompt atau pemeriksaan di `lib/ai/**` kalau ada pola salah, lalu ulangi materi yang gagal.
-  5. Catat waktu dan pemakaian token per petualangan.
-- **Bukti setor ke Hammad:** tabel 10 materi dengan hasil, jenis kesalahan, waktu, dan token.
+  1. [x] Batas biaya ditetapkan (`<=600.000` token; realisasi total `250.121` token).
+  2. [x] 10 materi SD–SMA (`M01`–`M10` termasuk kosong, kontradiksi, prompt injection) + 1 materi Inggris (`EN01`) dijalankan live ke `gemini-3.5-flash-lite`.
+  3. [x] Audit manual seluruh soal terbit: ketemu bug 0/40 `matching` lolos (`pairs` opsional di `responseSchema`), istilah luar sumber & kontradiksi di `M09`, opsi ganda di `M04 #3`, awalan `True or False:` & referensi out-of-range di `EN01`.
+  4. [x] Perbaikan `adv-2` (`practiceMatching` wajib di `responseSchema`, aturan kontradiksi & grounding ketat, fallback `topic.sourceRefs`, `answerMatches` bilingual/fleksibel) dan uji ulang `M02`, `M04`, `M09`, `EN01` (`matching` 6/6 lolos, 0 `sourceRefs` kosong).
+  5. [x] Waktu dan token per petualangan dicatat di [Z7_AI_EVAL_REPORT.md](Z7_AI_EVAL_REPORT.md).
+- **Bukti setor ke Hammad:** [Z7_AI_EVAL_REPORT.md](Z7_AI_EVAL_REPORT.md) + verifikasi `typecheck`, `lint`, `test`, `build` lulus.
 
 ### Tugas `Z8` — Masa Simpan Chat, Penjadwal & Uji Beban
-- **Status:** `🔒 TERKUNCI` *(menunggu `Z7` disetujui dan keputusan Hammad di `H3` langkah 6)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `Z7` selesai; kebijakan H3 di `docs/15_DECISIONS_OPEN_QUESTIONS.md`: retensi chat 90 hari kecuali pesan dengan laporan belum selesai, cron eksternal 1–5 menit memanggil `POST /api/internal/jobs/run`)*
 - **Branch:** `feat/ziyad-z8-penguatan`
 - **Langkah kerja konkret:**
   1. Buat penghapusan pesan chat sesuai masa simpan yang diputuskan Hammad. Pesan yang laporannya belum selesai tidak ikut terhapus.
@@ -379,7 +379,7 @@ flowchart TD
   - [x] `tsc`, `lint`, `test` (`73/73`), `build` (`28/28`) lulus
 
 ### Tugas `D8` — Screenshot & Bahan Demo
-- **Status:** `🔒 TERKUNCI` *(menunggu `D7` & `Z7` disetujui)*
+- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `D7` dan `Z7` disetujui)*
 - **Branch:** `feat/dzaki-d8-bahan-demo`
 - **Langkah kerja konkret:**
   1. Siapkan akun demo dari `scripts/seed-eduhub.ts` dengan isi yang wajar dan tanpa data orang asli.

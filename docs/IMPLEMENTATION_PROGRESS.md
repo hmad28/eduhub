@@ -471,3 +471,16 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **File utama:** `tests/z6-db-integration.test.ts` (PGlite in-memory menerapkan migrasi `lib/db/migrations/*.sql`, tanpa akses DB bersama, guard `fetch` = `0` panggilan Gemini), `tests/z6-authz.test.ts`, `tests/z6-classroom-chat.test.ts`, `tests/z6-pipeline.test.ts`, `tests/helpers/neon-pglite.mjs`, `tests/helpers/register.mjs`, `tests/helpers/sql-eval.ts`, dan perbaikan `import type` di `lib/constants.ts`.
 - **Handoff Hammad:** memasang `@electric-sql/pglite@0.6.4` di `devDependencies`, memperbaiki 1 baris `nextResolve` di `tests/helpers/register.mjs` agar aman di Node 24 termasuk symlink/worktree, menghapus file mati `tests/helpers/boot.mjs`, serta membuka kunci `Z7` (`🟡 SIAP DIKERJAKAN`).
 - **Verifikasi (`main`):** `npm run typecheck`, `npm run lint`, `npm test` (`101/101`), dan `npm run build` lulus penuh.
+
+---
+
+## Tugas `Z7` — Uji AI Asli dengan 10 Materi (`✅ DISETUJUI HAMMAD`)
+
+- **Pemilik:** Ziyad (prep runner, 10 materi, telemetri token di PR #10 `301b775`) + Hammad (eksekusi live `gemini-3.5-flash-lite`, audit manual, perbaikan `adv-2`, & uji ulang — 2026-12-29)
+- **Laporan lengkap:** [docs/Z7_AI_EVAL_REPORT.md](Z7_AI_EVAL_REPORT.md)
+- **Hasil utama:** 10 materi wajib (`M01`–`M10`: SD 4–SMA 11, materi kosong `SOURCE_TOO_THIN`, kontradiksi, prompt injection `</sumber>` 100% kebal) + 1 materi Inggris (`EN01`) diuji live (total `250.121` token dari plafon `600.000`).
+- **Perbaikan kode (`adv-2`):**
+  - `lib/ai/adventure-prompts.ts`, `lib/adventure/schema.ts`, `lib/ai/adventure-pipeline.ts`: properti `practiceMatching` wajib di `responseSchema` (meningkatkan kelolosan soal `matching` dari `0/40` menjadi `6/6` pada uji ulang `M02` & `EN01`), aturan kontradiksi & grounding ketat (menghapus istilah luar sumber di `M09`), pelarangan pengecoh ganda (`M04`) & awalan `True or False:` (`EN01`), perluasan `answerMatches` bilingual/fleksibel, dan fallback `topic.sourceRefs` saat segmen out-of-range.
+  - `tests/z7-live-runner.ts` & `tests/z7-materials.ts`: throttle RPM (`--delay-ms`, backoff `429`/`503`) dan dukungan materi Inggris (`--include-en`, `EN01`).
+  - `tests/z7-eval.test.ts`: tambahan unit test `answerMatches` bilingual/matching dan regresi `buildTopicContent` (`practiceMatching` + fallback `sourceRefs`).
+- **Membuka kunci:** `Z8` (Ziyad) dan `D8` (Dzaki) -> `🟡 SIAP DIKERJAKAN`.
