@@ -484,3 +484,13 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
   - `tests/z7-live-runner.ts` & `tests/z7-materials.ts`: throttle RPM (`--delay-ms`, backoff `429`/`503`) dan dukungan materi Inggris (`--include-en`, `EN01`).
   - `tests/z7-eval.test.ts`: tambahan unit test `answerMatches` bilingual/matching dan regresi `buildTopicContent` (`practiceMatching` + fallback `sourceRefs`).
 - **Membuka kunci:** `Z8` (Ziyad) dan `D8` (Dzaki) -> `🟡 SIAP DIKERJAKAN`.
+
+---
+
+## Tugas `D8` — Screenshot & Bahan Demo (`✅ DISETUJUI HAMMAD`)
+
+- **Pemilik:** Dzaki (PR #12 merge `feed8c4` — 2026-12-29)
+- **File berubah:** `24` file `docs/demo/*.webp` (`1,23 MB` total, `12` layar × laptop `1440×900` & HP `390×844` tampilan terbaru) + bagian *Preview Tampilan & Alur Demo* di `README.md` (`+25` baris atas izin Hammad).
+- **Verifikasi:** seluruh `24/24` tautan gambar di `README.md` valid (`0` hilang, `0` yatim), `0` kebocoran password/data pribadi, cek visual sampel bebas skeleton/loading dan menampilkan denominator nyata guru & Misi Pemulihan.
+- **Catatan opsional untuk `H5`:** menyetel `grade: 8` pada akun seed Nara dan menambahkan contoh pesan chat demo bila diperlukan saat gladi bersih.
+- **Status jalur frontend:** seluruh tugas Dzaki (`D1`–`D8`) selesai; `H5` kini hanya menunggu **`Z8`**.

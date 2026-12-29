@@ -53,7 +53,7 @@ flowchart TD
 | **Tahap 3–5: Petualangan, Main, Kelas & Guru** | **`H2`** `✅ DISETUJUI HAMMAD`; `H4` digabung ke `H3` | **`Z3`**, **`Z4`**, **`Z5`** `🔁 DIGANTI REDESIGN` | **`D3`**, **`D4`**, **`D5`** `🔁 DIGANTI REDESIGN` |
 | **Tahap 6: Cek Hasil Redesign** | **`H3`** `✅ DISETUJUI HAMMAD` — Redesign + i18n + ujian + loading/scroll + tampilan HP di `main`, migrasi `0010`–`0012` aktif, Gemini `3.5-flash-lite` & login Google live, superadmin `hello@hammad.studio` aktif, audit keamanan lulus | **`Z6`** `✅ DISETUJUI HAMMAD` — Tes otomatis backend redesign + integrasi DB uji PGlite (PR #9 `c4ac830`) | **`D6`** `✅ DISETUJUI HAMMAD` — Cocokkan aplikasi dengan desain terkunci (PR #7 `385d091`) |
 | **Tahap 7: Penguatan** | *(Z7 & D7 ACC — siap cek `Z8` & `D8`)* | **`Z7`** `✅ DISETUJUI HAMMAD` — Uji AI asli 10 materi + EN (`gemini-3.5-flash-lite`, perbaikan `adv-2` + `practiceMatching`) | **`D7`** `✅ DISETUJUI HAMMAD` — Aksesibilitas & gerak (PR #8 `910cb27`) |
-| **Tahap 8: Siap Demo** *(sekarang)* | **`H5`** `🔒 TERKUNCI` — Gerbang rilis & latihan demo | **`Z8`** `🟡 SIAP DIKERJAKAN` — Masa simpan chat, penjadwal & uji beban | **`D8`** `🟡 SIAP DIKERJAKAN` — Screenshot & bahan demo |
+| **Tahap 8: Siap Demo** *(sekarang)* | **`H5`** `🔒 TERKUNCI` *(menunggu `Z8`)* — Gerbang rilis & latihan demo | **`Z8`** `🟡 SIAP DIKERJAKAN` — Masa simpan chat, penjadwal & uji beban | **`D8`** `✅ DISETUJUI HAMMAD` — Screenshot & bahan demo (PR #12 `feed8c4`) |
 
 ---
 
@@ -378,14 +378,14 @@ flowchart TD
   - [x] Kontras `.eh-disc-done` diputuskan Hammad (Pilihan A: ikon `#24243A` di atas `#3CCB82`)
   - [x] `tsc`, `lint`, `test` (`73/73`), `build` (`28/28`) lulus
 
-### Tugas `D8` — Screenshot & Bahan Demo
-- **Status:** `🟡 SIAP DIKERJAKAN` *(dibuka Hammad 2026-12-29 setelah `D7` dan `Z7` disetujui)*
+### Tugas `D8` — Screenshot & Bahan Demo *(Selesai)*
+- **Status:** `✅ DISETUJUI HAMMAD` *(PR #12 merge `feed8c4` — 2026-12-29; seluruh tugas Dzaki `D1`–`D8` tuntas!)*
 - **Branch:** `feat/dzaki-d8-bahan-demo`
 - **Langkah kerja konkret:**
-  1. Siapkan akun demo dari `scripts/seed-eduhub.ts` dengan isi yang wajar dan tanpa data orang asli.
-  2. Ambil screenshot dari aplikasi asli untuk alur demo di `docs/13_ROADMAP_COMPETITION.md`, versi laptop dan HP.
-  3. Perbarui gambar di README supaya sesuai tampilan sekarang.
-- **Bukti setor ke Hammad:** folder screenshot dan urutan demo yang sudah dicoba dari awal sampai akhir.
+  1. [x] Akun demo sintetis (`scripts/seed-eduhub.ts`) aktif di `https://eduhub.hammad.studio` tanpa data orang asli.
+  2. [x] 24 screenshot asli (`12` layar × laptop `1440×900` & HP `390×844` tampilan terbaru) tersimpan di `docs/demo/*.webp` (`1,23 MB`).
+  3. [x] `README.md` diperbarui dengan tabel *Preview Tampilan & Alur Demo* serta panduan alur demo 7 langkah (`24/24` tautan valid, `0` kebocoran password/data pribadi).
+- **Bukti setor ke Hammad:** `docs/demo/*.webp` (`24` file) + `README.md` terverifikasi `typecheck`, `lint`, `test` (`112/112`), `build`.
 
 ---
 
