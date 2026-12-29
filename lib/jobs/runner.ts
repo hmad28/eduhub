@@ -112,7 +112,7 @@ async function persistAdventure(job: JobRow, data: JobIntermediate): Promise<boo
       .from(generationJobs)
       .where(eq(generationJobs.id, job.id))
       .for("update");
-    if (locked.leaseToken !== job.leaseToken || !ACTIVE_STATES.includes(locked.state as GenerationJobState)) {
+    if (!locked || locked.leaseToken !== job.leaseToken || !ACTIVE_STATES.includes(locked.state as GenerationJobState)) {
       return false;
     }
     const [adventure] = await tx
@@ -275,27 +275,26 @@ async function runStage(job: JobRow, generate: AiGenerator): Promise<Outcome> {
 
 const BACKOFF_SEC = [4, 15, 45, 90];
 
-/** Memajukan satu job sebanyak satu tahap. `jobId` null berarti ambil yang paling lama menunggu. */
-export async function advanceJob(
+async function advanceJobDetailed(
   jobId: string | null,
   generate: AiGenerator = getAiGenerator()
-): Promise<Outcome> {
+): Promise<{ claimed: boolean; outcome: Outcome }> {
   const config = getJobRunnerConfig();
   const job = await claimJob(jobId, config.leaseDurationSec);
-  if (!job) return "skipped";
+  if (!job) return { claimed: false, outcome: "skipped" };
   if (job.attempts > config.maxAttempts) {
     await commit(job, { state: "failed", errorCode: job.errorCode ?? "TIMEOUT" });
-    return "failed";
+    return { claimed: true, outcome: "failed" };
   }
   try {
-    return await runStage(job, generate);
+    return { claimed: true, outcome: await runStage(job, generate) };
   } catch (error) {
     const code = error instanceof ContentError ? error.code : "PROVIDER_UNAVAILABLE";
     console.error(`Generation job ${job.id} stage ${job.stage}:`, code, (error as Error).message);
     const final = code === "SOURCE_TOO_THIN" || job.attempts >= config.maxAttempts;
     if (final) {
       await commit(job, { state: "failed", errorCode: code });
-      return "failed";
+      return { claimed: true, outcome: "failed" };
     }
     // Soal yang gagal diperiksa dibuat ulang; memeriksa isi yang sama lagi tidak akan membantu.
     const restart = job.stage === "verify" && code === "INVALID_OUTPUT";
@@ -306,11 +305,22 @@ export async function advanceJob(
       nextRunAt: new Date(Date.now() + wait * 1000),
       ...(restart ? { stage: "content", state: "running", intermediate: { ...data, contents: [] } } : {}),
     });
-    return "skipped";
+    return { claimed: true, outcome: "skipped" };
   }
 }
 
-export async function runJobBatch(batchSize: number): Promise<JobRunnerBatchSummaryDTO> {
+/** Memajukan satu job sebanyak satu tahap. `jobId` null berarti ambil yang paling lama menunggu. */
+export async function advanceJob(
+  jobId: string | null,
+  generate: AiGenerator = getAiGenerator()
+): Promise<Outcome> {
+  return (await advanceJobDetailed(jobId, generate)).outcome;
+}
+
+export async function runJobBatch(
+  batchSize: number,
+  generate: AiGenerator = getAiGenerator()
+): Promise<JobRunnerBatchSummaryDTO> {
   const summary: JobRunnerBatchSummaryDTO = {
     claimed: 0,
     advanced: 0,
@@ -320,10 +330,13 @@ export async function runJobBatch(batchSize: number): Promise<JobRunnerBatchSumm
     skipped: 0,
   };
   for (let i = 0; i < batchSize; i++) {
-    const outcome = await advanceJob(null);
-    summary[outcome] += 1;
-    if (outcome === "skipped") break;
+    const { claimed, outcome } = await advanceJobDetailed(null, generate);
+    if (!claimed) {
+      summary.skipped += 1;
+      break;
+    }
     summary.claimed += 1;
+    summary[outcome] += 1;
   }
   return summary;
 }

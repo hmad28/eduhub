@@ -212,3 +212,79 @@ export async function setMemberMuted(userId: string, classroomId: string, member
   if (!updated.length) throw new ServiceError(404, "NOT_FOUND", "Murid tidak ditemukan.");
   await audit(userId, muted ? "chat.mute" : "chat.unmute", "user", memberId, classroomId);
 }
+
+export const CHAT_RETENTION_DAYS = 90;
+export const DEFAULT_RETENTION_BATCH_SIZE = 500;
+
+export interface ChatRetentionSummary {
+  retentionDays: number;
+  cutoffIso: string;
+  scanned: number;
+  deleted: number;
+  retainedOpenReports: number;
+}
+
+/**
+ * Menghapus pesan chat kelas yang melewati masa simpan (bawaan 90 hari) secara bertahap dan idempoten.
+ * Pesan dengan laporan belum selesai (resolved_at IS NULL) selalu ditahan sebagai bukti moderasi.
+ * Laporan yang sudah selesai ikut terhapus lewat ON DELETE CASCADE pada class_message_reports.
+ */
+export async function purgeExpiredMessages(options: {
+  now?: Date;
+  retentionDays?: number;
+  batchSize?: number;
+} = {}): Promise<ChatRetentionSummary> {
+  const rawDays = options.retentionDays;
+  const retentionDays =
+    typeof rawDays === "number" && Number.isFinite(rawDays)
+      ? Math.max(1, Math.min(Math.trunc(rawDays), 3650))
+      : CHAT_RETENTION_DAYS;
+  const rawBatch = options.batchSize;
+  const batchSize =
+    typeof rawBatch === "number" && Number.isFinite(rawBatch)
+      ? Math.max(1, Math.min(Math.trunc(rawBatch), 5000))
+      : DEFAULT_RETENTION_BATCH_SIZE;
+  const now = options.now instanceof Date && Number.isFinite(options.now.getTime()) ? options.now : new Date();
+  const cutoffIso = new Date(now.getTime() - retentionDays * 86_400_000).toISOString();
+
+  const heldResult = await db.execute<{ n: number }>(sql`
+    select count(*)::int as n
+    from class_messages m
+    where m.created_at < ${cutoffIso}::timestamptz
+      and exists (
+        select 1
+        from class_message_reports r
+        where r.message_id = m.id
+          and r.resolved_at is null
+      )
+  `);
+  const retainedOpenReports = Number(heldResult.rows[0]?.n ?? 0);
+
+  const deletedResult = await db.execute<{ id: string }>(sql`
+    with candidates as (
+      select m.id
+      from class_messages m
+      where m.created_at < ${cutoffIso}::timestamptz
+        and not exists (
+          select 1
+          from class_message_reports r
+          where r.message_id = m.id
+            and r.resolved_at is null
+        )
+      order by m.created_at asc, m.id asc
+      limit ${batchSize}
+    )
+    delete from class_messages
+    where id in (select id from candidates)
+    returning id
+  `);
+  const deleted = deletedResult.rows.length;
+
+  return {
+    retentionDays,
+    cutoffIso,
+    scanned: deleted + retainedOpenReports,
+    deleted,
+    retainedOpenReports,
+  };
+}
