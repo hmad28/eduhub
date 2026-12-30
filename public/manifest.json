@@ -1,12 +1,12 @@
 {
   "name": "EduHub",
   "short_name": "EduHub",
-  "description": "Setiap pelajaran adalah petualangan baru.",
+  "description": "Buka bukunya, masuk ke dunianya.",
   "id": "/",
   "start_url": "/learn",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#3A1794",
+  "theme_color": "#3A1794",
   "icons": [
     {
       "src": "/icons/icon-192.png",

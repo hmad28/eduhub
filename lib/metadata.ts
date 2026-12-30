@@ -1,13 +1,13 @@
 // lib/metadata.ts
 import { Metadata } from "next";
-import { SITE_URL } from "./site";
+import { getLocale } from "./i18n/server";
+import { shareImage, SITE_URL } from "./site";
 
 const siteConfig = {
   name: "EduHub",
   description:
     "Platform belajar interaktif bertahap untuk siswa SD, SMP, dan SMA di berbagai mata pelajaran, lengkap dengan latihan ujian.",
   url: SITE_URL,
-  ogImage: `${SITE_URL}/og.png`,
   creator: "EduHub Team",
   keywords: [
     "EduHub",
@@ -23,20 +23,20 @@ const siteConfig = {
   ],
 };
 
-export function constructMetadata({
+export async function constructMetadata({
   title = siteConfig.name,
   description = siteConfig.description,
-  image = siteConfig.ogImage,
   noIndex = false,
   path = "/",
 }: {
   title?: string;
   description?: string;
-  image?: string;
   noIndex?: boolean;
   /** Alamat halaman ini, misalnya "/privacy". */
   path?: string;
-} = {}): Metadata {
+} = {}): Promise<Metadata> {
+  const locale = await getLocale();
+  const image = shareImage(locale);
   return {
     title: title === siteConfig.name ? title : `${title} | ${siteConfig.name}`,
     description,
@@ -45,19 +45,12 @@ export function constructMetadata({
     creator: siteConfig.creator,
     openGraph: {
       type: "website",
-      locale: "id_ID",
+      locale: locale === "en" ? "en_US" : "id_ID",
       url: `${siteConfig.url}${path}`,
       title,
       description,
       siteName: siteConfig.name,
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",

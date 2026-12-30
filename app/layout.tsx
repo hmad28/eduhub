@@ -5,7 +5,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TrafficBeacon } from "@/components/eduhub/TrafficBeacon";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { getLocale, getT } from "@/lib/i18n/server";
-import { SITE_URL } from "@/lib/site";
+import { shareImage, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -37,13 +37,14 @@ const nunito = Nunito({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getT();
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const image = shareImage(locale);
   return {
   metadataBase: new URL(SITE_URL),
   manifest: "/manifest.json",
   appleWebApp: { capable: true, title: "EduHub", statusBarStyle: "default" },
-  openGraph: { type: "website", siteName: "EduHub", images: [{ url: "/og.png", width: 1200, height: 630, alt: "EduHub" }] },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  openGraph: { type: "website", siteName: "EduHub", locale: locale === "en" ? "en_US" : "id_ID", images: [image] },
+  twitter: { card: "summary_large_image", images: [image] },
   title: t("EduHub: petualangan belajar untuk SD, SMP, dan SMA"),
   description: t(
     "Pelajaran singkat, latihan dengan penjelasan, dan ujian untuk siswa SD, SMP, dan SMA. Bisa dari catatanmu sendiri."
@@ -66,7 +67,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // Papan ketik Android ikut mengecilkan layar, jadi kolom chat dan tombol bawah tidak tertutup.
   interactiveWidget: "resizes-content",
-  themeColor: "#FFFFFF",
+  themeColor: "#3A1794",
 };
 
 export default async function RootLayout({

@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("EduHub: ubah catatanmu jadi petualangan belajar"),
     description: t(
-      "Unggah materi atau pilih topik pelajaran SD, SMP, dan SMA. EduHub menyusunnya jadi pelajaran singkat, latihan dengan penjelasan, dan tantangan akhir."
+      "Catatanmu jadi pulau berisi pelajaran singkat dan latihan dengan penjelasan. Untuk SD, SMP, dan SMA."
     ),
   };
 }

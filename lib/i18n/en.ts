@@ -82,8 +82,8 @@ export const en: Dictionary = {
   "Pelajaran singkat, latihan dengan penjelasan, dan ujian untuk siswa SD, SMP, dan SMA. Bisa dari catatanmu sendiri.":
     "Short lessons, practice with explanations, and exams for grades 1 to 12. You can use your own notes.",
   "EduHub: ubah catatanmu jadi petualangan belajar": "EduHub: turn your notes into a learning adventure",
-  "Unggah materi atau pilih topik pelajaran SD, SMP, dan SMA. EduHub menyusunnya jadi pelajaran singkat, latihan dengan penjelasan, dan tantangan akhir.":
-    "Upload your material or pick a topic for grades 1 to 12. EduHub turns it into short lessons, practice with explanations, and a final challenge.",
+  "Catatanmu jadi pulau berisi pelajaran singkat dan latihan dengan penjelasan. Untuk SD, SMP, dan SMA.":
+    "Your notes become an island of short lessons and practice with explanations. For grades 1 to 12.",
   "Masuk ke EduHub untuk melanjutkan petualangan belajar dan latihan ujian": "Log in to EduHub to continue your learning adventures and exam practice",
   "Buat akun EduHub untuk menyimpan petualangan dan hasil latihanmu": "Create an EduHub account to save your adventures and practice results",
   "Belajar": "Learning",
