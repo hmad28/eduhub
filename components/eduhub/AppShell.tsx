@@ -155,7 +155,8 @@ function BookShell({ children, isTeacher, isSuperadmin }: ShellProps) {
             ) : pathname.startsWith("/exam") || pathname.startsWith("/learn/subjects/") ? null : (
               <div className="flex flex-none items-center gap-1.5 max-[389px]:gap-1">
                 <EnergyPill className="max-[389px]:!gap-1 max-[389px]:!pl-1.5 max-[389px]:!pr-2.5" />
-                <Link href="/learn/leaderboard" aria-label={t("XP dan hari belajarmu, buka peringkat")} className="flex min-h-11 flex-none items-center rounded-full">
+                <Link href="/learn/leaderboard" className="relative flex min-h-11 flex-none items-center rounded-full">
+                  <span className="sr-only">{t("XP dan hari belajarmu, buka peringkat")}</span>
                   <RewardPills short className="!gap-1.5 [&>span]:!h-9 [&>span]:!min-h-9 [&>span]:gap-1 [&>span]:px-2.5" />
                 </Link>
               </div>

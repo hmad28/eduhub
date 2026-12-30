@@ -398,17 +398,17 @@ function Journey({ name, profile }: { name: string; profile: LearnerProfileDTO }
             {profile.grade ? t("Kelas {grade} {educationLevel}", { grade: profile.grade, educationLevel: profile.educationLevel }) : t("Kelas belum dipilih")}
             {joined ? `, ${joined}` : ""}
           </p>
-          <dl className="flex gap-3">
+          <ul className="flex gap-3">
             {stats.map((item) => (
-              <div key={item.label} data-board="1" className="k-card flex min-w-0 flex-1 flex-col items-center gap-0.5 px-2 py-3.5 text-center md:flex-none md:flex-row md:gap-2.5 md:px-[22px] md:text-left">
+              <li key={item.label} data-board="1" className="k-card flex min-w-0 flex-1 flex-col items-center gap-0.5 px-2 py-3.5 text-center md:flex-none md:flex-row md:gap-2.5 md:px-[22px] md:text-left">
                 <Cut name={item.art} width={item.width} />
                 <div className="flex min-w-0 flex-col-reverse">
-                  <dt className="text-[15px] font-black leading-tight">{item.label}</dt>
-                  <dd className="eh-title flex min-h-[34px] items-center text-[30px] !leading-none max-md:justify-center md:text-[36px]">{item.value ?? <Sk className="h-6 w-10" />}</dd>
+                  <span className="text-[15px] font-black leading-tight">{item.label}</span>
+                  <span className="eh-title flex min-h-[34px] items-center text-[30px] !leading-none max-md:justify-center md:text-[36px]">{item.value ?? <Sk className="h-6 w-10" />}</span>
                 </div>
-              </div>
+              </li>
             ))}
-          </dl>
+          </ul>
           <div className="mt-6 flex flex-wrap gap-3.5">
             <Link href="/settings?tab=ujian" className="eh-btn eh-btn-gold">
               {t("Riwayat ujian")}

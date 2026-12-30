@@ -604,3 +604,17 @@ Jaraknya ditiru di proxy database lokal, belum diukur di produksi. Gemini asli t
 ### Keterbatasan
 - Belum dites di HP asli.
 - Pembuatan soal dan petualangan oleh AI tidak dijalankan. Layar tunggu, ujian, dan hasil ujian dicek dengan data contoh.
+
+---
+
+## README, meta, dan aksesibilitas untuk pengumpulan lomba
+
+- **Tanggal:** 2026-12-30
+- **Diminta oleh:** Hammad (Leader)
+- **Status:** `✅ DISETUJUI HAMMAD` (2026-12-30).
+- **README** ditulis ulang untuk juri. Aturan kerja tim tetap di `docs/TEAM_WORKFLOW.md` dan `docs/TASK_BOARD.md`.
+- **Gambar** di `docs/demo` diganti dengan tampilan buku pop-up, memakai data contoh.
+- **Meta:** gambar pratinjau link baru per bahasa (`public/og-id.jpg`, `public/og-en.jpg`) dan warna tema ungu.
+- **Aksesibilitas:** label tombol bahasa dan pil XP, serta susunan ringkasan di profil dan superadmin. Tampilannya tidak berubah.
+- **Verifikasi:** typecheck, lint, build, dan 126 tes lulus. 21 halaman dibuka di Chromium 159, Firefox 155, dan WebKit 26.6 pada 1440 dan 390 px tanpa gulir ke samping. axe-core (WCAG 2.1 A dan AA): 42 layar, 0 pelanggaran.
+- **Belum dites:** HP fisik.

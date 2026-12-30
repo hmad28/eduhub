@@ -88,20 +88,18 @@ function Delta({ now, before, range }: { now: number; before: number | null; ran
 
 function Kpi({ label, value, spark, color, children }: { label: string; value: number; spark?: number[]; color?: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 justify-between gap-3 rounded-[22px] bg-white shadow-[0_5px_0_rgb(94_52_8/.16),0_16px_24px_-14px_rgb(94_52_8/.45)] px-4 py-3 xl:max-2xl:px-3.5">
+    <li className="flex min-w-0 justify-between gap-3 rounded-[22px] bg-white shadow-[0_5px_0_rgb(94_52_8/.16),0_16px_24px_-14px_rgb(94_52_8/.45)] px-4 py-3 xl:max-2xl:px-3.5">
       <div className="min-w-0">
-        <dt className="text-[15px] font-extrabold leading-tight text-[#4B3F6B]">{label}</dt>
-        <dd>
-          <span className="eh-title mt-1 block text-[30px] !leading-none tabular-nums">{number(value)}</span>
-          <span className="mt-1 block text-[15px] leading-tight text-[#5B4A80]">{children}</span>
-        </dd>
+        <span className="block text-[15px] font-extrabold leading-tight text-[#4B3F6B]">{label}</span>
+        <span className="eh-title mt-1 block text-[30px] !leading-none tabular-nums">{number(value)}</span>
+        <span className="mt-1 block text-[15px] leading-tight text-[#5B4A80]">{children}</span>
       </div>
       {spark ? (
         <span className="hidden w-[34%] max-w-[90px] flex-none self-end pb-1 2xl:block">
           <Sparkline values={spark} color={color ?? "#5B2BE0"} />
         </span>
       ) : null}
-    </div>
+    </li>
   );
 }
 
@@ -209,7 +207,7 @@ function Summary({ data }: { data: AdminOverviewDTO }) {
           <ArrowRight aria-hidden="true" className="h-5 w-5 flex-none" strokeWidth={3} />
         </Link>
       ) : null}
-      <dl className="grid flex-none grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <ul className="grid flex-none grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label={t("Kunjungan")} value={sumOf(data.days, SERIES.visitors)} spark={trackedDays(data).map((day) => day.visitors)} color="#0E8FD0">
           <Delta now={sumOf(data.days, SERIES.visitors)} before={previous.visitors} range={range} />
         </Kpi>
@@ -228,7 +226,7 @@ function Summary({ data }: { data: AdminOverviewDTO }) {
         <Kpi label={t("Total akun")} value={data.totalUsers}>
           {t("{count} aktif hari ini", { count: number(people.activeToday) })}
         </Kpi>
-      </dl>
+      </ul>
       <div className={cn(GRID, "lg:grid-rows-[minmax(230px,1fr)_minmax(262px,1fr)]")}>
         <ChartCard data={data} id="visitors" className="lg:col-span-6" />
         <ChartCard data={data} id="signups" compact className="lg:col-span-3" />

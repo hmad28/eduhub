@@ -40,7 +40,7 @@ export function LanguageSwitch({
             key={item.value}
             type="button"
             lang={item.value}
-            aria-label={item.name}
+            aria-label={full ? undefined : `${item.short}, ${item.name}`}
             aria-pressed={on}
             onClick={() => {
               if (!on) void chooseLanguage(item.value, signedIn);
