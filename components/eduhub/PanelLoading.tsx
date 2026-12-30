@@ -4,7 +4,9 @@ import { useLayoutEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/LocaleProvider";
-import { Cloud, Sk, Waiting } from "./ui";
+import { Board, GhostIsle, PAGE, PageHead } from "@/components/kertas/kit";
+import { Cut } from "@/components/kertas/parts";
+import { Sk, Waiting } from "./ui";
 
 /*
  * Bentuk halaman selama isinya diambil. Yang diganti cuma panel utama: menu, header, dan tab bawah
@@ -14,38 +16,36 @@ import { Cloud, Sk, Waiting } from "./ui";
 
 const times = (count: number, draw: (index: number) => ReactNode) => Array.from({ length: count }, (_, index) => draw(index));
 
-// Di HP judulnya sudah ada di bilah atas.
-const H1 = "eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only";
-
 export function ShelfSkeleton() {
   return (
-    <div className="grid grid-cols-2 items-start gap-y-10 overflow-x-clip pt-3.5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]">
-      {times(4, (index) => (
-        <div key={index} className={cn("relative flex flex-col items-center px-2", index > 1 && "max-sm:hidden")}>
-          <span aria-hidden="true" className="eh-shelf" />
-          <span className="flex h-[208px] items-end">
-            <Sk className="h-[192px] w-[146px] !rounded-[7px_16px_16px_7px]" />
-          </span>
-          <Sk className="mt-10 h-5 w-32" />
-          <Sk className="mt-2.5 h-4 w-24" />
+    <div className="eh-on-color grid grid-cols-2 items-start gap-y-9 pt-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+      {times(5, (index) => (
+        <div key={index} className={index > 1 ? "max-sm:hidden" : undefined}>
+          <Sk className="mx-auto aspect-[330/435] w-[min(172px,88%)] !rounded-[14px_24px_24px_14px]" />
+          <span aria-hidden="true" className="k-plank" />
+          <Sk className="mx-auto mt-4 h-5 w-32 max-w-[80%]" />
+          <Sk className="mx-auto mt-2.5 h-6 w-24 !rounded-full" />
         </div>
       ))}
     </div>
   );
 }
 
-export function CardsSkeleton({ count = 4, className }: { count?: number; className?: string }) {
+export function CardsSkeleton({ count = 2 }: { count?: number }) {
   return (
-    <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", className)}>
+    <div className="grid grid-cols-1 gap-[26px] lg:grid-cols-2">
       {times(count, (index) => (
-        <div key={index} className="flex items-center gap-4 rounded-3xl border-[2.5px] border-[#ECEDF5] p-4">
-          <Sk className="h-[70px] w-[104px] flex-none !rounded-2xl" />
-          <span className="flex-1">
-            <Sk className="h-5 w-4/5" />
-            <Sk className="mt-2.5 h-4 w-3/5" />
-            <Sk className="mt-3 h-2.5 !rounded-full" />
-          </span>
-        </div>
+        <Board key={index}>
+          <div className="flex items-center gap-5">
+            <Sk className="h-[88px] w-[110px] flex-none !rounded-[50%] md:h-[110px] md:w-[150px]" />
+            <span className="flex-1">
+              <Sk className="h-6 w-4/5" />
+              <Sk className="mt-2.5 h-4 w-3/5" />
+              <Sk className="mt-3 h-3.5 !rounded-full" />
+            </span>
+          </div>
+          <Sk className="mt-[18px] h-[54px] !rounded-full" />
+        </Board>
       ))}
     </div>
   );
@@ -68,13 +68,14 @@ export function RowsSkeleton({ count = 4 }: { count?: number }) {
 
 export function PodiumSkeleton() {
   return (
-    <div className="eh-on-color mx-auto flex w-full max-w-[700px] items-start gap-[clamp(4px,2vw,22px)]">
-      {["pt-11", "", "pt-[74px]"].map((push) => (
+    <div className="eh-on-color mx-auto mt-2 flex w-full max-w-[900px] items-start justify-center gap-2 md:gap-[26px]">
+      {["mt-9 md:mt-[70px]", "", "mt-14 md:mt-[112px]"].map((push) => (
         <div key={push} className={cn("flex min-w-0 flex-1 flex-col items-center", push)}>
-          <Sk className="h-[clamp(52px,7.4vw,76px)] w-[clamp(52px,7.4vw,76px)] !rounded-full" />
-          <Sk className="mt-2 h-[clamp(56px,10vw,104px)] w-full max-w-[200px] !rounded-[50%]" />
-          <Sk className="mt-4 h-5 w-20 max-w-full" />
-          <Sk className="mt-2 h-4 w-14" />
+          <Sk className="aspect-square w-1/2 !rounded-full" />
+          <div className="mt-2 w-full">
+            <GhostIsle />
+          </div>
+          <Sk className="mt-3 h-6 w-20 max-w-full" />
         </div>
       ))}
     </div>
@@ -84,17 +85,15 @@ export function PodiumSkeleton() {
 export function TasksSkeleton() {
   return (
     <div>
-      <Sk className="mb-6 h-7 w-44" />
-      <div className="flex flex-col gap-[26px]">
+      <Sk className="mb-7 h-9 w-64 max-w-full" />
+      <div className="grid gap-[26px] sm:grid-cols-2 xl:grid-cols-3">
         {times(3, (index) => (
-          <div key={index} className="flex items-center gap-[18px]">
-            <Sk className="h-14 w-16 flex-none !rounded-[50%]" />
-            <span className="flex-1">
-              <Sk className="h-5 w-3/5" />
-              <Sk className="mt-2.5 h-4 w-2/5" />
-            </span>
-            <Sk className="h-11 w-24 flex-none !rounded-2xl max-sm:hidden" />
-          </div>
+          <Board key={index} className={cn("!pt-[34px]", index && "max-sm:hidden")}>
+            <Sk className="h-7 w-4/5" />
+            <Sk className="mt-12 h-4 w-2/5" />
+            <Sk className="mt-3 h-3.5 !rounded-full" />
+            <Sk className="mt-[18px] h-[54px] !rounded-full" />
+          </Board>
         ))}
       </div>
     </div>
@@ -103,12 +102,17 @@ export function TasksSkeleton() {
 
 export function ClassesSkeleton() {
   return (
-    <div className="flex flex-col gap-[26px]">
-      <div>
-        <Sk className="h-8 w-36" />
-        <Sk className="mt-5 h-[84px] w-[260px] max-w-full !rounded-[20px]" />
+    <div className="eh-on-color flex flex-col gap-[30px]">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex-1">
+          <Sk className="h-[72px] w-72 max-w-full" />
+          <Sk className="mt-4 h-5 w-60 max-w-full" />
+          <Sk className="mt-6 h-[54px] w-72 max-w-full !rounded-full" />
+        </div>
+        <div className="mx-auto w-[min(330px,84vw)] lg:w-[min(470px,38vw)]">
+          <GhostIsle />
+        </div>
       </div>
-      <Sk className="h-[76px] !rounded-3xl" />
       <TasksSkeleton />
     </div>
   );
@@ -145,7 +149,7 @@ export function SettingRowsSkeleton() {
   return (
     <div>
       {times(4, (index) => (
-        <div key={index} className="flex items-center justify-between gap-5 border-b-2 border-[#ECEDF5] py-[21px]">
+        <div key={index} className="flex items-center justify-between gap-5 border-t-[3px] border-[#EFE8D6] py-[18px]">
           <span className="flex-1">
             <Sk className="h-5 w-32" />
             <Sk className="mt-2 h-4 w-52 max-w-full" />
@@ -159,7 +163,7 @@ export function SettingRowsSkeleton() {
 
 /** Setinggi sisa layar di laptop, sama seperti panel superadmin yang asli. */
 export function StatsSkeleton() {
-  const card = "rounded-[18px] border-[1.5px] border-[#DADBEA] bg-white p-4";
+  const card = "rounded-[22px] bg-white p-4 shadow-[0_5px_0_rgb(94_52_8/.16)]";
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -186,16 +190,16 @@ export function StatsSkeleton() {
 function AdminSkeleton() {
   return (
     <div className="md:flex">
-      <div className="hidden h-dvh w-[232px] flex-none border-r-[1.5px] border-[#DADBEA] bg-white px-4 pt-5 md:block">
-        <Sk className="ml-3 h-9 w-28" />
+      <div className="k-side sticky top-0 hidden h-dvh !w-[236px] pt-[22px] md:block">
+        <span className="ml-5 block h-11 w-[132px] rounded-full bg-white" />
         {times(5, (index) => (
-          <Sk key={index} className={cn("h-[46px] !rounded-2xl", index ? "mt-2.5" : "mt-7")} />
+          <span key={index} className={cn("ml-5 block h-[52px] rounded-l-[17px]", index ? "mt-1.5 bg-white/10" : "mt-5 bg-[#FFF3DC]")} />
         ))}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3 bg-[#F7F7FC] px-5 py-4 md:h-dvh md:px-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 bg-[#FFF3DC] px-5 py-4 md:h-dvh md:px-6">
         <div className="flex items-center justify-between gap-4">
           <Sk className="h-8 w-36 max-md:hidden" />
-          <Sk className="h-12 w-64 !rounded-[14px] max-md:w-full" />
+          <Sk className="h-12 w-64 !rounded-full max-md:w-full" />
         </div>
         <StatsSkeleton />
       </div>
@@ -205,25 +209,24 @@ function AdminSkeleton() {
 
 export function MapSkeleton() {
   return (
-    <div className="xl:flex">
-      <div className="eh-on-color eh-panel min-w-0 flex-1 bg-[#BFE6FF] px-5 pt-5">
-        <div className="flex justify-between gap-3 max-md:hidden">
-          <Sk className="h-[46px] w-36 !rounded-full" />
-          <Sk className="h-[46px] w-36 !rounded-2xl" />
+    <div className={cn(PAGE, "eh-on-color xl:!grid xl:grid-cols-[minmax(0,1fr)_326px] xl:!gap-x-[34px]")}>
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex justify-between gap-3">
+          <Sk className="h-12 w-36 !rounded-full max-md:hidden" />
+          <Sk className="h-[60px] w-full !rounded-full md:w-44" />
         </div>
-        <Sk className="mt-3.5 h-[104px] !rounded-[22px]" />
-        <div className="mx-auto mt-10 flex max-w-[492px] flex-col gap-10">
-          {["", "ml-auto", ""].map((side, index) => (
-            <div key={index} className={cn("flex w-[72%] flex-col items-center", side)}>
-              <Sk className="h-6 w-40" />
-              <Sk className="mt-3 h-[150px] w-full !rounded-[50%]" />
+        <Sk className="h-[132px] !rounded-[30px]" />
+        <div className="mt-5 flex flex-col gap-24">
+          {["md:ml-[4%]", "md:ml-[42%]", "md:ml-[8%]"].map((side, index) => (
+            <div key={index} className={cn("mx-auto w-[300px] md:mx-0 md:w-[min(400px,55%)]", side)}>
+              <GhostIsle delay={index * 0.35} />
             </div>
           ))}
         </div>
       </div>
-      <div className="flex flex-col gap-[18px] px-5 py-6 xl:w-[330px] xl:flex-none">
-        <Sk className="h-[132px] !rounded-[22px]" />
-        <Sk className="h-[260px] !rounded-[22px]" />
+      <div className="flex flex-col gap-6 max-xl:hidden">
+        <Sk className="h-[220px] !rounded-[30px]" />
+        <Sk className="h-[180px] !rounded-[30px]" />
       </div>
     </div>
   );
@@ -231,48 +234,40 @@ export function MapSkeleton() {
 
 export function ChatSkeleton() {
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b-[2.5px] border-[#ECEDF5] pb-3 pt-1">
-        <Sk className="h-11 w-11 !rounded-full" />
-        <span>
-          <Sk className="h-6 w-48" />
-          <Sk className="mt-2 h-4 w-36" />
-        </span>
+    <div className="eh-on-color flex h-full flex-col">
+      <div className="flex items-center gap-4 pb-3">
+        <Sk className="h-12 w-28 !rounded-full" />
+        <Sk className="h-9 w-56 max-w-[50%]" />
       </div>
       <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden py-4">
         {["w-3/5", "w-2/5", "ml-auto w-1/2", "w-1/2", "ml-auto w-1/3"].map((shape, index) => (
-          <Sk key={index} className={cn("h-14 flex-none !rounded-[20px]", shape)} />
+          <Sk key={index} className={cn("h-16 flex-none !rounded-[22px]", shape)} />
         ))}
       </div>
-      <div className="flex gap-3 border-t-[2.5px] border-[#ECEDF5] pt-3">
-        <Sk className="h-14 flex-1 !rounded-2xl" />
-        <Sk className="h-14 w-14 !rounded-2xl" />
-      </div>
+      <Sk className="h-[84px] flex-none !rounded-[36px]" />
     </div>
   );
 }
 
-/** Halaman satu tugas: kepala dan tombol bawahnya diam, tengahnya menunggu soal atau formulir. */
 export function FocusSkeleton() {
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
-      <div className="mx-auto flex w-full max-w-[980px] items-center gap-4 px-5 pb-2 pt-6">
-        <Sk className="h-11 w-11 flex-none !rounded-[14px]" />
-        <Sk className="h-5 flex-1 !rounded-full" />
-        <Sk className="h-5 w-12 flex-none" />
+    <div className="eh-on-color flex min-h-dvh w-full flex-1 flex-col">
+      <div className="flex items-center gap-3 px-4 pt-4 md:gap-6 md:px-[60px] md:pt-[30px]">
+        <Sk className="h-12 w-24 flex-none !rounded-full" />
+        <Sk className="h-6 flex-1 !rounded-full" />
+        <Sk className="h-12 w-20 flex-none !rounded-full" />
       </div>
-      <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-center gap-6 px-5 pb-9 pt-5">
-        <div className="flex items-end gap-3.5">
-          <Sk className="h-[112px] w-[clamp(84px,22vw,112px)] flex-none !rounded-[40%]" />
-          <Sk className="mb-6 h-[84px] flex-1 !rounded-[22px]" />
+      <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col justify-center gap-[18px] px-[18px] pb-24 pt-6 md:gap-[30px] md:px-10">
+        <div className="flex items-end gap-2 md:gap-[26px]">
+          <div className="w-[104px] flex-none md:w-[210px]">
+            <Cut name="r_jalan" width="100%" className="eh-hop" />
+          </div>
+          <Sk className="h-[130px] flex-1 !rounded-[34px] md:h-[180px]" />
         </div>
-        {times(4, (index) => (
-          <Sk key={index} className="h-[62px] !rounded-[18px]" />
-        ))}
-      </div>
-      <div className="border-t-[2.5px] border-[#DADBEA]">
-        <div className="mx-auto flex max-w-[720px] justify-end px-5 pb-6 pt-4">
-          <Sk className="h-[58px] w-full !rounded-[18px] sm:w-[240px]" />
+        <div className="grid gap-3.5 sm:grid-cols-2 md:gap-5">
+          {times(4, (index) => (
+            <Sk key={index} className="h-[70px] !rounded-[20px] md:h-[98px]" />
+          ))}
         </div>
       </div>
     </div>
@@ -283,7 +278,7 @@ export function ExamListSkeleton() {
   return (
     <div className="flex flex-col">
       {times(6, (index) => (
-        <div key={index} className="flex min-h-[72px] items-center gap-4 border-b-2 border-[#ECEDF5]">
+        <div key={index} className="flex min-h-[72px] items-center gap-4 border-t-[3px] border-[#EFE8D6]">
           <Sk className="h-10 w-10 flex-none !rounded-full" />
           <Sk className={cn("h-5", index % 2 ? "w-3/5" : "w-2/5")} />
         </div>
@@ -294,31 +289,20 @@ export function ExamListSkeleton() {
 
 export function ResultSkeleton() {
   return (
-    <div className="bg-white">
-      <div className="eh-on-color bg-[#6346D9] px-5 pb-[76px] pt-16">
-        <div className="mx-auto flex max-w-[924px] flex-wrap items-center justify-center gap-x-12 gap-y-6 opacity-40">
-          <Sk className="h-[180px] w-[180px] !rounded-full" />
-          <span className="flex flex-col gap-3">
-            <Sk className="h-11 w-72 max-w-full" />
-            <Sk className="h-5 w-56" />
-            <Sk className="mt-2 h-14 w-48 !rounded-[17px]" />
-          </span>
+    <div className="eh-on-color flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
+        <div className="flex items-center gap-6">
+          <Sk className="h-[150px] w-[150px] -rotate-6 !rounded-[30px]" />
+          <Sk className="h-14 w-40 md:w-72" />
+        </div>
+        <div className="w-[min(330px,84vw)] lg:w-[min(430px,34vw)]">
+          <GhostIsle />
         </div>
       </div>
-      <div className="mx-auto max-w-[980px] px-5 pt-14 md:px-7">
-        <Sk className="mb-5 h-8 w-44" />
+      <Sk className="h-[100px] !rounded-[30px]" />
+      <Board>
         <ExamListSkeleton />
-      </div>
-    </div>
-  );
-}
-
-function Sky({ children }: { children: ReactNode }) {
-  return (
-    <div className="eh-on-color relative eh-panel overflow-clip bg-[#C4E7FF]">
-      <Cloud className="left-[42%] top-11 w-32" />
-      <Cloud className="right-[3%] top-[520px] w-40" delay={5} />
-      <div className="relative mx-auto flex max-w-[980px] flex-col gap-7 px-5 pb-10 pt-5 max-md:gap-5 md:px-6 md:pb-16 md:pt-8">{children}</div>
+      </Board>
     </div>
   );
 }
@@ -326,41 +310,30 @@ function Sky({ children }: { children: ReactNode }) {
 function HomePanel() {
   const t = useT();
   return (
-    <Sky>
-      <div className="flex items-center justify-between gap-x-4 md:flex-wrap md:gap-x-5 md:gap-y-3.5">
-        <h1 className="eh-title text-[clamp(26px,4vw,44px)]">{t("Mau belajar apa hari ini?")}</h1>
-        <Sk className="h-[46px] w-[122px] flex-none !rounded-2xl md:w-40" />
+    <div className="eh-on-color mx-auto flex max-w-[1300px] flex-col gap-6 px-[18px] pb-10 pt-[18px] md:gap-[30px] md:px-[clamp(24px,3.75vw,54px)] md:pt-[34px]">
+      <div className="flex flex-col items-center gap-3.5 text-center">
+        <Cut name="r_jalan" width={150} className="eh-hop" />
+        <h1 className="eh-title text-[clamp(32px,3.75vw,54px)] !leading-none">{t("Sebentar, lagi buka halamannya")}</h1>
       </div>
-      <Sk className="h-[188px] !rounded-[26px] md:h-[133px]" />
-      <div className="grid grid-cols-2 gap-3 md:hidden">
-        <Sk className="h-[64px] !rounded-[20px]" />
-        <Sk className="h-[64px] !rounded-[20px]" />
-      </div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:gap-y-7 md:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:gap-x-5">
+      <div className="mt-2 flex flex-wrap justify-center gap-x-[18px] gap-y-6 md:gap-x-6 md:gap-y-9">
         {times(8, (index) => (
-          <div key={index} className="flex flex-col items-center p-1">
-            <span className="flex h-[124px] w-full items-center justify-center md:h-[161px]">
-              <Sk className="h-[62%] w-[86%] max-w-[180px] !rounded-[50%]" />
-            </span>
-            <Sk className="mt-1 h-5 w-28 max-w-full" />
-            <Sk className="mb-[15px] mt-2.5 h-4 w-16" />
+          <div key={index} className="w-[calc(50%-9px)] max-w-[158px] xl:w-[204px] xl:max-w-none">
+            <GhostIsle delay={index * 0.35} />
+            <Sk className="mx-auto mt-3.5 h-[18px] w-[70%] !rounded-full" />
           </div>
         ))}
       </div>
-    </Sky>
+    </div>
   );
 }
 
 function LibraryPanel() {
   const t = useT();
   return (
-    <div className="mx-auto flex max-w-[940px] flex-col gap-6 px-5 pb-14 pt-4 md:px-7 md:pt-8">
-      <div>
-        <h1 className={H1}>{t("Pustaka")}</h1>
-        <p className="text-[#4A4C66]">{t("Materimu sendiri. Cuma kamu yang bisa lihat.")}</p>
-      </div>
+    <div className={PAGE}>
+      <PageHead title={t("Pustakamu")} note={t("Materimu sendiri. Cuma kamu yang bisa lihat.")} />
       <ShelfSkeleton />
-      <h2 className="eh-title mt-4 text-[30px]">{t("Petualanganmu")}</h2>
+      <h2 className="eh-title mt-2 text-[30px] md:text-[40px]">{t("Petualanganmu")}</h2>
       <CardsSkeleton />
     </div>
   );
@@ -369,67 +342,41 @@ function LibraryPanel() {
 function LeaderboardPanel() {
   const t = useT();
   return (
-    <div>
-      <div className="bg-[#C4E7FF]">
-        <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 pb-7 pt-4 max-md:gap-4 md:px-7 md:pt-8">
-          <div className="eh-on-color flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-            <div className="max-md:order-last max-md:w-full max-md:text-center">
-              <h1 className={H1}>{t("Peringkat")}</h1>
-              <p className="text-[#2D4256]">{t("XP minggu ini. Mulai dari nol lagi hari Senin.")}</p>
-            </div>
-            <Sk className="h-[56px] w-full !rounded-[18px] md:h-[58px] md:w-[240px]" />
-          </div>
-          <PodiumSkeleton />
-        </div>
-      </div>
-      <div className="mx-auto max-w-[760px] px-5 pb-14 pt-[26px] md:px-7">
+    <div className={PAGE}>
+      <PageHead title={t("Peringkat minggu ini")} note={t("XP mulai dari nol lagi tiap Senin.")} />
+      <PodiumSkeleton />
+      <Board>
         <RowsSkeleton />
-      </div>
+      </Board>
     </div>
   );
 }
 
 function ClassesPanel() {
   return (
-    <div>
-      <div className="bg-[#C4E7FF] max-md:hidden">
-        <div className="eh-on-color mx-auto flex min-h-[475px] max-w-[940px] flex-wrap-reverse content-center items-center justify-center md:min-h-[249px] gap-x-10 gap-y-4 px-5 pb-5 pt-8 md:px-7">
-          <div className="flex-[1_1_320px]">
-            <Sk className="h-10 w-64 max-w-full" />
-            <Sk className="mt-3 h-4 w-48" />
-            <Sk className="mt-5 h-14 max-w-[420px] !rounded-2xl" />
-          </div>
-          <Sk className="h-[170px] w-[min(260px,70%)] !rounded-[50%]" />
-        </div>
-      </div>
-      <div className="mx-auto max-w-[940px] px-5 pb-10 pt-5 md:px-7 md:pb-14 md:pt-8">
-        <ClassesSkeleton />
-      </div>
+    <div className={PAGE}>
+      <ClassesSkeleton />
     </div>
   );
 }
 
 function ProfilePanel() {
   return (
-    <div>
-      <div className="bg-[#C4E7FF]">
-        <div className="eh-on-color mx-auto flex max-w-[940px] flex-wrap items-center gap-x-9 gap-y-3 px-5 pb-7 pt-7 max-md:gap-x-4 max-md:gap-y-1 max-md:pb-5 max-md:pt-8 md:px-7">
-          <Sk className="h-[88px] w-[132px] !rounded-[50%] md:h-[181px] md:w-[270px]" />
-          <div className="min-w-0 max-md:contents md:flex-[1_1_300px]">
-            <span className="max-md:flex-1">
-              <Sk className="h-8 w-32 max-w-full md:h-12 md:w-60" />
-              <Sk className="mt-3.5 h-4 w-40 max-w-full" />
-            </span>
-            <Sk className="mt-[18px] h-[76px] w-full !rounded-[20px] md:h-[85px] md:max-w-[430px]" />
-          </div>
+    <div className={cn(PAGE, "eh-on-color")}>
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex-1">
+          <Sk className="h-[72px] w-72 max-w-full" />
+          <Sk className="mt-4 h-5 w-52 max-w-full" />
+          <Sk className="mt-5 h-[82px] w-[440px] max-w-full !rounded-[30px]" />
+          <Sk className="mt-6 h-[54px] w-[340px] max-w-full !rounded-full" />
+        </div>
+        <div className="mx-auto w-[min(340px,86vw)] lg:w-[min(480px,38vw)]">
+          <GhostIsle />
         </div>
       </div>
-      <div className="mx-auto max-w-[940px] px-5 pb-14 pt-3 md:px-7 md:pt-7">
-        <Sk className="mb-5 h-[56px] w-full md:mb-7 md:h-[58px] md:w-[340px] max-w-full !rounded-[18px]" />
-        <div className="grid gap-x-12 gap-y-9 lg:grid-cols-2">
-          <WeekSkeleton />
-          <LinesSkeleton count={4} />
-        </div>
+      <div className="grid gap-[26px] lg:grid-cols-2">
+        <Sk className="h-[330px] !rounded-[30px]" />
+        <Sk className="h-[330px] !rounded-[30px]" />
       </div>
     </div>
   );
@@ -437,19 +384,18 @@ function ProfilePanel() {
 
 function SubjectPanel() {
   return (
-    <div>
-      <div className="flex gap-2.5 overflow-hidden px-5 py-3.5 max-md:gap-2 max-md:py-2.5 md:px-6">
+    <div className={cn(PAGE, "eh-on-color")}>
+      <Sk className="h-12 w-36 !rounded-full" />
+      <div className="flex gap-2 overflow-hidden md:flex-wrap">
         {times(8, (index) => (
-          <Sk key={index} className="h-12 w-[120px] flex-none !rounded-full md:h-[58px] md:w-[150px] md:!rounded-[18px]" />
+          <Sk key={index} className="h-[50px] w-[120px] flex-none !rounded-[20px] md:h-14" />
         ))}
       </div>
-      <Sk className="mx-5 mt-1 h-[94px] !rounded-3xl md:!rounded-[30px] md:mx-6 md:h-[196px]" />
-      <div className="mx-auto flex max-w-[820px] flex-col gap-4 px-5 pb-10 pt-4 md:px-6 md:pt-[26px]">
-        <Sk className="mb-1 h-[56px] w-full md:mb-2 md:h-[58px] md:w-[240px] !rounded-[18px]" />
-        {times(5, (index) => (
-          <div key={index} className="flex items-center gap-[18px]">
-            <Sk className="h-14 w-16 flex-none !rounded-[50%]" />
-            <Sk className="h-[80px] flex-1 !rounded-[22px]" />
+      <Sk className="h-[130px] !rounded-[30px]" />
+      <div className="flex flex-wrap justify-center gap-5 lg:justify-start">
+        {times(4, (index) => (
+          <div key={index} className="w-[calc(50%-10px)] max-w-[158px] xl:w-[222px] xl:max-w-none">
+            <GhostIsle delay={index * 0.35} />
           </div>
         ))}
       </div>
@@ -460,25 +406,24 @@ function SubjectPanel() {
 function ExamSetupPanel() {
   const t = useT();
   return (
-    <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-4 md:px-7 md:pt-6">
-      <h1 className={H1}>{t("Latihan ujian")}</h1>
-      <p className="text-[#4A4C66]">{t("Latihan soal ulangan, sesuai kelas dan semestermu.")}</p>
-      <div className="mt-7 flex flex-wrap items-start max-md:mt-5 gap-x-14 gap-y-10">
-        <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-8">
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
-            <span className="max-md:w-full">
-              <Sk className="mb-5 mt-1 h-6 w-20" />
-              <Sk className="h-[56px] w-full !rounded-2xl md:w-[200px]" />
-            </span>
-            <Sk className="h-[56px] w-full !rounded-[18px] md:h-[58px] md:w-[272px]" />
-          </div>
-          <div className="grid grid-cols-3 gap-3 pt-11">
-            {times(9, (index) => (
+    <div className={PAGE}>
+      <PageHead title={t("Latihan ujian")} note={t("Latihan soal ulangan, sesuai kelas dan semestermu.")} />
+      <div className="grid items-start gap-[30px] lg:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
+        <Board className="flex flex-col gap-6 md:!p-[34px]">
+          <Sk className="h-14 !rounded-[18px]" />
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:gap-3.5">
+            {times(8, (index) => (
               <Sk key={index} className="h-[104px] !rounded-[20px]" />
             ))}
           </div>
-        </div>
-        <Sk className="mx-auto max-md:hidden h-[598px] w-full max-w-[420px] flex-[1_1_300px] !rounded-[20px]" />
+          <Sk className="h-[60px] w-2/3 !rounded-full" />
+        </Board>
+        <Board className="max-lg:hidden">
+          <Sk className="h-9 w-32" />
+          <Sk className="mt-3 h-4 w-44" />
+          <Sk className="mt-8 h-40" />
+          <Sk className="mt-8 h-[60px] !rounded-full" />
+        </Board>
       </div>
     </div>
   );
@@ -486,12 +431,12 @@ function ExamSetupPanel() {
 
 export function StudioSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
       {times(3, (index) => (
-        <div key={index} className="rounded-3xl border-[2.5px] border-[#ECEDF5] px-6 py-6">
-          <Sk className="h-6 w-3/5" />
+        <Board key={index}>
+          <Sk className="h-7 w-3/5" />
           <Sk className="mt-3 h-4 w-2/5" />
-        </div>
+        </Board>
       ))}
     </div>
   );
@@ -501,7 +446,7 @@ export function StudioRowsSkeleton() {
   return (
     <div>
       {times(3, (index) => (
-        <div key={index} className="flex items-center gap-4 border-b-2 border-[#ECEDF5] py-4">
+        <div key={index} className="flex items-center gap-4 border-t-[3px] border-[#EFE8D6] py-4 first:border-0">
           <Sk className="h-14 w-[88px] flex-none !rounded-[50%]" />
           <span className="flex-1">
             <Sk className="h-5 w-3/5" />
@@ -514,17 +459,14 @@ export function StudioRowsSkeleton() {
   );
 }
 
-/** Kelas guru dan tinjau draf: judul, satu kotak kendali, lalu daftar. */
 export function WorkSkeleton() {
   return (
-    <div className="flex flex-col gap-9">
-      <div>
-        <Sk className="h-4 w-28" />
-        <Sk className="mt-4 h-11 w-80 max-w-full" />
-        <Sk className="mt-3 h-4 w-32" />
-      </div>
-      <Sk className="h-[120px] !rounded-[28px]" />
-      <StudioRowsSkeleton />
+    <div className="flex flex-col gap-[26px]">
+      <Sk className="h-16 w-80 max-w-full" />
+      <Sk className="h-[130px] !rounded-[30px]" />
+      <Board>
+        <StudioRowsSkeleton />
+      </Board>
     </div>
   );
 }
@@ -534,15 +476,15 @@ const PANELS: [RegExp, () => ReactNode][] = [
   [/^\/learn\/library/, LibraryPanel],
   [/^\/learn\/leaderboard/, LeaderboardPanel],
   [/^\/learn\/classes$/, ClassesPanel],
-  [/^\/learn\/classes\/[^/]+\/chat/, () => <div className="mx-auto h-[calc(100dvh-var(--bars,0px))] max-w-[940px] px-4 py-3 md:h-dvh md:px-7 md:py-6"><ChatSkeleton /></div>],
+  [/^\/learn\/classes\/[^/]+\/chat/, () => <div className="mx-auto h-[calc(100dvh-var(--bars,0px))] max-w-[1300px] px-3.5 py-3.5 md:h-dvh md:px-[clamp(24px,3.75vw,54px)] md:py-8"><ChatSkeleton /></div>],
   [/^\/learn\/subjects\//, SubjectPanel],
   [/^\/learn\/adventures\/[^/]+$/, MapSkeleton],
-  [/^\/learn\//, FocusSkeleton],
+  [/^\/learn\//, () => <div className="bg-[#3D97FF]"><FocusSkeleton /></div>],
   [/^\/settings/, ProfilePanel],
-  [/^\/exam\/result/, ResultSkeleton],
+  [/^\/exam\/result/, () => <div className={PAGE}><ResultSkeleton /></div>],
   [/^\/exam/, ExamSetupPanel],
-  [/^\/teacher\/classes\/[^/]+\/chat/, () => <div className="h-[calc(100dvh-var(--bars,0px))] max-md:-mb-10 max-md:-mt-4 max-md:py-3 md:-mb-14 md:-mt-6 md:h-[calc(100dvh-90px)]"><ChatSkeleton /></div>],
-  [/^\/teacher$/, () => <div className="flex flex-col gap-9"><Sk className="h-11 w-60 max-md:hidden" /><StudioSkeleton /><StudioRowsSkeleton /></div>],
+  [/^\/teacher\/classes\/[^/]+\/chat/, () => <div className="h-[calc(100dvh-var(--bars,0px))] max-md:-mb-10 max-md:-mt-6 max-md:py-3 md:-mb-[60px] md:-mt-[10px] md:h-[calc(100dvh-120px)]"><ChatSkeleton /></div>],
+  [/^\/teacher$/, () => <div className="flex flex-col gap-[26px]"><Sk className="h-[100px] w-80 max-md:hidden" /><StudioSkeleton /><Board><StudioRowsSkeleton /></Board></div>],
   [/^\/admin/, AdminSkeleton],
 ];
 

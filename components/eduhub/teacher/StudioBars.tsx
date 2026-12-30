@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { PaperLayers } from "@/components/kertas/parts";
+import { usePaperPlay } from "@/components/kertas/usePaperPlay";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChartColumn, Compass, Map, School, UserRound } from "lucide-react";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -10,9 +12,30 @@ import { AppBar, TabBar } from "../MobileBars";
 
 const isChat = (pathname: string) => /^\/teacher\/classes\/[^/]+\/chat/.test(pathname);
 
+const PAPERS = ["#FFB56B", "#FFD79A", "#FFF3DC"] as const;
+
+/** Kerangka studio guru dan superadmin: kertas krem berlapis di belakang isinya. */
 export function StudioFrame({ children }: { children: ReactNode }) {
-  const chat = isChat(usePathname() ?? "");
-  return <div className={cn("eh eh-app min-h-dvh bg-white pb-[var(--tabs,0px)]", chat && "eh-no-tabs eh-no-bar")}>{children}</div>;
+  const pathname = usePathname() ?? "";
+  const root = useRef<HTMLDivElement>(null);
+  const { bubble } = usePaperPlay(root);
+  const admin = pathname.startsWith("/admin");
+  return (
+    <div ref={root} className={cn("eh krt eh-app relative min-h-dvh pb-[var(--tabs,0px)]", isChat(pathname) && "eh-no-tabs eh-no-bar")} style={{ background: admin ? PAPERS[2] : PAPERS[0] }}>
+      {bubble}
+      {admin ? null : (
+        <div className="print:hidden">
+          <div className="max-md:hidden">
+            <PaperLayers papers={PAPERS} phase={2.2} openTop plain />
+          </div>
+          <div className="md:hidden">
+            <PaperLayers papers={PAPERS} phase={2.2} compact openTop plain />
+          </div>
+        </div>
+      )}
+      <div className="relative">{children}</div>
+    </div>
+  );
 }
 
 export function StudioAppBar() {

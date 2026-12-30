@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { forgetSeenData } from "@/components/eduhub/api";
-import { FormError } from "@/components/eduhub/ui";
+import { AlertBanner } from "@/components/eduhub/ui";
 import { AuthField, PasswordField } from "./AuthFields";
 import { AuthShell } from "./AuthShell";
 import { GoogleSignIn } from "./GoogleSignIn";
@@ -53,10 +53,12 @@ export function RegisterForm({ googleReady, nextPath = "/learn" }: { googleReady
           <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="eh-link inline-flex min-h-11 items-center">
             {t("Masuk")}
           </Link>
-          <Link href="/learn/start" className="eh-link flex min-h-11 items-center justify-center">
-            {t("Coba dulu tanpa akun")}
-          </Link>
         </>
+      }
+      below={
+        <Link href="/learn/start" className="eh-link flex min-h-11 items-center justify-center text-[19px]">
+          {t("Coba dulu tanpa akun")}
+        </Link>
       }
     >
       <GoogleSignIn label={t("Daftar dengan Google")} nextPath={nextPath} ready={googleReady} />
@@ -64,7 +66,7 @@ export function RegisterForm({ googleReady, nextPath = "/learn" }: { googleReady
         <AuthField id="name" label={t("Nama")} type="text" autoComplete="name" maxLength={100} placeholder={t("Contoh: Alya Putri")} value={name} onValue={setName} />
         <AuthField id="email" label={t("Email")} type="email" autoComplete="email" placeholder="nama@contoh.id" value={email} onValue={setEmail} />
         <PasswordField id="password" label={t("Kata sandi")} autoComplete="new-password" minLength={6} maxLength={72} note={t("Minimal 6 karakter")} value={password} onValue={setPassword} />
-        <FormError>{error}</FormError>
+        {error ? <AlertBanner>{error}</AlertBanner> : null}
         <button type="submit" disabled={loading} className="eh-btn eh-btn-primary eh-btn-lg w-full">
           {loading ? t("Sebentar") : t("Daftar")}
         </button>

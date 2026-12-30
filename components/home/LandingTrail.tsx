@@ -1,82 +1,79 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useScroll, useSpring } from "framer-motion";
-import { Fox } from "@/components/eduhub/ui";
 import { useT } from "@/components/i18n/LocaleProvider";
-import { useReducedMotionPref } from "@/hooks/eduhub/useReducedMotionPref";
+import { Cut, Diorama, Layer, TITLE } from "@/components/kertas/parts";
+import type { SpriteName } from "@/components/kertas/sprites";
+import { msg } from "@/lib/i18n/translate";
 
-const ROUTE = "M150 392C200 424 268 424 292 388C318 346 420 372 440 312C458 252 312 262 322 196C332 126 470 176 486 96";
-const CHECK = "l11 10 21-19";
-// `at` adalah posisi pos di sepanjang jalur, 0 sampai 1.
-const STOPS = [
-  { x: 292, y: 388, at: 0.25, top: "#3CCB82", side: "#167A4B" },
-  { x: 440, y: 312, at: 0.5, top: "#59B9F2", side: "#0369A1" },
-  { x: 322, y: 196, at: 0.75, top: "#8E78EC", side: "#4830A9" },
-  { x: 486, y: 96, at: 0.99, top: "#F8B83E", side: "#B97908" },
+const STOPS: { name: string; isle: SpriteName; art: SpriteName; artWidth: number }[] = [
+  { name: msg("Komponen ekosistem"), isle: "pulauK", art: "bunga", artWidth: 56 },
+  { name: msg("Produsen dan fotosintesis"), isle: "pulauP", art: "pohon1", artWidth: 150 },
+  { name: msg("Aliran rantai makanan"), isle: "pulauU", art: "katak", artWidth: 130 },
+  { name: msg("Pengurai dan keseimbangan"), isle: "pulauH", art: "jamur", artWidth: 112 },
 ];
-const END = { x: 486, y: 96 };
 
-/** Rubah berjalan dari dokumen melewati pos belajar mengikuti gulir halaman. */
-export function LandingTrail() {
+// Letak pos dan jalannya di bidang gambar masing-masing susunan.
+const WIDE = {
+  width: 1300, height: 760, isle: 270,
+  points: [[430, 470], [650, 210], [900, 480], [1140, 220]],
+  road: "M170 300C190 470 300 540 430 490C560 440 520 250 650 232C790 215 760 480 900 500C1040 515 1010 260 1140 242",
+};
+const TALL = {
+  width: 350, height: 1240, isle: 190,
+  points: [[230, 330], [120, 560], [240, 800], [120, 1040]],
+  road: "M120 170C300 210 290 290 230 350C120 440 60 500 120 585C200 680 320 720 240 825C150 930 40 960 120 1065",
+};
+
+const LINES = [
+  [92, "#CFC6E8"], [80, "#CFC6E8"], [50, "#38B98C"], [88, "#CFC6E8"], [70, "#CFC6E8"],
+] as const;
+
+/** Tumpukan 20 halaman yang jadi jalan empat pos. Rubahnya berjalan mengikuti gulir, digerakkan engine.ts. */
+export function LandingTrail({ compact }: { compact: boolean }) {
   const t = useT();
-  const reduced = useReducedMotionPref();
-  const box = useRef<HTMLDivElement>(null);
-  const path = useRef<SVGPathElement>(null);
-  const walker = useRef<HTMLDivElement>(null);
-  const [reached, setReached] = useState(STOPS.length);
-  const { scrollYProgress } = useScroll({ target: box, offset: ["start 0.8", "end 0.75"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 60, damping: 20 });
-
-  function place(value: number) {
-    const line = path.current;
-    if (!line || !walker.current) return;
-    const at = reduced ? 1 : Math.max(0, Math.min(1, value));
-    const point = line.getPointAtLength(line.getTotalLength() * at);
-    line.style.strokeDashoffset = String(1 - at);
-    walker.current.style.left = `${(point.x / 580) * 100}%`;
-    walker.current.style.top = `${(point.y / 470) * 100}%`;
-    setReached(STOPS.filter((stop) => at >= stop.at - 0.03).length);
-  }
-
-  useMotionValueEvent(progress, "change", place);
-  useEffect(() => {
-    // Samakan gambar awal dengan posisi gulir saat halaman dibuka.
-    const frame = requestAnimationFrame(() => place(progress.get()));
-    return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
-
+  const map = compact ? TALL : WIDE;
   return (
-    <div ref={box} role="img" aria-label={t("Rubah berjalan dari dokumen materi melewati empat pos belajar")} className="relative">
-      <svg viewBox="0 0 580 470" aria-hidden="true" className="block h-auto w-full overflow-visible" fill="none" stroke="#24243A" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
-        <path d={ROUTE} stroke="#E3E4EF" strokeWidth="28" />
-        <path ref={path} d={ROUTE} pathLength={1} strokeDasharray="1 1" stroke="#FFD98A" strokeWidth="28" />
-        <g className="eh-part">
-          <g transform="translate(0 100) rotate(-7 110 190)">
-            <rect x="24" y="82" width="160" height="210" rx="16" fill="#FFE8EC" />
-            <rect x="40" y="66" width="160" height="210" rx="16" fill="#fff" />
-            <rect x="60" y="88" width="66" height="30" rx="8" fill="#FF7D92" />
-            <path className="eh-draw" style={{ animationDelay: "0.35s" }} pathLength={1} d="M64 142h112" stroke="#6FD39A" strokeWidth="9" />
-            <path className="eh-draw" style={{ animationDelay: "0.55s" }} pathLength={1} d="M64 166h112" stroke="#59B9F2" strokeWidth="9" />
-            <path className="eh-draw" style={{ animationDelay: "0.75s" }} pathLength={1} d="M64 190h84" stroke="#8E78EC" strokeWidth="9" />
-            <path d="M64 226h50M64 250h70" stroke="#B9BBD2" strokeWidth="9" />
-          </g>
-        </g>
-        {STOPS.map((stop, index) => (
-          <g
-            key={stop.x}
-            className="[transform-box:fill-box] [transform-origin:50%_70%] transition-transform duration-500 ease-[cubic-bezier(.3,1.8,.5,1)]"
-            style={{ transform: index < reached ? "scale(1)" : "scale(0)" }}
-          >
-            <ellipse cx={stop.x} cy={stop.y + 14} rx="44" ry="30" fill={stop.side} />
-            <ellipse cx={stop.x} cy={stop.y} rx="44" ry="30" fill={stop.top} />
-            {index < STOPS.length - 1 ? <path d={`M${stop.x - 17} ${stop.y}${CHECK}`} stroke="#fff" strokeWidth="8" /> : null}
-          </g>
-        ))}
+    <div data-trail="1" style={{ position: "relative", maxWidth: map.width, margin: "10px auto 0", aspectRatio: `${`${map.width} / ${map.height}`}` }}>
+      <svg aria-hidden="true" viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
+        <path d={map.road} fill="none" stroke="#FFFFFF" strokeWidth={compact ? 9 : 13} strokeLinecap="round" strokeDasharray={compact ? "1 22" : "1 32"} />
       </svg>
-      <div ref={walker} className="absolute w-[17%] -translate-x-1/2 -translate-y-[92%]" style={{ left: `${(END.x / 580) * 100}%`, top: `${(END.y / 470) * 100}%` }}>
-        <Fox mood="walk" />
+      <div className="k-rise" style={{ position: "absolute", left: compact ? "5%" : "3%", top: compact ? 10 : 60, width: compact ? 130 : 200, height: compact ? 165 : 250 }}>
+        {[-9, 6, -2].map((tilt, index) => (
+          <div key={tilt} style={{ position: "absolute", inset: 0, background: "#FFFDF6", borderRadius: 10, rotate: `${`${tilt}deg`}`, boxShadow: "0 10px 20px -6px rgba(30,8,60,.5)" }}>
+            {index === 2 ? (
+              <div style={{ padding: compact ? 12 : 18, color: "#24143F" }}>
+                <div style={{ ...TITLE, fontSize: compact ? 20 : 25 }}>{t("Ekosistem")}</div>
+                {LINES.map(([width, color], line) => (
+                  <div key={line} style={{ height: compact ? 6 : 9, borderRadius: 9, marginTop: compact ? 8 : 10, width: `${`${width}%`}`, background: color }} />
+                ))}
+                <div style={{ marginTop: compact ? 9 : 14, fontWeight: 900, fontSize: compact ? 15 : 16 }}>{t("20 halaman")}</div>
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {STOPS.map((stop, index) => {
+        const [x, y] = map.points[index];
+        const delay = 300 + index * 200;
+        return (
+          <div key={stop.name} style={{ position: "absolute", left: `${`${((x / map.width) * 100).toFixed(2)}%`}`, top: `${`${((y / map.height) * 100).toFixed(2)}%`}`, width: map.isle, marginLeft: -map.isle / 2 }}>
+            <Diorama width={map.isle} ratio="900 / 530" style={{ marginTop: -Math.trunc(map.isle * 0.17) }}>
+              <Layer z={-40} x={50} bottom={0}>
+                <Cut name={stop.isle} width={map.isle} />
+              </Layer>
+              <Layer z={40} x={68} bottom={70}>
+                <Cut name={stop.art} width={Math.trunc(stop.artWidth * (compact ? 0.62 : 0.9))} className="k-stand" delay={delay} />
+              </Layer>
+            </Diorama>
+            <div className="k-rise k-card" style={{ position: "relative", zIndex: 2, "--d": `${`${delay}ms`}`, width: compact ? map.isle : map.isle - 30, boxSizing: "border-box", margin: `${`${-Math.trunc(map.isle * 0.3)}px auto 0`}`, padding: "11px 16px 13px", textAlign: "center", borderRadius: 22 }}>
+              <div style={{ ...TITLE, fontSize: compact ? 24 : 29, color: "#5B2BE0" }}>{t("Pos {index}", { index: index + 1 })}</div>
+              <div style={{ fontWeight: 900, fontSize: compact ? 15 : 17, lineHeight: 1.22, marginTop: 2 }}>{t(stop.name)}</div>
+            </div>
+          </div>
+        );
+      })}
+      <div data-walker="1" style={{ position: "absolute", zIndex: 4, left: "34%", top: "60%", translate: "-50% -88%" }}>
+        <Cut name="r_jalan" width={compact ? 92 : 150} />
       </div>
     </div>
   );

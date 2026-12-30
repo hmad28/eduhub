@@ -1,43 +1,48 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/eduhub/Logo";
-import { Art, Cloud, FoxShow } from "@/components/eduhub/ui";
-import { Reveal } from "@/components/eduhub/Reveal";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { LegalNote } from "./LegalNote";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { PaperPage } from "@/components/kertas/PaperPage";
+import { Diorama, Prop } from "@/components/kertas/parts";
 
-export function AuthShell({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
+/** Kerangka masuk dan daftar. `below` tampil di luar kartu, langsung di atas kertas. */
+export function AuthShell({ title, children, footer, below }: { title: string; children: ReactNode; footer: ReactNode; below: ReactNode }) {
   const t = useT();
   return (
-    <div className="eh flex min-h-dvh bg-white">
-      <div className="relative hidden flex-[1.2] flex-col justify-center overflow-clip bg-[#C4E7FF] p-8 lg:flex">
-        <Cloud className="left-[6%] top-16 w-36" />
-        <Cloud className="right-[6%] top-32 w-40" delay={6} />
-        <Cloud className="bottom-16 left-[10%] w-44" delay={9} />
-        <div className="eh-bob relative mx-auto w-full max-w-[560px]">
-          <Art src="landing/hero" priority />
-          <div className="absolute left-[12.5%] top-[43%] w-[17.5%]">
-            <Reveal now from="drop" delay={1}>
-              <FoxShow moods={["idle", "look", "jump", "read", "dance"]} />
-            </Reveal>
-          </div>
-        </div>
+    <PaperPage papers={["#FF4F8B", "#A43DF0", "#6C35F0"]} phase={0.9}>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/" aria-label={t("EduHub, beranda")} className="k-logo rounded-full bg-white py-[9px] pl-3 pr-4">
+          <Logo size={26} />
+        </Link>
+        <LanguageSwitch className="!bg-white" />
       </div>
-      <main className="flex min-w-0 flex-1 flex-col items-center justify-center px-6 py-8">
-        <div className="flex w-full max-w-[420px] flex-col gap-5">
-          <div className="flex items-center justify-between gap-4">
-            <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center rounded-xl">
-              <Logo size={40} />
-            </Link>
-            <LanguageSwitch />
-          </div>
-          <h1 className="eh-title text-[40px]">{title}</h1>
-          {children}
-          <p className="text-center">{footer}</p>
-          <LegalNote />
+      <div className="grid flex-1 items-center gap-x-[50px] lg:grid-cols-[minmax(0,1fr)_500px]">
+        <div className="mx-auto w-[300px] max-lg:-mb-[34px] max-lg:-mt-2 lg:w-full lg:max-w-[560px]">
+          <Diorama width="100%" ratio="1 / .86">
+            <Prop name="pulauH" size={100} x={50} bottom={0} z={-40} />
+            <Prop name="pohon1" size={20} x={20} bottom={42} z={-20} delay={100} />
+            <Prop name="rumah" size={20} x={82} bottom={44} z={-20} delay={200} />
+            <Prop name="r_lompat" size={40} x={50} bottom={38} z={40} delay={320} />
+            <Prop name="jamur" size={10} x={86} bottom={36} z={50} delay={420} />
+            <Prop name="bunga" size={7} x={14} bottom={38} z={50} delay={460} />
+          </Diorama>
         </div>
-      </main>
-    </div>
+        <main className="mx-auto grid w-full max-w-[500px] gap-[18px] lg:py-6">
+          <div className="k-card flex flex-col gap-4 px-5 py-6 md:px-[42px] md:py-[38px]" data-board="1">
+            <h1 className="eh-title text-[38px] !leading-none md:text-[50px]">{title}</h1>
+            {children}
+            <p className="text-center">{footer}</p>
+          </div>
+          <div className="text-center text-white [&_.eh-link]:!text-white">
+            {below}
+            <LegalNote />
+          </div>
+        </main>
+      </div>
+    </PaperPage>
   );
 }

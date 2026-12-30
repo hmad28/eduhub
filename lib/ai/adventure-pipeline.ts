@@ -162,12 +162,20 @@ export async function verifyContent(
   segments: SourceSegment[]
 ): Promise<TopicContent[]> {
   const all = contents.flatMap((c) => [...c.practice, ...c.challenge, ...c.recovery]);
-  const raw = await generate(verifyRequest(brief, all, segments));
-  if (!Array.isArray(raw)) throw new ContentError("INVALID_OUTPUT", "Hasil pemeriksaan tidak terbaca.");
-  const answers = new Map(
-    (raw as { i?: unknown; answer?: unknown }[]).map((r) => [Number(r?.i), String(r?.answer ?? "")])
+  // Dibagi dua dan dikerjakan bersamaan, jadi waktu tunggunya kira-kira separuh.
+  const half = Math.ceil(all.length / 2);
+  const parts = [all.slice(0, half), all.slice(half)].filter((part) => part.length > 0);
+  const checked = await Promise.all(
+    parts.map(async (part) => {
+      const raw = await generate(verifyRequest(brief, part, segments));
+      if (!Array.isArray(raw)) throw new ContentError("INVALID_OUTPUT", "Hasil pemeriksaan tidak terbaca.");
+      const answers = new Map(
+        (raw as { i?: unknown; answer?: unknown }[]).map((r) => [Number(r?.i), String(r?.answer ?? "")])
+      );
+      return part.filter((item, i) => answerMatches(item, answers.get(i) ?? "X"));
+    })
   );
-  const verified = new Set(all.filter((item, i) => answerMatches(item, answers.get(i) ?? "X")));
+  const verified = new Set(checked.flat());
   const kept = contents.map((c) => ({
     ...c,
     practice: c.practice.filter((i) => verified.has(i)),

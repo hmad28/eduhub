@@ -1,12 +1,12 @@
 "use client";
 
-import { Flame, Star } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import type { RewardsSummaryDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { useApi } from "./api";
 import { Sk } from "./ui";
+import { Cut } from "@/components/kertas/parts";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 function Short({ value, label }: { value: number; label: string }) {
@@ -31,15 +31,15 @@ export function RewardPills({ className, short = false }: { className?: string; 
       </div>
     );
   }
-  const pill = "flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-base font-black";
+  const pill = "k-stat !min-h-11 !text-base md:!min-h-12 md:!text-lg";
   return (
     <div className={cn("flex gap-2", className)}>
-      <span className={cn(pill, "bg-[#FFF1D8] text-[#6E3F05]")}>
-        <Star aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
+      <span className={pill}>
+        <Cut name="bintangB" width={28} />
         {short ? <Short value={data.totalXp} label={t("XP")} /> : t("{totalXp} XP", { totalXp: data.totalXp })}
       </span>
-      <span className={cn(pill, "bg-[#FFE8EC] text-[#96203A]")}>
-        <Flame aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
+      <span className={pill}>
+        <Cut name="api" width={22} />
         {short ? <Short value={data.currentStreakDays} label={t("hari belajar")} /> : t("{currentStreakDays} hari", { currentStreakDays: data.currentStreakDays })}
       </span>
     </div>

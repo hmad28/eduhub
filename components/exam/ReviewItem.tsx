@@ -9,27 +9,41 @@ import type { ExamResult } from "@/types/result";
 const OPTIONS = ["A", "B", "C", "D", "E"] as const;
 
 /** Satu baris pembahasan yang bisa dibuka. Dikendalikan dari luar supaya "Buka semua" dan cetak ikut jalan. */
-function Row({ open, onToggle, number, question, badge, badgeClass, children }: { open: boolean; onToggle: (open: boolean) => void; number: number; question: string; badge: ReactNode; badgeClass: string; children: ReactNode }) {
+type Tone = readonly [background: string, ink: string, edge: string];
+const GOOD: Tone = ["#BFF0D2", "#0F5A37", "#2FC98B"];
+const HALF: Tone = ["#FFF0C2", "#6E3F05", "#FFB020"];
+const BAD: Tone = ["#FFD3DA", "#96203A", "#FF4F6D"];
+
+function Row({ open, onToggle, number, question, badge, tone, children }: { open: boolean; onToggle: (open: boolean) => void; number: number; question: string; badge: ReactNode; /** Warna latar dan tulisan lencananya. */ tone: Tone; children: ReactNode }) {
   return (
-    <details open={open} onToggle={(event) => onToggle(event.currentTarget.open)} className="group border-b-2 border-[#ECEDF5] last:border-0 print:break-inside-avoid">
-      <summary className="flex cursor-pointer list-none items-start gap-3.5 rounded-2xl py-4 [&::-webkit-details-marker]:hidden">
-        <span className={cn("grid h-11 min-w-11 flex-none place-items-center rounded-full border-[2.5px] px-2 text-[17px] font-black tabular-nums", badgeClass)}>{badge}</span>
-        <span className="min-w-0 flex-1 group-[:not([open])]:line-clamp-2 group-open:pt-1.5 group-[:not([open])]:mt-1.5">
-          <span className="font-black text-[#4830A9]">{number}.</span>{" "}
-          <span className="break-words font-extrabold">{question}</span>
+    <details
+      open={open}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+      data-board="1"
+      className="k-card group overflow-clip border-l-[14px] print:break-inside-avoid print:shadow-none"
+      style={{ borderLeftColor: tone[2] }}
+    >
+      <summary className="flex cursor-pointer list-none items-start gap-3.5 px-4 py-4 md:px-7 md:py-5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1 group-[:not([open])]:line-clamp-2">
+          <span className="eh-title break-words text-[21px] !leading-[1.25] md:text-[25px]">
+            {number}. {question}
+          </span>
         </span>
-        <ChevronDown aria-hidden="true" className="mt-2 h-6 w-6 flex-none text-[#5A5D75] transition-transform group-open:rotate-180 print:hidden" strokeWidth={3} />
+        <span className="grid h-9 min-w-9 flex-none place-items-center rounded-xl px-2 text-[17px] font-black tabular-nums" style={{ background: tone[0], color: tone[1] }}>
+          {badge}
+        </span>
+        <ChevronDown aria-hidden="true" className="mt-1.5 h-6 w-6 flex-none transition-transform group-open:rotate-180 print:hidden" strokeWidth={3.4} />
       </summary>
-      <div className="flex flex-col gap-4 pb-6 sm:pl-[58px]">{children}</div>
+      <div className="flex flex-col gap-3.5 px-4 pb-6 md:px-7">{children}</div>
     </details>
   );
 }
 
-function Note({ title, children }: { title: string; children: ReactNode }) {
+function Note({ title, warm, children }: { title: string; /** Penjelasan utama, latarnya kuning. */ warm?: boolean; children: ReactNode }) {
   return (
-    <div>
+    <div className={warm ? "rounded-2xl bg-[#FFF0C2] px-5 py-3.5" : "px-1"}>
       <h4 className="font-[family-name:inherit] text-[17px] !font-black">{title}</h4>
-      <div className="text-[#3A3B57]">{children}</div>
+      <div>{children}</div>
     </div>
   );
 }
@@ -47,10 +61,10 @@ export function ReviewPG({ result, index, ...row }: { result: ExamResult; index:
       {...row}
       number={soal.nomor}
       question={soal.pertanyaan}
-      badgeClass={correct ? "border-[#167A4B] bg-[#D3F5E1] text-[#0F5A37]" : "border-[#B52E47] bg-[#FFE8EC] text-[#96203A]"}
+      tone={correct ? GOOD : BAD}
       badge={
         <>
-          {correct ? <Check aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} /> : <X aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} />}
+          {correct ? <Check aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} /> : <X aria-hidden="true" className="h-6 w-6" strokeWidth={3.8} />}
           <span className="sr-only">{correct ? t("Benar") : mine ? t("Salah") : t("Kosong")}</span>
         </>
       }
@@ -60,8 +74,8 @@ export function ReviewPG({ result, index, ...row }: { result: ExamResult; index:
           const right = option === soal.jawabanBenar;
           const chosen = option === mine;
           return (
-            <li key={option} className={cn("flex items-start gap-3 rounded-2xl px-4 py-2.5", right ? "bg-[#E5F8EB] text-[#0F5A37]" : chosen ? "bg-[#FFE8EC] text-[#96203A]" : "text-[#3A3B57]")}>
-              <span className="font-black">{option}.</span>
+            <li key={option} className={cn("flex items-center gap-3.5 rounded-2xl px-3 py-2", (right || chosen) && "font-black", right ? "bg-[#BFF0D2]" : chosen && "bg-[#FFD3DA]")}>
+              <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-xl font-black", right || chosen ? "bg-white" : "bg-[#F0E9FF]")}>{option}</span>
               <span className="min-w-0 flex-1 break-words">{soal.opsi[option]}</span>
               {right || chosen ? <span className="flex-none text-base font-black">{right && chosen ? t("Jawabanmu, tepat") : right ? t("Yang tepat") : t("Jawabanmu")}</span> : null}
             </li>
@@ -69,7 +83,7 @@ export function ReviewPG({ result, index, ...row }: { result: ExamResult; index:
         })}
       </ul>
       {mine ? null : <p className="font-extrabold text-[#96203A]">{t("Soal ini kosong.")}</p>}
-      {review?.pembahasan ? <Note title={t("Kenapa begitu?")}>{review.pembahasan}</Note> : null}
+      {review?.pembahasan ? <Note warm title={t("Kenapa begitu?")}>{review.pembahasan}</Note> : null}
       {review?.konsepTerkait ? <Note title={t("Materi terkait")}>{review.konsepTerkait}</Note> : null}
       {review?.tips ? <Note title={t("Biar ingat")}>{review.tips}</Note> : null}
     </Row>
@@ -95,14 +109,14 @@ export function ReviewEssay({ result, index, ...row }: { result: ExamResult; ind
           {score}
         </>
       }
-      badgeClass={score >= 80 ? "border-[#167A4B] bg-[#D3F5E1] text-[#0F5A37]" : score >= 60 ? "border-[#8B530C] bg-[#FFF1D8] text-[#6E3F05]" : "border-[#B52E47] bg-[#FFE8EC] text-[#96203A]"}
+      tone={score >= 80 ? GOOD : score >= 60 ? HALF : BAD}
     >
       <Note title={t("Jawabanmu")}>
         <p className="whitespace-pre-line break-words">{mine || t("Soal ini kosong.")}</p>
       </Note>
       {mine && grade?.feedback ? <Note title={t("Kata AI")}>{grade.feedback}</Note> : null}
       {mine && grade?.konsepBenar?.length ? (
-        <div className="rounded-2xl bg-[#E5F8EB] px-5 py-4 text-[#0F5A37]">
+        <div className="rounded-2xl bg-[#DFF8E8] px-5 py-4 text-[#0F5A37]">
           <h4 className="font-[family-name:inherit] text-[17px] !font-black">{t("Yang sudah tepat")}</h4>
           <ul className="list-disc pl-5">
             {grade.konsepBenar.map((item) => (
@@ -112,7 +126,7 @@ export function ReviewEssay({ result, index, ...row }: { result: ExamResult; ind
         </div>
       ) : null}
       {mine && grade?.konsepKurang?.length ? (
-        <div className="rounded-2xl bg-[#FFF1D8] px-5 py-4 text-[#6E3F05]">
+        <div className="rounded-2xl bg-[#FFF0C2] px-5 py-4 text-[#6E3F05]">
           <h4 className="font-[family-name:inherit] text-[17px] !font-black">{t("Yang perlu ditambah")}</h4>
           <ul className="list-disc pl-5">
             {grade.konsepKurang.map((item) => (

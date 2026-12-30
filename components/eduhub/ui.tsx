@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties, type ReactNode, type MouseEvent } from "react";
+import { CircleAlert } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useReducedMotionPref } from "@/hooks/eduhub/useReducedMotionPref";
-import { FoxIdle } from "./FoxIdle";
+import { Cut, heightFor } from "@/components/kertas/parts";
+import { SUBJECT_ART, type SpriteName } from "@/components/kertas/sprites";
 import { useT } from "@/components/i18n/LocaleProvider";
 
 /** Ilustrasi SVG dari public/eduhub. Lebarnya mengikuti wadah. */
@@ -24,81 +25,28 @@ export function Art({ src, alt = "", className, priority, style }: { src: string
   );
 }
 
-// Kotak gambar tiap gerakan [x, y, lebar, tinggi] pada satu bidang yang sama, supaya ukuran rubahnya tetap saat berganti.
+/** Guntingan rubah untuk tiap suasana. */
 const POSES = {
-  idle: [7, 6, 143, 177],
-  thinking: [7, 1, 151, 182],
-  encourage: [7, 6, 151, 177],
-  celebrate: [4, 0, 152, 184],
-  walk: [-4, -20, 168, 204],
-  read: [-4, -20, 168, 204],
-  jump: [-4, -20, 168, 204],
-  explore: [-4, -20, 168, 204],
-  teach: [-4, -20, 168, 204],
-  dance: [-4, -20, 168, 204],
-  look: [-4, -20, 168, 204],
-  write: [-4, -20, 168, 204],
-  resting: [-4, -20, 168, 204],
-} as const;
-const STILL_BOX = [0, 0, 160, 180] as const;
-const OLD_STILLS: readonly string[] = ["idle", "thinking", "encourage", "celebrate"];
+  idle: "r_lompat",
+  thinking: "r_teropong",
+  encourage: "r_ajar",
+  celebrate: "r_joget",
+  walk: "r_jalan",
+  read: "r_baca",
+  jump: "r_lompat",
+  explore: "r_teropong",
+  teach: "r_ajar",
+  dance: "r_joget",
+  look: "r_teropong",
+  write: "r_tulis",
+  resting: "r_baca",
+} as const satisfies Record<string, SpriteName>;
 
 export type FoxMood = keyof typeof POSES;
 
+/** Rubah guntingan kertas. Lebarnya mengikuti wadah. */
 export function Fox({ mood = "idle", className }: { mood?: FoxMood; className?: string }) {
-  const reduced = useReducedMotionPref();
-  const [frameX, frameY, frameWidth, frameHeight] = POSES.idle;
-  const [x, y, width] = reduced && OLD_STILLS.includes(mood) ? STILL_BOX : POSES[mood];
-  return (
-    <span aria-hidden="true" className={cn("eh-fox relative block select-none", className)} style={{ aspectRatio: `${frameWidth}/${frameHeight}` }}>
-      {mood === "idle" && !reduced ? (
-        <FoxIdle />
-      ) : (
-        <Image
-          key={mood}
-          src={`/eduhub/mascot-${mood}${reduced ? "" : "-animated"}.svg`}
-          alt=""
-          width={168}
-          height={204}
-          unoptimized
-          className="absolute h-auto max-w-none"
-          style={{ width: `${(width / frameWidth) * 100}%`, left: `${((x - frameX) / frameWidth) * 100}%`, top: `${((y - frameY) / frameHeight) * 100}%` }}
-        />
-      )}
-    </span>
-  );
-}
-
-const SHOW_MS = 6500;
-const LEAP: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.12, .84)", offset: 0.15 },
-  { transform: "translateY(-90px) rotate(-8deg) scale(.95, 1.07)", offset: 0.45 },
-  { transform: "scale(1.12, .86)", offset: 0.8 },
-  { transform: "scale(1)" },
-];
-
-/** Rubah yang ganti gerakan sendiri dan bisa disapa. Berhenti berganti saat gerak dikurangi. */
-export function FoxShow({ moods, className }: { moods: readonly FoxMood[]; className?: string }) {
-  const t = useT();
-  const reduced = useReducedMotionPref();
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (reduced) return;
-    const timer = setTimeout(() => setIndex((value) => value + 1), SHOW_MS);
-    return () => clearTimeout(timer);
-  }, [index, reduced]);
-  function greet(event: MouseEvent<HTMLButtonElement>) {
-    setIndex(index + 1);
-    if (!reduced) event.currentTarget.animate(LEAP, { duration: 760, easing: "ease-in-out" });
-  }
-  return (
-    <button type="button" onClick={greet} aria-label={t("Sapa rubah")} className={cn("block w-full cursor-pointer rounded-3xl", className)}>
-      <span key={index} className={index ? "eh-mood block" : "block"}>
-        <Fox mood={moods[index % moods.length]} />
-      </span>
-    </button>
-  );
+  return <Cut name={POSES[mood]} width="100%" className={className} />;
 }
 
 export function Cloud({ className, delay = 0 }: { className?: string; delay?: number }) {
@@ -111,8 +59,8 @@ export function Cloud({ className, delay = 0 }: { className?: string; delay?: nu
 
 export function SubjectIcon({ id, size = 36 }: { id: string; size?: number }) {
   return (
-    <span className="block flex-none" style={{ width: size, height: size }}>
-      <Image src={`/eduhub/subjects/${id}.svg`} alt="" aria-hidden="true" width={size} height={size} unoptimized className="block h-full w-full object-contain" />
+    <span aria-hidden="true" className="grid flex-none place-items-center" style={{ width: size, height: size }}>
+      <Cut name={SUBJECT_ART[id] ?? "buku"} width={["pohon1", "rumah", "merahputih", "candi2", "labu"].includes(SUBJECT_ART[id]) ? size * 0.74 : size} />
     </span>
   );
 }
@@ -122,7 +70,7 @@ export function UnreadBadge({ count }: { count: number }) {
   const t = useT();
   if (count === 0) return null;
   return (
-    <span className="flex-none rounded-full bg-[#B52E47] px-3 py-1 text-base font-black text-white">
+    <span className="flex-none rounded-full bg-[#FFD23F] px-3 py-0.5 text-base font-black text-[#24143F]">
       {count > 99 ? "99+" : count} <span className="max-sm:sr-only">{t("baru")}</span>
     </span>
   );
@@ -161,13 +109,9 @@ export function Segmented<T extends string | number>({
   );
 }
 
-export function SwitchRow({ label, description, checked, disabled, onToggle }: { label: string; description: string; checked: boolean; disabled?: boolean; onToggle: () => void }) {
+export function SwitchRow({ art, label, description, checked, disabled, onToggle }: { art: SpriteName; label: string; description: string; checked: boolean; disabled?: boolean; onToggle: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-5 border-b-2 border-[#ECEDF5] py-4">
-      <div>
-        <div className="text-lg font-black">{label}</div>
-        <div className="text-base text-[#4A4C66]">{description}</div>
-      </div>
+    <SettingRow art={art} label={label} description={description}>
       <button
         type="button"
         role="switch"
@@ -175,13 +119,28 @@ export function SwitchRow({ label, description, checked, disabled, onToggle }: {
         aria-label={label}
         disabled={disabled}
         onClick={onToggle}
-        className={cn(
-          "relative h-11 w-[74px] flex-none cursor-pointer rounded-full border-[2.5px] border-[#24243A] transition-colors disabled:cursor-wait disabled:opacity-60",
-          checked ? "bg-[#3CCB82]" : "bg-[#C9CBDE]",
-        )}
+        className={cn("relative h-11 w-[78px] flex-none cursor-pointer rounded-full transition-colors disabled:cursor-wait disabled:opacity-60", checked ? "bg-[#167A4B]" : "bg-[#6B5A94]")}
       >
-        <span className={cn("absolute left-1 top-1 h-[31px] w-[31px] rounded-full border-[2.5px] border-[#24243A] bg-white transition-[translate]", checked && "translate-x-[30px]")} />
+        <span className={cn("absolute left-[5px] top-[5px] h-[34px] w-[34px] rounded-full bg-white shadow-[0_2px_4px_rgb(20_8_60/.4)] transition-[translate]", checked && "translate-x-[34px]")} />
       </button>
+    </SettingRow>
+  );
+}
+
+/** Satu baris setelan: gambar kecil, nama, keterangan, dan pengaturnya di kanan. */
+export function SettingRow({ art, photo, label, description, children }: { art: SpriteName; /** Menggantikan gambarnya, misalnya foto profil. */ photo?: ReactNode; label: string; description?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t-[3px] border-[#EFE8D6] py-3.5">
+      <div className="flex min-w-0 flex-[1_1_190px] items-center gap-4">
+        <span className="grid h-[50px] w-[50px] flex-none place-items-center">
+          {photo ?? <Cut name={art} width={heightFor(art, 1) > 1.2 ? 36 : 46} />}
+        </span>
+        <div className="min-w-0">
+          <div className="text-lg font-black">{label}</div>
+          {description ? <div className="break-words text-base leading-snug">{description}</div> : null}
+        </div>
+      </div>
+      {children}
     </div>
   );
 }
@@ -204,11 +163,11 @@ export function StateMessage({
 }) {
   return (
     <div role={role} className={cn("mx-auto flex max-w-md flex-col items-center gap-2.5 px-2 py-6 text-center", className)}>
-      <div className="w-[116px]">
+      <div className="w-[150px]">
         <Fox mood={mood} />
       </div>
-      <h2 className="eh-title text-[28px]">{title}</h2>
-      {children ? <div className="text-[#4A4C66]">{children}</div> : null}
+      <h2 className="eh-title text-[30px]">{title}</h2>
+      {children ? <div className="text-[#4B3F6B]">{children}</div> : null}
       {action ? <div className="mt-2 flex flex-wrap justify-center gap-3">{action}</div> : null}
     </div>
   );
@@ -217,11 +176,6 @@ export function StateMessage({
 /** Kotak abu-abu berdenyut di tempat isi yang belum sampai. */
 export function Sk({ className, style }: { className?: string; style?: CSSProperties }) {
   return <span aria-hidden="true" className={cn("eh-sk block rounded-lg", className)} style={style} />;
-}
-
-/** Tab yang mengganti isi halaman: tetap menempel di atas panel saat isinya digulir. */
-export function PinnedBar({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("sticky top-[var(--appbar,0px)] z-10 -mx-5 bg-white px-5 py-3 md:top-0 md:-mx-7 md:px-7", className)}>{children}</div>;
 }
 
 /** Bentuk isi yang sedang diambil. Pembaca layar cukup mendengar satu kalimat. */
@@ -256,6 +210,19 @@ export function Loaded<T>({ state, loading, skeleton, children }: { state: { dat
     );
   }
   return <Waiting label={loading}>{skeleton ?? <div className="flex flex-col gap-4">{rowSkeleton}</div>}</Waiting>;
+}
+
+/** Kesalahan yang menghentikan langkah, misalnya gagal masuk. Untuk isian yang salah, pakai FormError. */
+export function AlertBanner({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <div role="alert" className="eh-pop flex items-start gap-3 rounded-2xl border-[2.5px] border-[#B52E47] bg-[#FFE8EC] px-4 py-3.5 text-[#7A1730]">
+      <CircleAlert aria-hidden="true" className="mt-0.5 h-6 w-6 flex-none text-[#B52E47]" strokeWidth={2.6} />
+      <div className="min-w-0">
+        {title ? <p className="text-lg font-black leading-snug">{title}</p> : null}
+        <p className="leading-snug">{children}</p>
+      </div>
+    </div>
+  );
 }
 
 export function FormError({ children }: { children: ReactNode }) {

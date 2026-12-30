@@ -52,7 +52,7 @@ const itemColumns = {
 const notFound = () => new ServiceError(404, "NOT_FOUND", "Aktivitas tidak ditemukan.");
 
 async function loadTarget(session: SessionRow, client: Reader) {
-  const [ctx] = await client
+  const contextQuery = client
     .select({
       title: adventures.title,
       theme: adventureVersions.theme,
@@ -63,45 +63,48 @@ async function loadTarget(session: SessionRow, client: Reader) {
     .innerJoin(adventures, eq(adventures.id, adventureVersions.adventureId))
     .where(eq(learningContexts.id, session.contextId))
     .limit(1);
-  if (!ctx) throw notFound();
 
   if (session.nodeId) {
-    const [node] = await client.select().from(nodes).where(eq(nodes.id, session.nodeId)).limit(1);
-    if (!node) throw notFound();
-    const rows: ItemRow[] = await client
-      .select(itemColumns)
-      .from(nodeItems)
-      .innerJoin(items, eq(items.id, nodeItems.itemId))
-      .where(eq(nodeItems.nodeId, node.id))
-      .orderBy(asc(nodeItems.sortOrder));
+    const [[ctx], [node], rows] = await Promise.all([
+      contextQuery,
+      client.select().from(nodes).where(eq(nodes.id, session.nodeId)).limit(1),
+      client
+        .select(itemColumns)
+        .from(nodeItems)
+        .innerJoin(items, eq(items.id, nodeItems.itemId))
+        .where(eq(nodeItems.nodeId, session.nodeId))
+        .orderBy(asc(nodeItems.sortOrder)),
+    ]);
+    if (!ctx || !node) throw notFound();
     return {
       ...ctx,
       kind: node.kind as NodeKind,
       nodeTitle: node.title,
       lessonBlocks: node.lessonBlocks as LessonBlockDTO[],
-      items: rows,
+      items: rows as ItemRow[],
       topicId: node.topicId,
     };
   }
 
-  const [mission] = await client
-    .select({ topicId: recoveryMissions.topicId, itemId: recoveryMissions.itemId, title: topics.title })
-    .from(recoveryMissions)
-    .innerJoin(topics, eq(topics.id, recoveryMissions.topicId))
-    .where(eq(recoveryMissions.id, session.recoveryId ?? ""))
-    .limit(1);
-  if (!mission?.itemId) throw notFound();
-  const rows: ItemRow[] = await client
-    .select(itemColumns)
-    .from(items)
-    .where(eq(items.id, mission.itemId));
+  const [[ctx], [mission]] = await Promise.all([
+    contextQuery,
+    client
+      .select({ ...itemColumns, missionTopicId: recoveryMissions.topicId, title: topics.title })
+      .from(recoveryMissions)
+      .innerJoin(topics, eq(topics.id, recoveryMissions.topicId))
+      .innerJoin(items, eq(items.id, recoveryMissions.itemId))
+      .where(eq(recoveryMissions.id, session.recoveryId ?? ""))
+      .limit(1),
+  ]);
+  if (!ctx || !mission) throw notFound();
+  const { missionTopicId, title, ...item } = mission;
   return {
     ...ctx,
     kind: "RECOVERY" as NodeKind,
-    nodeTitle: `Misi pemulihan: ${mission.title}`,
+    nodeTitle: `Misi pemulihan: ${title}`,
     lessonBlocks: [] as LessonBlockDTO[],
-    items: rows,
-    topicId: mission.topicId,
+    items: [item] as ItemRow[],
+    topicId: missionTopicId,
   };
 }
 
@@ -194,7 +197,7 @@ export async function startSession(
   });
 }
 
-async function requireOwnSession(sessionId: string, userId: string): Promise<SessionRow> {
+async function findSession(sessionId: string): Promise<SessionRow> {
   if (!isValidUuid(sessionId)) throw notFound();
   const [session] = await db
     .select()
@@ -202,18 +205,28 @@ async function requireOwnSession(sessionId: string, userId: string): Promise<Ses
     .where(eq(activitySessions.id, sessionId))
     .limit(1);
   if (!session) throw notFound();
-  // Anggota yang sudah mulai boleh menyelesaikan sesi walau penugasannya diarsipkan (Q10).
-  await requireLearningContextAccess(session.contextId, userId, { allowArchivedPublication: true });
   return session;
 }
 
-export async function getSession(sessionId: string, userId: string): Promise<ActivitySessionDTO> {
-  const session = await requireOwnSession(sessionId, userId);
-  const target = await loadTarget(session, db);
-  const results = await db
-    .select()
+async function requireSessionAccess(session: SessionRow, userId: string): Promise<void> {
+  // Anggota yang sudah mulai boleh menyelesaikan sesi walau penugasannya diarsipkan (Q10).
+  await requireLearningContextAccess(session.contextId, userId, { allowArchivedPublication: true });
+}
+
+const storedScores = (sessionId: string) =>
+  db
+    .select({ itemId: activityItemResults.itemId, scoreFraction: activityItemResults.scoreFraction })
     .from(activityItemResults)
     .where(eq(activityItemResults.sessionId, sessionId));
+
+export async function getSession(sessionId: string, userId: string): Promise<ActivitySessionDTO> {
+  const session = await findSession(sessionId);
+  // Dibaca bersamaan dengan pemeriksaan akses; bila aksesnya ditolak, seluruhnya gagal.
+  const [, target, results] = await Promise.all([
+    requireSessionAccess(session, userId),
+    loadTarget(session, db),
+    storedScores(sessionId),
+  ]);
   const byItem = new Map(results.map((r) => [r.itemId, r.scoreFraction]));
   const checked = target.items
     .filter((i) => byItem.has(i.id))
@@ -266,38 +279,36 @@ export async function checkAnswer(
   userId: string,
   answer: SubmittedAnswerDTO
 ): Promise<ActivityFeedbackItem> {
-  await requireOwnSession(sessionId, userId);
-  return withTransaction(async (tx) => {
-    const [session] = await tx
-      .select()
-      .from(activitySessions)
-      .where(eq(activitySessions.id, sessionId))
-      .for("update");
-    const target = await loadTarget(session, tx);
-    if (target.kind === "CHALLENGE") {
-      throw new ServiceError(409, "CONFLICT", "Jawaban tantangan dibahas sesudah dikumpulkan.");
-    }
-    const item = target.items.find((i) => i.id === answer.itemId);
-    if (!item) throw new ServiceError(400, "INVALID_INPUT", "Soal ini bukan bagian dari aktivitas.");
-    const [existing] = await tx
-      .select({ scoreFraction: activityItemResults.scoreFraction })
-      .from(activityItemResults)
-      .where(
-        and(eq(activityItemResults.sessionId, sessionId), eq(activityItemResults.itemId, item.id))
-      );
-    if (existing) return toFeedback(item, existing.scoreFraction);
-    if (session.state !== "open") {
-      throw new ServiceError(409, "CONFLICT", "Aktivitas ini sudah dikumpulkan.");
-    }
-    const graded = gradeAnswer(item, answer);
-    await tx.insert(activityItemResults).values({
-      sessionId,
-      itemId: item.id,
-      submittedAnswer: graded.submitted,
-      scoreFraction: graded.scoreFraction,
-    });
-    return toFeedback(item, graded.scoreFraction);
-  });
+  const session = await findSession(sessionId);
+  const [, target, stored] = await Promise.all([
+    requireSessionAccess(session, userId),
+    loadTarget(session, db),
+    storedScores(sessionId),
+  ]);
+  if (target.kind === "CHALLENGE") {
+    throw new ServiceError(409, "CONFLICT", "Jawaban tantangan dibahas sesudah dikumpulkan.");
+  }
+  const item = target.items.find((i) => i.id === answer.itemId);
+  if (!item) throw new ServiceError(400, "INVALID_INPUT", "Soal ini bukan bagian dari aktivitas.");
+  const existing = stored.find((row) => row.itemId === item.id);
+  if (existing) return toFeedback(item, existing.scoreFraction);
+
+  const graded = gradeAnswer(item, answer);
+  // Satu pernyataan: mengunci sesi yang masih terbuka, lalu menyimpan jawaban pertama saja.
+  const saved = await db.execute(sql`
+    with open_session as (
+      select id from activity_sessions where id = ${sessionId}::uuid and state = 'open' for update
+    )
+    insert into activity_item_results (session_id, item_id, submitted_answer, score_fraction)
+    select id, ${item.id}::uuid, ${JSON.stringify(graded.submitted)}::jsonb, ${graded.scoreFraction}::real from open_session
+    on conflict (session_id, item_id) do nothing
+    returning item_id`);
+  if (saved.rows.length > 0) return toFeedback(item, graded.scoreFraction);
+
+  // Kalah cepat dari permintaan lain: pakai jawaban yang sudah tersimpan, atau sesinya sudah ditutup.
+  const first = (await storedScores(sessionId)).find((row) => row.itemId === item.id);
+  if (!first) throw new ServiceError(409, "CONFLICT", "Aktivitas ini sudah dikumpulkan.");
+  return toFeedback(item, first.scoreFraction);
 }
 
 export async function submitSession(
@@ -305,7 +316,7 @@ export async function submitSession(
   userId: string,
   answers: SubmittedAnswerDTO[]
 ): Promise<ActivityResultDTO> {
-  await requireOwnSession(sessionId, userId);
+  await requireSessionAccess(await findSession(sessionId), userId);
 
   return withTransaction(async (tx) => {
     const [session] = await tx

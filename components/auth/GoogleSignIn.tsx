@@ -35,10 +35,10 @@ export function GoogleSignIn({ label, nextPath, ready }: { label: string; nextPa
         {busy ? t("Membuka Google") : label}
       </button>
       <FormError>{error}</FormError>
-      <div className="flex items-center gap-3 text-base text-[#4A4C66]">
-        <span aria-hidden="true" className="h-0.5 flex-1 bg-[#ECEDF5]" />
+      <div className="flex items-center gap-3 text-base text-[#4B3F6B]">
+        <span aria-hidden="true" className="h-0.5 flex-1 bg-[#EFE8D6]" />
         {t("atau pakai email")}
-        <span aria-hidden="true" className="h-0.5 flex-1 bg-[#ECEDF5]" />
+        <span aria-hidden="true" className="h-0.5 flex-1 bg-[#EFE8D6]" />
       </div>
     </>
   );

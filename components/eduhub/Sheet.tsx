@@ -25,10 +25,10 @@ export function Sheet({ title, mood, onClose, children }: { title: string; mood?
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="eh eh-dialog overflow-y-auto border-[#24243A] bg-white p-0 md:m-auto md:max-h-[calc(100dvh-32px)] md:w-[min(440px,calc(100vw-32px))] md:rounded-[28px] md:border-[2.5px] backdrop:bg-[#24243A]/50"
+      className="eh eh-dialog overflow-y-auto bg-white p-0 md:m-auto md:max-h-[calc(100dvh-32px)] md:w-[min(440px,calc(100vw-32px))] md:rounded-[30px] md:shadow-[0_10px_0_rgb(28_10_60/.35)] backdrop:bg-[#200840]/70"
     >
       <div className="p-6 max-md:px-5 max-md:pt-3">
-        <button type="button" onClick={onClose} aria-label={t("Tutup")} className="eh-up float-right -mr-2 -mt-2 grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-[#5A5D75]">
+        <button type="button" onClick={onClose} aria-label={t("Tutup")} className="eh-up float-right -mr-2 -mt-2 grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-[#5B4A80]">
           <X aria-hidden="true" className="h-6 w-6" strokeWidth={3} />
         </button>
         {mood ? (

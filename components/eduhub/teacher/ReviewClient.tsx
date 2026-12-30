@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import type { AdventureDraftDTO, ClassroomSummaryDTO, DraftItemDTO, DraftTopicDTO, PatchAdventureDraftRequestDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { api, failureMessage, newRequestId, useApi } from "../api";
+import { Board } from "@/components/kertas/kit";
 import { FormError, Loaded } from "../ui";
 import { WorkSkeleton } from "../PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -127,13 +127,13 @@ function ItemCard({ item, editable, save }: { item: DraftItemDTO; editable: bool
   const editor = useEditor(save);
   const doubtful = item.verificationStatus !== "verified";
   return (
-    <li className={cn("rounded-[20px] border-[2.5px] px-5 py-4", doubtful ? "border-[#B52E47] bg-[#FFF5F6]" : "border-[#DADBEA]")}>
+    <li className={cn("rounded-[20px] px-5 py-4", doubtful ? "bg-[#FFE1E6]" : "bg-[#F7F2FF]")}>
       {editor.editing ? (
         <ItemEditor item={item} busy={editor.busy} error={editor.error} onCancel={editor.close} onSave={(next) => void editor.submit({ items: [toPatchItem(next)] })} />
       ) : (
         <>
           <div className="flex flex-wrap items-start justify-between gap-x-4">
-            <span className="text-base font-extrabold text-[#4A4C66]">
+            <span className="text-base font-extrabold text-[#4B3F6B]">
               {t(POOL_LABEL[item.poolKind])}
               {doubtful ? <span className="text-[#96203A]">{t(", perlu kamu perbaiki")}</span> : null}
             </span>
@@ -147,7 +147,7 @@ function ItemCard({ item, editable, save }: { item: DraftItemDTO; editable: bool
           {item.kind === "mcq" ? (
             <ul className="mt-1.5">
               {item.options.map((option) => (
-                <li key={option.id} className={option.id === item.correctOptionId ? "font-black text-[#167A4B]" : "text-[#4A4C66]"}>
+                <li key={option.id} className={option.id === item.correctOptionId ? "font-black text-[#167A4B]" : "text-[#4B3F6B]"}>
                   {option.text}
                   {option.id === item.correctOptionId ? ` (${t("tepat")})` : ""}
                 </li>
@@ -164,7 +164,7 @@ function ItemCard({ item, editable, save }: { item: DraftItemDTO; editable: bool
               ))}
             </ul>
           )}
-          <p className="mt-1.5 text-base text-[#4A4C66]">
+          <p className="mt-1.5 text-base text-[#4B3F6B]">
             {item.explanation}
             {item.sourceRefs.length ? t(" (Sumber: {list})", { list: item.sourceRefs.map((ref) => t(ref)).join(", ") }) : ""}
           </p>
@@ -181,7 +181,7 @@ function TopicHeading({ topic, index, editable, save }: { topic: DraftTopicDTO; 
   const [objective, setObjective] = useState(topic.objective);
   if (editor.editing) {
     return (
-      <div className="flex flex-col gap-4 rounded-[20px] bg-[#F7F7FC] p-5">
+      <div className="flex flex-col gap-4 rounded-[20px] bg-[#FFF3D6] p-5">
         <Field label={t("Judul pos {index}", { index: index + 1 })} max={80} value={title} onChange={setTitle} />
         <Field label={t("Tujuan")} max={240} value={objective} onChange={setObjective} />
         <EditActions
@@ -203,7 +203,7 @@ function TopicHeading({ topic, index, editable, save }: { topic: DraftTopicDTO; 
         <h2 className="eh-title text-[28px]">
           {index + 1}. {topic.title}
         </h2>
-        <p className="text-[#4A4C66]">{topic.objective}</p>
+        <p className="text-[#4B3F6B]">{topic.objective}</p>
       </div>
       {editable ? (
         <button type="button" onClick={editor.open} aria-label={t("Ubah pos {index}", { index: index + 1 })} className="eh-link min-h-11 cursor-pointer">
@@ -247,12 +247,12 @@ function PublishPanel({ draft }: { draft: AdventureDraftDTO }) {
   }
 
   return (
-    <section aria-labelledby="bagikan" className="flex flex-col gap-4 rounded-[28px] bg-[#FFF1D8] px-6 py-6">
+    <Board aria-labelledby="bagikan" tone="#FFD23F" className="flex flex-col gap-4">
       <div>
-        <h2 id="bagikan" className="eh-title text-[28px]">
+        <h2 id="bagikan" className="eh-title text-[32px]">
           {t("Bagikan ke kelas")}
         </h2>
-        <p className="text-[#3A3B57]">
+        <p className="text-[#24143F]">
           {blocked ? t("Masih ada {invalidItemCount} soal bertanda merah. Perbaiki dulu, baru bisa dibagikan.", { invalidItemCount: draft.invalidItemCount }) : t("Murid belum bisa lihat sebelum kamu bagikan.")}
         </p>
       </div>
@@ -275,7 +275,7 @@ function PublishPanel({ draft }: { draft: AdventureDraftDTO }) {
             </select>
           </label>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 font-extrabold">
-            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="h-6 w-6 flex-none accent-[#6346D9]" />
+            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="h-6 w-6 flex-none accent-[#5B2BE0]" />
             {t("Aku sudah membaca pelajaran dan memeriksa jawabannya")}
           </label>
           <FormError>{error}</FormError>
@@ -284,7 +284,7 @@ function PublishPanel({ draft }: { draft: AdventureDraftDTO }) {
           </button>
         </>
       )}
-    </section>
+    </Board>
   );
 }
 
@@ -309,12 +309,11 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
   return (
     <>
       <div>
-        <Link href="/teacher" className="-ml-1 inline-flex min-h-11 items-center gap-1 font-extrabold text-[#4A4C66] max-md:hidden">
-          <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
+        <Link href="/teacher?tab=petualangan" className="eh-link inline-flex min-h-11 items-center max-md:hidden">
           {t("Studio guru")}
         </Link>
         {heading.editing ? (
-          <div className="flex flex-col gap-3">
+          <div data-board="1" className="k-card k-board flex flex-col gap-3">
             <Field label={t("Judul")} max={90} value={title} onChange={setTitle} />
             <EditActions
               busy={heading.busy}
@@ -328,7 +327,7 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4">
-            <h1 className="eh-title text-[clamp(28px,4.2vw,46px)]">{draft.title}</h1>
+            <h1 className="eh-title break-words text-[clamp(34px,4.4vw,60px)] !leading-none">{draft.title}</h1>
             {editable ? (
               <button type="button" onClick={heading.open} className="eh-link min-h-11 cursor-pointer">
                 {t("Ubah judul")}
@@ -336,7 +335,7 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
             ) : null}
           </div>
         )}
-        <p className="text-[#4A4C66]">
+        <p className="mt-2 text-lg font-extrabold">
           {[
             draft.grade ? t("Kelas {grade}.", { grade: draft.grade }) : "",
             draft.sourceKind === "material" ? t("Dari {sourceTitle}.", { sourceTitle: draft.sourceTitle }) : t("Dari topik, tanpa materi rujukan."),
@@ -351,10 +350,10 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
       {draft.topics.map((topic, index) => {
         const lesson = draft.nodes.find((node) => node.topicId === topic.id && node.kind === "LESSON");
         return (
-          <section key={topic.id} aria-label={t("Pos {index}", { index: index + 1 })} className="flex flex-col gap-4">
+          <Board key={topic.id} aria-label={t("Pos {index}", { index: index + 1 })} className="flex flex-col gap-4">
             <TopicHeading topic={topic} index={index} editable={editable} save={save} />
             {lesson ? (
-              <details className="rounded-[20px] bg-[#EEE9FF] px-5 py-3">
+              <details className="rounded-[20px] bg-[#CFEFFF] px-5 py-3">
                 <summary className="min-h-11 cursor-pointer content-center font-black">{t("Baca pelajarannya")}</summary>
                 <div className="flex flex-col gap-3 pb-2">
                   {lesson.lessonBlocks.map((block, position) => (
@@ -373,11 +372,11 @@ function Review({ draft, reload }: { draft: AdventureDraftDTO; reload: () => voi
                   <ItemCard key={item.id} item={item} editable={editable} save={save} />
                 ))}
             </ul>
-          </section>
+          </Board>
         );
       })}
       {draft.state === "ACTIVE" ? (
-        <p className="rounded-3xl bg-[#F7F7FC] px-6 py-5 text-[#4A4C66]">{t("Petualangan ini sudah kamu mainkan sendiri, jadi nggak bisa dibagikan. Buat yang baru dari studio guru.")}</p>
+        <p data-board="1" className="k-card k-board text-lg font-extrabold">{t("Petualangan ini sudah kamu mainkan sendiri, jadi nggak bisa dibagikan. Buat yang baru dari studio guru.")}</p>
       ) : (
         <PublishPanel draft={draft} />
       )}

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check } from "lucide-react";
 import type {
   AdventureDraftDTO,
   GenerationJobStage,
@@ -11,7 +10,12 @@ import type {
 } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { activateAdventure, api, ApiFailure, failureMessage, forgetActiveJob, useApi } from "./api";
-import { Fox, FormError, Loaded, StateMessage } from "./ui";
+import { Fox, FormError, Loaded, Meter, StateMessage } from "./ui";
+import { Board, GhostIsle, ISLES, Isle } from "@/components/kertas/kit";
+import { PaperPage } from "@/components/kertas/PaperPage";
+import { Cut } from "@/components/kertas/parts";
+import type { SpriteName } from "@/components/kertas/sprites";
+import { WaitingQuiz } from "./WaitingQuiz";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
@@ -23,7 +27,20 @@ const STAGES: { id: GenerationJobStage; label: string }[] = [
   { id: "verify", label: msg("Mengecek ulang jawaban") },
   { id: "persist", label: msg("Menyimpan petualangan") },
 ];
+// Porsi tiap tahap mengikuti lama kerjanya: menulis isi pos paling lama. Tahap "content" diisi per pos.
+const SHARE: Record<GenerationJobStage, number> = { prepare: 4, outline: 14, content: 60, verify: 18, persist: 4 };
+
+/** Hanya menghitung tahap dan pos yang benar-benar sudah selesai di server. */
+function percentDone(job: GenerationJobStatusDTO | null): number {
+  if (!job) return 0;
+  const current = STAGES.findIndex((stage) => stage.id === job.stage);
+  const before = STAGES.slice(0, current).reduce((sum, stage) => sum + SHARE[stage.id], 0);
+  const written = job.topics.filter((topic) => topic.written).length;
+  return Math.round(before + (job.stage === "content" && job.topics.length ? (SHARE.content * written) / job.topics.length : 0));
+}
+
 const DONE = new Set(["ready", "failed", "cancelled"]);
+const PEEK_MS = 2500;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function Ready({ job, forTeacher }: { job: GenerationJobStatusDTO; forTeacher: boolean }) {
@@ -48,42 +65,66 @@ function Ready({ job, forTeacher }: { job: GenerationJobStatusDTO; forTeacher: b
   return (
     <Loaded state={draft} loading={t("Hampir jadi")}>
       {(data) => (
-        <div className="eh-pop flex w-full max-w-[560px] flex-col items-center gap-4 text-center">
-          <div className="w-[160px]">
-            <Fox mood="celebrate" />
-          </div>
-          <h1 className="eh-title text-[clamp(34px,5vw,50px)]">{forTeacher ? t("Drafnya siap!") : t("Petualanganmu siap!")}</h1>
-          <p className="text-[19px] text-[#4A4C66]">
-            {t("{title}, {length} pos.", { title: data.title, length: data.topics.length })}{" "}
-            {data.sourceKind === "material" ? t("Penjelasannya diambil dari materimu.") : null}
+        <div className="flex w-full flex-col items-center gap-6 text-center">
+          <h1 className="eh-title text-[clamp(40px,5.4vw,76px)] !leading-none">{forTeacher ? t("Drafnya siap!") : t("Pulaumu udah jadi!")}</h1>
+          <p className="text-[clamp(18px,1.6vw,22px)] font-extrabold">
+            {t("{title}, {length} pos.", { title: data.title, length: data.topics.length })} {data.sourceKind === "material" ? t("Penjelasannya diambil dari materimu.") : null}
           </p>
-          <ol className="flex w-full flex-col gap-2 rounded-3xl bg-[#F7F7FC] p-5 text-left">
-            {data.topics.map((topic, index) => (
-              <li key={topic.id} className="flex gap-3">
-                <span className="eh-title text-[#4830A9]">{index + 1}</span>
-                <span className="font-extrabold">{topic.title}</span>
-              </li>
-            ))}
-          </ol>
-          {data.sourceTruncated ? (
-            <p className="text-base text-[#6E3F05]">
-              {t("Materinya panjang, jadi yang dipakai {count} dari {total} karakter.", { count: data.sourceUsedChars.toLocaleString(localeTag()), total: data.sourceTotalChars.toLocaleString(localeTag()) })}
-            </p>
-          ) : null}
-          <p className="text-base text-[#4A4C66]">{t("Disusun AI, jadi tetap bisa keliru. Kalau ada yang aneh, laporkan dari soalnya.")}</p>
-          <FormError>{error}</FormError>
-          {forTeacher ? (
-            <Link href={`/teacher/adventures/${data.adventureId}/review`} className="eh-btn eh-btn-primary eh-btn-lg w-full max-w-[440px]">
-              {t("Tinjau dan ubah")}
-            </Link>
-          ) : (
-            <button type="button" disabled={busy} onClick={() => void start(data)} className="eh-btn eh-btn-gold eh-btn-lg w-full max-w-[440px]">
-              {busy ? t("Membuka peta") : t("Mulai jelajah")}
-            </button>
-          )}
+          <TopicIsles topics={data.topics.map((topic) => ({ title: topic.title, written: true }))} />
+          <Board className="flex w-full max-w-[860px] flex-col items-center gap-x-8 gap-y-4 text-center md:flex-row md:text-left">
+            <Cut name="r_joget" width={120} />
+            <div className="min-w-0 flex-1">
+              {data.sourceTruncated ? (
+                <p className="mb-1.5">
+                  {t("Materinya panjang, jadi yang dipakai {count} dari {total} karakter.", { count: data.sourceUsedChars.toLocaleString(localeTag()), total: data.sourceTotalChars.toLocaleString(localeTag()) })}
+                </p>
+              ) : null}
+              <p>{t("Disusun AI, jadi tetap bisa keliru. Kalau ada yang aneh, laporkan dari soalnya.")}</p>
+              {error ? <FormError>{error}</FormError> : null}
+            </div>
+            {forTeacher ? (
+              <Link href={`/teacher/adventures/${data.adventureId}/review`} className="eh-btn eh-btn-gold eh-btn-lg max-md:w-full">
+                {t("Tinjau dan ubah")}
+              </Link>
+            ) : (
+              <button type="button" disabled={busy} onClick={() => void start(data)} className="eh-btn eh-btn-gold eh-btn-lg max-md:w-full">
+                {busy ? t("Membuka peta") : t("Mulai jelajah")}
+              </button>
+            )}
+          </Board>
         </div>
       )}
     </Loaded>
+  );
+}
+
+const ART: SpriteName[] = ["bunga", "pohon1", "katak", "jamur", "semak"];
+const DROP = ["", "lg:mt-14", "lg:mt-3", "lg:mt-[70px]", "lg:mt-6"];
+
+/** Satu pulau untuk tiap pos. Garis putus-putusnya jadi pulau begitu posnya selesai ditulis di server. */
+function TopicIsles({ topics }: { topics: { title: string; written: boolean }[] }) {
+  const t = useT();
+  const writing = topics.findIndex((topic) => !topic.written);
+  return (
+    <ol aria-live="polite" className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-[18px] md:gap-x-6">
+      {topics.map((topic, index) => (
+        <li key={`${index}-${topic.title}`} className={cn("flex w-[calc(50%-10px)] max-w-[156px] flex-col items-center md:w-[212px] md:max-w-none", DROP[index % DROP.length])}>
+          {topic.written ? (
+            <div className="eh-pop w-full">
+              <Isle isle={ISLES[index % ISLES.length]} art={ART[index % ART.length]} ratio="1 / .8" />
+            </div>
+          ) : (
+            <div className="w-full pb-3 pt-[22%]">
+              <GhostIsle delay={index * 0.35} />
+            </div>
+          )}
+          <span data-board="1" className="k-card relative -mt-[17%] w-[96%] !rounded-[20px] px-3.5 pb-3 pt-2.5 text-center">
+            {topic.title ? <strong className="block break-words text-base font-black leading-tight md:text-lg md:leading-tight">{topic.title}</strong> : null}
+            <span className="text-[15px] font-black text-[#5B2BE0]">{topic.written ? t("Jadi") : topic.title && index === writing ? t("Lagi ditulis") : t("Antre")}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -99,21 +140,39 @@ export function GenerationClient({ jobId }: { jobId: string }) {
   // Setiap putaran meminta server mengerjakan satu tahap, jadi kemajuannya nyata.
   useEffect(() => {
     let stopped = false;
+    // Selama satu tahap berjalan, tanya kemajuannya supaya pos yang baru jadi langsung terlihat.
+    const peek = setInterval(() => {
+      api<GenerationJobStatusDTO>(`/generations/${jobId}`)
+        .then((latest) => {
+          if (!stopped) setJob((old) => (old && !DONE.has(old.state) && !DONE.has(latest.state) && latest.updatedAt >= old.updatedAt ? latest : old));
+        })
+        .catch(() => {});
+    }, PEEK_MS);
     async function loop() {
       let failures = 0;
+      let mark = "";
       while (!stopped) {
         try {
           const next = await api<GenerationJobStatusDTO>(`/generations/${jobId}/advance`, { method: "POST" });
           if (stopped) return;
           failures = 0;
           setJob(next);
-          if (DONE.has(next.state)) return forgetActiveJob();
-          await wait(1200);
+          if (DONE.has(next.state)) {
+            clearInterval(peek);
+            return forgetActiveJob();
+          }
+          // Maju terus tanpa jeda; menunggu hanya bila server sedang mengulang atau dikerjakan tab lain.
+          const now = `${next.stage}:${next.topics.filter((topic) => topic.written).length}`;
+          if (now === mark) await wait(1500);
+          mark = now;
         } catch (failure) {
           if (stopped) return;
           failures += 1;
           const temporary = failure instanceof ApiFailure && (failure.status === 0 || failure.status >= 429);
-          if (!temporary || failures > 4) return setError(failureMessage(failure));
+          if (!temporary || failures > 4) {
+            clearInterval(peek);
+            return setError(failureMessage(failure));
+          }
           await wait(2500 * failures);
         }
       }
@@ -121,6 +180,7 @@ export function GenerationClient({ jobId }: { jobId: string }) {
     void loop();
     return () => {
       stopped = true;
+      clearInterval(peek);
     };
   }, [jobId, run]);
 
@@ -137,6 +197,7 @@ export function GenerationClient({ jobId }: { jobId: string }) {
   }
 
   const current = STAGES.findIndex((stage) => stage.id === job?.stage);
+  const percent = percentDone(job);
 
   let content;
   if (error) {
@@ -191,46 +252,41 @@ export function GenerationClient({ jobId }: { jobId: string }) {
       </StateMessage>
     );
   } else {
+    const topics = job?.topics ?? [];
+    const writing = topics.findIndex((topic) => !topic.written);
+    const stage = STAGES[Math.max(0, current)];
     content = (
-      <div className="flex flex-col items-center gap-8">
-        <div className="flex flex-wrap items-center justify-center gap-x-14 gap-y-6">
-          <div className="w-[180px]">
+      <div className="flex w-full flex-col items-center gap-5 md:gap-[26px]">
+        <h1 className="eh-title text-center text-[clamp(40px,5.4vw,76px)] !leading-none">{t("Pulaumu lagi dibangun")}</h1>
+        <div className="flex w-full max-w-[760px] items-end gap-2.5 md:gap-[22px]">
+          <div className="w-[104px] flex-none md:w-[170px]">
             <Fox mood={current <= 0 ? "read" : current === 1 ? "explore" : "write"} />
           </div>
-          <div>
-            <h1 className="eh-title text-[40px]">{t("Lagi disusun")}</h1>
-            <p className="text-[#4A4C66]">{t("Bisa beberapa menit. Biarkan halaman ini terbuka.")}</p>
-            <ul aria-live="polite" className="mt-5 flex flex-col gap-3.5">
-              {STAGES.map((stage, index) => {
-                const done = index < current;
-                const now = index === current;
-                return (
-                  <li
-                    key={stage.id}
-                    aria-current={now ? "step" : undefined}
-                    className={cn("flex items-center gap-3 text-[19px] font-extrabold", done || now ? "text-[#24243A]" : "text-[#686A82]")}
-                  >
-                    <span
-                      className={cn(
-                        "grid h-8 w-8 flex-none place-items-center rounded-full border-[2.5px] text-white",
-                        done ? "border-[#167A4B] bg-[#167A4B]" : now ? "animate-pulse border-[#6346D9] bg-[#EEE9FF]" : "border-[#C9CBDE]"
-                      )}
-                    >
-                      {done ? <Check aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={4} /> : null}
-                    </span>
-                    {t(stage.label)}
-                    <span className="sr-only">{done ? t("selesai") : now ? t("sedang dikerjakan") : t("menunggu")}</span>
-                  </li>
-                );
-              })}
-            </ul>
+          <div className="min-w-0 flex-1 pb-3.5">
+            <p aria-live="polite" className="mb-2.5 break-words text-[17px] font-black leading-snug md:text-[21px]">
+              {stage.id === "content" && writing >= 0 ? t("Menulis pos {number}: {title}", { number: writing + 1, title: topics[writing].title }) : t(stage.label)}
+            </p>
+            <Meter label={t("Kemajuan penyusunan")} value={percent} max={100} tone="#FFD23F" track="#3A1794" className="!h-[30px] border-[5px] border-white" />
           </div>
+          <span className="eh-title min-w-[2.1em] flex-none pb-2 text-right text-[32px] !leading-none md:text-[52px]">{percent}%</span>
         </div>
-        <button type="button" disabled={busy || !job} onClick={() => void act("cancel")} className="eh-link min-h-11 cursor-pointer disabled:opacity-50">
+        <p className="text-center font-extrabold">{t("Biasanya 1 sampai 3 menit. Biarkan halaman ini terbuka.")}</p>
+        <TopicIsles topics={topics.length ? topics : Array.from({ length: 4 }, () => ({ title: "", written: false }))} />
+        <WaitingQuiz />
+        <button type="button" disabled={busy || !job} onClick={() => void act("cancel")} className="min-h-11 cursor-pointer font-black underline underline-offset-4 disabled:opacity-60">
           {t("Batalkan")}
         </button>
       </div>
     );
+    return <Night>{content}</Night>;
   }
-  return <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10">{content}</main>;
+  return <Night>{job?.state === "ready" && !error ? content : <Board className="w-full max-w-[560px]">{content}</Board>}</Night>;
+}
+
+function Night({ children }: { children: ReactNode }) {
+  return (
+    <PaperPage papers={["#FF4F8B", "#A43DF0", "#6C35F0"]} phase={0.9} ink="#FFFFFF" bare>
+      <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col items-center justify-center px-[18px] py-8 md:px-10 md:py-14">{children}</main>
+    </PaperPage>
+  );
 }

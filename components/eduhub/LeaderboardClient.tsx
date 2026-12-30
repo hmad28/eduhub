@@ -2,58 +2,52 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { ClassroomSummaryDTO, LeaderboardDTO, LeaderboardRowDTO } from "@/types/eduhub";
 import { cn } from "@/lib/utils";
 import { useApi } from "./api";
-import { Art, Cloud, Loaded, Segmented, StateMessage } from "./ui";
+import { Avatar, avatarArt } from "@/components/kertas/Avatar";
+import { Board, PAGE, PageHead } from "@/components/kertas/kit";
+import { Diorama, Prop } from "@/components/kertas/parts";
+import { Loaded, Segmented, StateMessage } from "./ui";
 import { PodiumSkeleton, RowsSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import type { Translate } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
 
 const PODIUM = [
-  { index: 1, art: "silver", push: "pt-11" },
-  { index: 0, art: "gold", push: "" },
-  { index: 2, art: "bronze", push: "pt-[74px]" },
+  { index: 1, isle: "pulauT", push: "mt-9 md:mt-[70px]", size: 50 },
+  { index: 0, isle: "pulauK", push: "", size: 58 },
+  { index: 2, isle: "pulauP", push: "mt-14 md:mt-[112px]", size: 50 },
 ] as const;
-
-function Avatar({ id, size, className }: { id: number; size: number; className?: string }) {
-  return (
-    <Image src={`/eduhub/avatars/${id}.svg`} alt="" aria-hidden="true" width={size} height={size} unoptimized className={cn("flex-none object-contain", className)} />
-  );
-}
 
 const nameOf = (t: Translate, row: LeaderboardRowDTO) => (row.isMe ? t("{nickname} (kamu)", { nickname: row.nickname }) : row.nickname);
 
-const MEDAL = ["#F8B83E", "#DADBEA", "#E8A06A"];
+const MEDAL = ["#FFD23F", "#CFE6FF", "#FFC3A1"];
 
 function Podium({ rows, showGrade }: { rows: LeaderboardRowDTO[]; showGrade: boolean }) {
   const t = useT();
   return (
-    <ol aria-label={t("Tiga teratas")} className="mx-auto flex w-full max-w-[700px] items-start gap-[clamp(4px,2vw,22px)]">
-      {PODIUM.map(({ index, art, push }) => {
+    <ol data-watch="1" suppressHydrationWarning aria-label={t("Tiga teratas")} className="mx-auto mt-2 flex w-full max-w-[900px] items-start justify-center md:gap-[26px]">
+      {PODIUM.map(({ index, isle, push, size }) => {
         const row = rows[index];
-        if (!row) return <li key={art} aria-hidden="true" className="flex-1" />;
+        if (!row) return <li key={isle} aria-hidden="true" className="flex-1" />;
         return (
-          <li key={art} className={cn("eh-pin flex min-w-0 flex-1 flex-col items-center", push)} style={{ animationDelay: `${0.35 - index * 0.12}s` }}>
-            <div className="eh-float relative w-full max-w-[230px] pt-[clamp(34px,6.6vw,50px)]" style={{ animationDelay: `-${index * 1.3}s` }}>
-              <div className="eh-wiggle absolute inset-x-0 top-0 z-[1] flex justify-center">
-                <Avatar id={row.avatar} size={92} className={cn("h-auto w-[clamp(52px,7.4vw,76px)]", index === 0 && "eh-medal")} />
-              </div>
-              <div className="relative">
-                <Art src={`islands/podium-${art}`} />
-                <span className="absolute left-1/2 top-[46%] grid h-[clamp(30px,6vw,50px)] w-[clamp(30px,6vw,50px)] -translate-x-1/2 place-items-center rounded-full border-[3.5px] border-[#24243A]" style={{ background: MEDAL[index] }}>
-                  <span className="eh-title text-[clamp(18px,3.4vw,30px)] !leading-none">
-                    <span className="sr-only">{t("Urutan")} </span>
-                    {row.rank}
-                  </span>
+          <li key={isle} className={cn("flex min-w-0 flex-1 flex-col items-center", push)}>
+            <Diorama width="100%" ratio="1 / 1.02">
+              <Prop name={isle} size={100} x={50} bottom={0} z={-20} />
+              <Prop name={avatarArt(row.avatar)} size={size} x={50} bottom={43} z={40} delay={300 + index * 160} />
+            </Diorama>
+            <div data-board="1" className="k-card relative -mt-[27%] w-[94%] max-w-[210px] !rounded-[24px] px-2 pb-2.5 pt-5 text-center md:px-5 md:pb-3.5 md:pt-8">
+              <span className="eh-title absolute -top-5 left-1/2 grid h-[38px] w-[38px] -translate-x-1/2 place-items-center rounded-full border-[5px] border-white text-[19px] !leading-none md:-top-7 md:h-[52px] md:w-[52px] md:text-[27px]" style={{ background: MEDAL[index] }}>
+                <span>
+                  <span className="sr-only">{t("Urutan")} </span>
+                  {row.rank}
                 </span>
-              </div>
+              </span>
+              <div className="eh-title break-words text-[clamp(18px,2.3vw,32px)] !leading-[1.05]">{nameOf(t, row)}</div>
+              <div className="font-black">{t("{count} XP", { count: row.xp.toLocaleString(localeTag()) })}</div>
+              {showGrade && row.grade ? <div className="text-[15px]">{t("Kelas {grade}", { grade: row.grade })}</div> : null}
             </div>
-            <div className="eh-title mt-1 max-w-full truncate text-[clamp(18px,2.6vw,24px)]">{nameOf(t, row)}</div>
-            <div className="font-black text-[#2D4256]">{t("{count} XP", { count: row.xp.toLocaleString(localeTag()) })}</div>
-            {showGrade && row.grade ? <div className="text-[15px] text-[#2D4256]">{t("Kelas {grade}", { grade: row.grade })}</div> : null}
           </li>
         );
       })}
@@ -66,18 +60,16 @@ function Row({ row, showGrade }: { row: LeaderboardRowDTO; showGrade: boolean })
   return (
     <li
       aria-current={row.isMe ? "true" : undefined}
-      className={cn(
-        "eh-pin flex min-h-[66px] items-center gap-3.5 rounded-[20px] border-[2.5px] py-1.5 pl-3.5 pr-5",
-        row.isMe ? "border-[#6346D9] bg-[#EEE9FF] text-[#4830A9]" : "border-transparent"
-      )}
+      className="grid min-h-[66px] grid-cols-[34px_50px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[20px] px-3.5 py-1.5 text-[19px] font-black md:gap-[18px] md:px-6"
+      style={row.isMe ? { background: "#FFE48A" } : undefined}
     >
-      <span className="eh-title min-w-[34px] text-center text-[22px]">{row.rank.toLocaleString(localeTag())}</span>
+      <span className="eh-title text-[25px]">{row.rank.toLocaleString(localeTag())}</span>
       <Avatar id={row.avatar} size={46} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-lg font-black">{nameOf(t, row)}</span>
-        {showGrade && row.grade ? <span className="block text-[15px] text-[#4A4C66]">{t("Kelas {grade}", { grade: row.grade })}</span> : null}
+      <span className="min-w-0">
+        <span className="block break-words leading-tight">{nameOf(t, row)}</span>
+        {showGrade && row.grade ? <span className="block text-[15px] font-extrabold">{t("Kelas {grade}", { grade: row.grade })}</span> : null}
       </span>
-      <span className="whitespace-nowrap text-lg font-black">{t("{count} XP", { count: row.xp.toLocaleString(localeTag()) })}</span>
+      <span className="whitespace-nowrap">{t("{count} XP", { count: row.xp.toLocaleString(localeTag()) })}</span>
     </li>
   );
 }
@@ -106,41 +98,33 @@ export function LeaderboardClient({ grade }: { grade: number | null }) {
   const showGrade = tab === "all";
 
   return (
-    <div>
-      <section className="relative overflow-clip bg-[#C4E7FF]">
-        <Cloud className="left-[2%] top-36 w-32" />
-        <Cloud className="right-[3%] top-28 w-40" delay={6} />
-        <div className="relative mx-auto flex max-w-[860px] flex-col gap-6 px-5 pb-7 pt-4 max-md:gap-4 md:px-7 md:pt-8">
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3.5">
-            <div className="max-md:order-last max-md:w-full max-md:text-center">
-              <h1 className="eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only">{t("Peringkat")}</h1>
-              <p className="text-[#2D4256]">{t("XP minggu ini. Mulai dari nol lagi hari Senin.")}</p>
-            </div>
-            <Segmented label={t("Peringkat siapa")} value={tab ?? ""} onChange={setChosen} options={tabs} className="!bg-white [&>button[aria-pressed=true]]:!bg-[#6346D9] [&>button[aria-pressed=true]]:!text-white" />
-          </div>
-          <Loaded state={board} loading={t("Lagi hitung XP")} skeleton={<PodiumSkeleton />}>
-            {(data) =>
-              data.top.length ? (
-                <Podium key={tab} rows={data.top.slice(0, 3)} showGrade={showGrade} />
-              ) : (
-                <StateMessage mood="encourage" title={t("Masih kosong")}>
-                  {t("Belum ada yang dapat XP minggu ini. Kamu bisa jadi yang pertama.")}
-                </StateMessage>
-              )
-            }
-          </Loaded>
-        </div>
-      </section>
+    <div className={PAGE}>
+      <PageHead title={t("Peringkat minggu ini")} note={t("XP mulai dari nol lagi tiap Senin.")}>
+        <Segmented label={t("Peringkat siapa")} value={tab ?? ""} onChange={setChosen} options={tabs} />
+      </PageHead>
+      <Loaded state={board} loading={t("Lagi hitung XP")} skeleton={<PodiumSkeleton />}>
+        {(data) =>
+          data.top.length ? (
+            <Podium key={tab} rows={data.top.slice(0, 3)} showGrade={showGrade} />
+          ) : (
+            <Board>
+              <StateMessage mood="encourage" title={t("Masih kosong")}>
+                {t("Belum ada yang dapat XP minggu ini. Kamu bisa jadi yang pertama.")}
+              </StateMessage>
+            </Board>
+          )
+        }
+      </Loaded>
       {board.data ? (
-        <div className="mx-auto flex max-w-[760px] flex-col gap-5 px-5 pb-14 pt-[26px] md:px-7">
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-            <p className="flex-[1_1_260px] text-lg font-extrabold">{message(t, board.data)}</p>
-            <Link href="/learn" className="eh-btn eh-btn-primary max-md:w-full">
+        <Board>
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+            <p className="flex-[1_1_260px] text-xl font-black leading-snug">{message(t, board.data)}</p>
+            <Link href="/learn" className="eh-btn eh-btn-gold max-md:w-full">
               {t("Cari XP")}
             </Link>
           </div>
           {board.data.top.length > 3 ? (
-            <ol start={4} aria-label={t("Urutan berikutnya")} className="flex flex-col gap-1">
+            <ol start={4} aria-label={t("Urutan berikutnya")}>
               {board.data.top.slice(3).map((row) => (
                 <Row key={row.rank} row={row} showGrade={showGrade} />
               ))}
@@ -148,29 +132,29 @@ export function LeaderboardClient({ grade }: { grade: number | null }) {
           ) : null}
           {board.data.around.length ? (
             <>
-              <div aria-hidden="true" className="flex justify-center gap-[7px]">
+              <div aria-hidden="true" className="flex justify-center gap-[7px] py-3">
                 {[0, 1, 2].map((dot) => (
-                  <span key={dot} className="h-2 w-2 rounded-full bg-[#A9ABC4]" />
+                  <span key={dot} className="h-2.5 w-2.5 rounded-full bg-[#C9BEFF]" />
                 ))}
               </div>
-              <ol aria-label={t("Di sekitarmu")} className="flex flex-col gap-1">
+              <ol aria-label={t("Di sekitarmu")}>
                 {board.data.around.map((row) => (
                   <Row key={row.rank} row={row} showGrade={showGrade} />
                 ))}
               </ol>
             </>
           ) : null}
-          <p className="text-base text-[#4A4C66]">
+          <p className="mt-4 text-base">
             {t("Yang tampil cuma nama panggilan, kelas, dan XP.")}{" "}
             <Link href="/settings?tab=pengaturan" className="eh-link">
               {board.data.visible ? t("Nggak mau ikut? Matikan di pengaturan") : t("Mau ikut lagi? Nyalakan di pengaturan")}
             </Link>
           </p>
-        </div>
+        </Board>
       ) : board.error ? null : (
-        <div aria-hidden="true" className="mx-auto max-w-[760px] px-5 pb-14 pt-[26px] md:px-7">
+        <Board>
           <RowsSkeleton />
-        </div>
+        </Board>
       )}
     </div>
   );

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Zap } from "lucide-react";
 import { useT } from "@/components/i18n/LocaleProvider";
 import type { Translate } from "@/lib/i18n/translate";
 import type { EnergyDTO } from "@/types/eduhub";
@@ -12,6 +11,7 @@ import { SaveLink } from "./guest";
 import { Sheet } from "./Sheet";
 import { Fox, Sk } from "./ui";
 import { useViewer } from "./Viewer";
+import { Cut } from "@/components/kertas/parts";
 
 export function useEnergy() {
   const pathname = usePathname();
@@ -35,8 +35,8 @@ export function EnergyBar({ energy, className }: { energy: EnergyDTO; className?
       {Array.from({ length: Math.min(energy.max, 10) }, (_, index) => {
         const on = index < Math.ceil((energy.left / energy.max) * Math.min(energy.max, 10));
         return (
-          <span key={index} className={cn("grid h-12 min-w-0 flex-1 place-items-center rounded-xl border-[2.5px] border-[#24243A]", on ? "bg-[#F8B83E] text-[#24243A]" : "bg-[#ECEDF5] text-[#A9ABC4]")}>
-            <Zap aria-hidden="true" className="h-5 w-5" strokeWidth={2.6} fill={on ? "currentColor" : "none"} />
+          <span key={index} className="grid min-w-0 flex-1 place-items-center">
+            <Cut name="petir" width="min(44px, 90%)" style={on ? undefined : { filter: "grayscale(1) opacity(.35)" }} />
           </span>
         );
       })}
@@ -48,9 +48,9 @@ export function EnergyBar({ energy, className }: { energy: EnergyDTO; className?
 function PlanSoon({ className }: { className?: string }) {
   const t = useT();
   return (
-    <p className={cn("flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl bg-[#F4F5FB] px-4 py-3 text-left font-extrabold", className)}>
+    <p className={cn("flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[20px] bg-[#FFD23F] px-4 py-3 text-left font-extrabold", className)}>
       <span>{t("Paket langganan")}</span>
-      <span className="rounded-full bg-[#E5F8EB] px-3 py-1 text-[#0F5A37]">{t("Segera hadir")}</span>
+      <span className="rounded-full bg-[#24143F] px-3 py-1 text-white">{t("Segera hadir")}</span>
     </p>
   );
 }
@@ -62,7 +62,7 @@ function EnergyDetails({ energy }: { energy: EnergyDTO }) {
     <>
       <EnergyBar energy={energy} />
       <p className="mt-3 text-center font-extrabold">{energy.left < energy.max ? refillText(t, energy.minutesToFull) : t("Lagi penuh")}</p>
-      <ul className="mt-4 flex flex-col gap-2 text-[#4A4C66]">
+      <ul className="mt-4 flex flex-col gap-2">
         <li>{t("Bikin petualangan atau ujian dari materimu memakai 1 energi, karena disusun AI.")}</li>
         <li>{t("Belajar, latihan, dan mengulang nggak memakai energi. Kalau AI-nya gagal, energimu balik.")}</li>
       </ul>
@@ -86,12 +86,10 @@ export function EnergyPill({ className }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("Energi {left} dari {max}, lihat penjelasannya", { left: data.left, max: data.max })}
-        className={cn("eh-up flex min-h-11 flex-none cursor-pointer items-center gap-1 rounded-full text-base font-black", className)}
+        className={cn("k-stat !min-h-11 flex-none cursor-pointer !text-base md:!min-h-12 md:!text-lg", className)}
       >
-        <span className={cn("flex h-9 items-center gap-1 rounded-full px-2.5 md:h-11 md:px-3.5", empty ? "bg-[#ECEDF5] text-[#4A4C66]" : "bg-[#E5F8EB] text-[#0F5A37]")}>
-          <Zap aria-hidden="true" className="h-5 w-5" strokeWidth={2.6} fill={empty ? "none" : "currentColor"} />
-          {data.left}
-        </span>
+        <Cut name="petir" width={22} style={empty ? { filter: "grayscale(1) opacity(.45)" } : undefined} />
+        {data.left}
       </button>
       {open ? (
         <Sheet title={empty ? t("Energimu habis") : t("Energi")} mood={empty ? "resting" : undefined} onClose={() => setOpen(false)}>
@@ -106,16 +104,16 @@ export function EnergyPill({ className }: { className?: string }) {
 export function OutOfEnergy({ energy }: { energy: EnergyDTO }) {
   const t = useT();
   return (
-    <section role="status" className="flex flex-col items-center gap-4 rounded-[28px] border-[2.5px] border-[#24243A] bg-white px-5 py-6 text-center sm:px-8">
-      <div className="w-[104px]">
+    <section role="status" data-board="1" className="k-card flex flex-col items-center gap-4 px-5 py-7 text-center sm:px-8">
+      <div className="w-[160px]">
         <Fox mood="resting" />
       </div>
       <div>
-        <h2 className="eh-title text-[27px]">{t("Energimu habis")}</h2>
+        <h2 className="eh-title text-[36px]">{t("Energimu habis")}</h2>
         <p className="font-extrabold">{refillText(t, energy.minutesToFull)}</p>
       </div>
       <EnergyBar energy={energy} className="max-w-[340px]" />
-      <p className="max-w-[28em] text-[#4A4C66]">{t("Sambil nunggu, petualangan yang sudah jadi dan latihan ujian tetap bisa kamu kerjakan.")}</p>
+      <p className="max-w-[28em]">{t("Sambil nunggu, petualangan yang sudah jadi dan latihan ujian tetap bisa kamu kerjakan.")}</p>
       <PlanSoon className="max-w-[340px] justify-center text-center" />
     </section>
   );

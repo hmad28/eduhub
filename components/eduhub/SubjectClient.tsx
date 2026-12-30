@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft } from "lucide-react";
 import type { ChapterInfo, SubjectInfo, SubjectWithCount } from "@/lib/curriculum";
-import { cn } from "@/lib/utils";
-import { Art, Segmented, StateMessage, SubjectIcon } from "./ui";
+import { BackPill, Board, ISLES, Isle, PAGE } from "@/components/kertas/kit";
+import { Segmented, StateMessage, SubjectIcon } from "./ui";
 import { findChapterContext } from "@/lib/chapter-progress";
 import type { LearningContextSummaryDTO } from "@/types/eduhub";
 import { useApi } from "./api";
@@ -39,7 +38,8 @@ export function SubjectClient({
   const locale = useLocale();
   const [book, setBook] = useState(0);
   const [semester, setSemester] = useState(1);
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState(0);
+  const detail = useRef<HTMLDivElement>(null);
   const { data: contexts } = useApi<LearningContextSummaryDTO[]>("/learning-contexts");
   const chapters = books[book] ?? [];
   const half = Math.ceil(chapters.length / 2);
@@ -47,50 +47,52 @@ export function SubjectClient({
     .map((chapter, index) => ({ chapter, index }))
     .filter(({ index }) => (semester === 1 ? index < half : index >= half));
 
+  const picked = chapters[open];
+  const contextOf = (chapter: ChapterInfo) => findChapterContext(contexts ?? [], grade, chapter.title);
+  const pickedContext = picked && contextOf(picked);
+  const params = picked && new URLSearchParams({ mapel: subject.id, topik: topicFor(t, subject.name, grade, picked) });
+
+  function pick(index: number) {
+    setOpen(index);
+    if (!matchMedia("(min-width: 64rem)").matches) detail.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   return (
-    <div>
-      <nav aria-label={t("Ganti mapel")} className="sticky top-[var(--appbar,0px)] z-10 flex gap-2.5 overflow-x-auto bg-white px-5 py-3.5 max-md:gap-2 max-md:py-2.5 [scrollbar-width:none] md:top-0 md:px-6">
-        {subjects.map((item) => {
-          const on = item.id === subject.id;
-          return (
-            <Link
-              key={item.id}
-              href={`/learn/subjects/${item.id}`}
-              aria-current={on ? "page" : undefined}
-              style={on ? { background: item.tint } : undefined}
-              className={cn(
-                "eh-up eh-wiggle flex min-h-[58px] flex-none items-center gap-2.5 whitespace-nowrap rounded-[18px] border-[2.5px] pl-2.5 pr-[18px] max-md:min-h-12 max-md:gap-1.5 max-md:rounded-full max-md:pl-2 max-md:pr-3.5 text-base font-extrabold",
-                on ? "border-[#24243A]" : "border-[#DADBEA] hover:border-[#24243A]"
-              )}
-            >
-              <SubjectIcon id={item.id} size={30} />
-              {t(item.name)}
-            </Link>
-          );
-        })}
-      </nav>
-      <section
-        className="mx-5 mt-1 flex items-center justify-between gap-5 rounded-[30px] px-5 py-3 max-md:rounded-3xl md:mx-6 md:px-8 md:py-[22px]"
-        style={{ background: subject.tint }}
-      >
-        <div className="flex min-w-0 flex-col items-start gap-2">
-          <Link href="/learn" className="eh-up flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-white pl-2.5 pr-4 text-base font-extrabold max-md:hidden">
-            <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
-            {t("Semua mapel")}
+    <div className={PAGE}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <BackPill href="/learn">{t("Semua pulau")}</BackPill>
+        <Link href="/learn/start" className="k-stat !px-[18px] !text-base md:!text-lg">
+          {t("Kelas {grade} {level}", { grade, level })}
+          <span className="text-[#5B2BE0]">{t("Ganti")}</span>
+        </Link>
+      </div>
+      <nav aria-label={t("Ganti mapel")} className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] pb-2 pt-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:p-0">
+        {subjects.map((item) => (
+          <Link key={item.id} href={`/learn/subjects/${item.id}`} aria-current={item.id === subject.id ? "page" : undefined} className="k-subject">
+            <SubjectIcon id={item.id} size={40} />
+            {t(item.name)}
           </Link>
-          <h1 className="eh-title text-[clamp(32px,4.6vw,52px)] max-md:sr-only">{t(subject.name)}</h1>
-          <p className="text-lg text-[#34355A] max-md:font-black max-md:text-[#24243A]">
+        ))}
+      </nav>
+      <section data-watch="1" suppressHydrationWarning data-board="1" className="k-card flex items-center justify-between gap-5 border-[7px] border-white !bg-[#6C35F0] px-[18px] py-4 !text-white md:border-8 md:px-8 md:py-[22px]">
+        <div className="min-w-0">
+          <h1 className="eh-title break-words text-[clamp(28px,4.4vw,58px)] !leading-none">{t(subject.name)}</h1>
+          <p className="mt-1.5 text-lg font-black">
             {t("Kelas {grade} {level}{extra}", { grade, level, extra: chapters.length ? t(", {length} bab", { length: chapters.length }) : "" })}
           </p>
         </div>
-        <div className="w-[92px] flex-none md:w-[210px]">
-          <Art src={`islands/${subject.id}`} className="eh-float" priority />
-        </div>
+        <span className="md:hidden">
+          <SubjectIcon id={subject.id} size={76} />
+        </span>
+        <span className="max-md:hidden">
+          <SubjectIcon id={subject.id} size={110} />
+        </span>
       </section>
 
-      <div className="mx-auto max-w-[820px] px-5 pb-10 pt-4 md:px-6 md:pb-16 md:pt-[26px]">
-        {chapters.length === 0 ? (
+      {!picked ? (
+        <Board>
           <StateMessage
+            mood="write"
             title={t("Babnya belum ada")}
             action={
               <Link href={`/learn/new?mapel=${subject.id}`} className="eh-btn eh-btn-primary">
@@ -100,9 +102,11 @@ export function SubjectClient({
           >
             {t("Daftar bab {name} kelas {grade} belum masuk ke EduHub. Kamu tetap bisa mulai dari topik atau materimu sendiri.", { name: t(subject.name), grade })}
           </StateMessage>
-        ) : (
-          <>
-            <div className="mb-5 flex flex-wrap gap-3 md:mb-6">
+        </Board>
+      ) : (
+        <div className="grid items-start gap-[30px] lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-[22px]">
+            <div className="flex flex-wrap gap-3">
               {books.length > 1 ? (
                 <Segmented
                   label={t("Buku")}
@@ -132,61 +136,60 @@ export function SubjectClient({
               />
             </div>
             {locale === "en" ? (
-              <p className="mb-5 text-base text-[#4A4C66]">
-                {t("Judul bab mengikuti buku resmi Indonesia, jadi tetap dalam bahasa Indonesia. Petualangannya disusun dalam bahasa yang kamu pilih.")}
-              </p>
+              <p className="text-base font-extrabold">{t("Judul bab mengikuti buku resmi Indonesia, jadi tetap dalam bahasa Indonesia. Petualangannya disusun dalam bahasa yang kamu pilih.")}</p>
             ) : null}
-            <ol key={`${book}-${semester}`} className="flex flex-col gap-4">
-              {shown.map(({ chapter, index }, position) => {
-                const expanded = open === index;
-                const context = findChapterContext(contexts ?? [], grade, chapter.title);
-                const status = !context ? t("Belum dimulai") : context.completedAt ? t("Sudah selesai") : t("Lagi dipelajari, {completedNodes} dari {totalRequiredNodes}", { completedNodes: context.completedNodes, totalRequiredNodes: context.totalRequiredNodes });
-                const params = new URLSearchParams({ mapel: subject.id, topik: topicFor(t, subject.name, grade, chapter) });
+            <ol key={`${book}-${semester}`} data-watch="1" suppressHydrationWarning className="flex flex-wrap justify-center gap-x-[18px] gap-y-5 md:gap-x-4 md:gap-y-7 lg:justify-start">
+              {shown.map(({ chapter, index }) => {
+                const context = contextOf(chapter);
+                const [tone, color, status] = !context
+                  ? ["#E9E2FA", "#5B4A80", t("Belum dimulai")]
+                  : context.completedAt
+                    ? ["#4FDB95", "#167A4B", t("Selesai")]
+                    : ["#FFD23F", "#5B2BE0", t("{completedNodes} dari {totalRequiredNodes}", { completedNodes: context.completedNodes, totalRequiredNodes: context.totalRequiredNodes })];
                 return (
-                  <li key={index} className="eh-pin relative flex gap-3 md:gap-[18px]" style={{ animationDelay: `${position * 0.07}s` }}>
-                    {position < shown.length - 1 ? (
-                      <span aria-hidden="true" className="absolute -bottom-10 left-[19px] top-9 md:left-7 w-[9px] rounded bg-[#E3E4EF]" />
-                    ) : null}
-                    <span aria-hidden="true" className={cn("eh-disc eh-title relative mt-2 text-[25px] max-md:!h-10 max-md:!w-[46px] max-md:text-xl", context?.completedAt ? "eh-disc-done" : expanded && "eh-disc-now")}>
-                      {index + 1}
-                    </span>
-                    <div className={cn("min-w-0 flex-1 rounded-[22px] border-[2.5px] bg-white transition-colors hover:border-[#6346D9]", expanded ? "border-[#24243A]" : "border-[#DADBEA]")}>
-                      <h2>
-                        <button
-                          type="button"
-                          aria-expanded={expanded}
-                          onClick={() => setOpen(expanded ? null : index)}
-                          className="flex min-h-[70px] w-full cursor-pointer items-center justify-between gap-3.5 rounded-[20px] px-5 py-3 text-left max-md:px-4 hover:bg-[#F7F7FC]"
-                        >
-                          <span className="min-w-0">
-                            <span className="eh-title block break-words text-[19px] md:text-[22px]">{chapter.title}</span>
-                            <span className={cn("block text-base tracking-normal", context?.completedAt ? "text-[#167A4B]" : context ? "text-[#4830A9]" : "text-[#5A5D75]")}>{status}</span>
-                          </span>
-                          <ChevronDown aria-hidden="true" className={cn("h-6 w-6 flex-none text-[#5A5D75] transition-[rotate]", expanded && "rotate-180")} strokeWidth={3} />
-                        </button>
-                      </h2>
-                      {expanded ? (
-                        <div className="eh-pop flex flex-col items-start gap-4 px-5 pb-6 pt-0.5 max-md:px-4">
-                          {chapter.subtopics.length ? (
-                            <ul className="flex list-disc flex-col gap-1 pl-5 text-[#4A4C66]">
-                              {chapter.subtopics.map((topic) => (
-                                <li key={topic}>{topic}</li>
-                              ))}
-                            </ul>
-                          ) : null}
-                          <Link href={context ? `/learn/adventures/${context.contextId}` : `/learn/new?${params}`} className="eh-btn eh-btn-primary max-md:w-full">
-                            {!context ? t("Mulai bab ini") : context.completedAt ? t("Buka lagi") : t("Lanjutkan")}
-                          </Link>
-                        </div>
-                      ) : null}
-                    </div>
+                  <li key={index} className="w-[calc(50%-9px)] max-w-[158px] xl:w-[222px] xl:max-w-none">
+                    <button type="button" aria-pressed={open === index} onClick={() => pick(index)} className="k-pick block w-full">
+                      <span className="relative block">
+                        <Isle isle={ISLES[index % ISLES.length]} ratio="1 / .78" />
+                        <span className="k-node k-number" style={{ "--w": tone }}>
+                          {index + 1}
+                        </span>
+                      </span>
+                      <span className="k-card relative mx-1 -mt-[20%] block !rounded-[20px] px-3 pb-3 pt-2.5">
+                        <span className="eh-title block break-words text-lg !leading-[1.1] xl:text-[22px]">{chapter.title}</span>
+                        <span className="block text-[15px] font-black" style={{ color }}>
+                          {status}
+                        </span>
+                      </span>
+                    </button>
                   </li>
                 );
               })}
             </ol>
-          </>
-        )}
-      </div>
+          </div>
+          <div ref={detail} className="lg:sticky lg:top-[30px]">
+            <Board aria-live="polite" className="border-8 border-[#FFD23F]">
+              <span className="font-black text-[#5B2BE0]">{t("Bab {number}", { number: open + 1 })}</span>
+              <h2 className="eh-title mb-2.5 mt-0.5 break-words text-[28px] md:text-[32px]">{picked.title}</h2>
+              {picked.subtopics.length ? (
+                <>
+                  <p className="font-black">{t("Yang dipelajari")}</p>
+                  <ul className="mt-1 flex flex-col gap-1.5">
+                    {picked.subtopics.map((topic) => (
+                      <li key={topic} className="leading-snug">
+                        {topic}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              <Link href={pickedContext ? `/learn/adventures/${pickedContext.contextId}` : `/learn/new?${params}`} className="eh-btn eh-btn-primary mt-[18px] w-full">
+                {!pickedContext ? t("Mulai bab ini") : pickedContext.completedAt ? t("Buka lagi") : t("Lanjutkan")}
+              </Link>
+            </Board>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -516,3 +516,91 @@ Dokumen ini mencatat seluruh pekerjaan terverifikasi per tugas pada [docs/TASK_B
 - **File berubah:** `lib/classroom/chat.ts` (`purgeExpiredMessages`, retensi 90 hari batch & idempoten, tahan laporan aktif/campuran), `lib/jobs/runner.ts` (guard `!locked` di `persistAdventure`, `advanceJobDetailed` tidak memutus batch saat backoff, tetap memanggil `fail()` untuk refund energi), `app/api/internal/jobs/run/route.ts` (jalankan `purgeExpiredMessages()` & `deleteExpiredGuests()` di luar saklar `EDUHUB_GENERATION_ENABLED`), `types/eduhub.ts` (`ChatRetentionSummaryDTO` & field opsional `JobRunnerBatchSummaryDTO`), `tests/z8-hardening.test.ts`, dan `tests/z8-chat-load.ts`.
 - **Hasil uji beban (simulasi lokal PGlite, 50 kelas × 60 pesan, 3 ronde):** 5–50 poller paralel (`p95` `131–658 ms` lokal, `83–84 poll/dtk`). Rekomendasi produksi P1: backoff adaptif polling chat `5s -> 15s -> 30s` + gabungkan query `roomState` ke helper keanggotaan (hemat ~75–87,5% query DB saat idle).
 - **Status jalur tim:** seluruh tugas Ziyad (`Z1`–`Z8`) dan Dzaki (`D1`–`D8`) selesai; membuka **`H5`** (`🟡 SIAP DIKERJAKAN`).
+
+## Masukan tim: Prioritas 1, bug dan momen kritis (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-29
+- **Layar tunggu:** kemajuan dalam persen dihitung dari tahap dan pos yang benar-benar selesai di server. Judul pos tampil begitu kerangkanya jadi (`topics` di `GenerationJobStatusDTO`). Ada tebak cepat selama menunggu; tidak dinilai dan tidak memberi XP.
+- **Topik siap pakai:** `lib/adventure/ready-topics.ts` berisi "Ekosistem dan Rantai Makanan" (kelas 5-10) dan "Pecahan dalam Sehari-hari" (kelas 4-7). Tidak memanggil AI dan tidak memakai energi. Soal dan kuncinya hanya ada di server; browser cuma menerima kartunya.
+- **Petualangan siap:** dua kolom di laptop, jadi tombolnya terlihat tanpa menggulir.
+- **Hasil aktivitas:** judul, angka, dan tombol langsung digambar. Halaman selalu mulai dari atas.
+- **Landing:** kabut tipis di belakang kepala halaman. `scroll-margin` sudah benar sebelumnya, jadi tidak diubah.
+- **Galat masuk:** memakai `AlertBanner`. Akun Google dan akun kata sandi **tidak** digabung otomatis, karena email pada pendaftaran kata sandi belum diverifikasi. Kalau digabung, orang yang mendaftar duluan memakai email orang lain bisa ikut masuk ke akun itu.
+- **Verifikasi:** typecheck dan lint bersih, 126 tes lulus, build produksi sukses, dan alurnya dijalankan di browser ukuran laptop (1366x657) dan HP (390x844). AI asli tidak dipanggil dalam pengujian ini.
+
+## Kecepatan soal, peta, dan pembuatan petualangan (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-29
+- **Akar masalah:** fungsi Vercel berjalan di `iad1` (Washington DC), sedangkan database ada di `ap-southeast-1` (Singapura). Satu "Periksa" butuh belasan perjalanan berurutan.
+- **Lokasi server:** `vercel.json` memindahkan fungsi ke `sin1`. Baru berlaku setelah deploy. Kalau database suatu saat dipindah, wilayah ini harus ikut diganti.
+- **Periksa jawaban:** dibaca bersamaan, lalu disimpan dengan satu pernyataan yang mengunci sesi. Jawaban pertama tetap terkunci.
+- **Buka aktivitas:** `POST /learning-contexts/:id/sessions` langsung mengembalikan isi sesinya, jadi browser cukup sekali meminta.
+- **Peta:** pemeriksaan akses dan isi peta dibaca bersamaan; penolakan akses tetap didahulukan.
+- **Pembuatan petualangan:** semua pos ditulis bersamaan, dan pos yang jadi langsung dicatat. Pemeriksaan jawaban dibagi dua dan berjalan bersamaan. Pos yang gagal dicoba lagi tanpa mengulang yang sudah jadi.
+
+| Median di server lokal | Sebelum, jarak 230 ms | Sesudah, jarak 230 ms | Sesudah, satu wilayah (3 ms) |
+|---|---|---|---|
+| Buka peta | 1.654 ms | 502 ms | 35 ms |
+| Buka latihan | 3.542 ms | 2.595 ms | 74 ms |
+| Periksa | 2.817 ms | 1.194 ms | 43 ms |
+| Selesai | 6.440 ms | 6.458 ms | 148 ms |
+
+Jaraknya ditiru di proxy database lokal, belum diukur di produksi. Gemini asli tidak dipanggil dalam pengujian ini.
+
+## Layar hasil aktivitas dirombak (`✅ DISETUJUI HAMMAD`)
+
+- **Tanggal:** 2026-12-29
+- Dua kolom di laptop: rubah di atas pulau dengan bintang melengkung di kiri; judul, angka, dan tombol di kanan. Semua tombol terlihat tanpa menggulir pada 1366x657 sampai 1588x790.
+- Tombol utama cuma satu yang kuning. Tawaran misi berikutnya jadi baris ungu dengan tombol kecil.
+- Setelah misi pemulihan, judulnya "Misi beres!" dan ajakannya mengikuti hasil. Sebelumnya tetap tertulis "masih sering keliru" walau jawabannya tepat.
+
+---
+
+## Gaya buku kertas, tahap 1: landing dan kerangka menu
+
+- **Tanggal:** 2026-12-30
+- **Diminta oleh:** Hammad (Leader). Desainnya disetujui di Claude Design.
+- **Status:** `✅ DISETUJUI HAMMAD` (2026-12-30).
+
+### Perubahan
+1. **Landing baru** (`components/home/**`): buku pop-up three.js yang digerakkan gulir, sepuluh bagian penjelasan, dan kaki halaman. Isi pelajaran dan jumlah bab dihitung dari `data/kurikulum.json` lewat `lib/landing-subjects.ts`.
+2. **Versi ringan:** HP mengunduh gambar separuh ukuran. Perangkat dengan memori 2 GB ke bawah, mode hemat data, atau tanpa WebGL mendapat gambar diam.
+3. **Komponen kertas** (`components/kertas/**`, `public/kertas/**`) dan menu pembatas buku (`BookMenu.tsx`, `marks.ts`).
+4. **Beranda, pilih kelas, masuk, dan daftar** memakai gaya baru. Datanya tetap dari API yang sama.
+5. **Tombol, isian, pilihan, dan dialog bersama** (`.eh-*`) ikut gaya baru, jadi layar lama ikut berubah.
+6. **Dependensi baru:** `three@0.160.1`.
+7. `components/home/Parallax.tsx` tidak dipakai lagi dan dihapus.
+
+### Verifikasi
+- `npm run typecheck`, `npm run lint`, dan `npm run build` lolos. `npm test`: 126 lolos, 0 gagal.
+- Dicek di Chromium pada 1440 px, 1180 px, dan 390 px: tidak ada gulir ke samping dan tidak ada galat di konsol.
+
+### Keterbatasan
+- Belum dites di HP asli.
+- Misi harian dan kartu "medali berikutnya" ada di desain, tapi belum ada datanya di backend, jadi belum ditampilkan.
+- Tulisan kecil di halaman kertas buku masih bahasa Indonesia di versi Inggris.
+
+## Gaya buku kertas, tahap 2: semua halaman lain
+
+- **Tanggal:** 2026-12-30
+- **Diminta oleh:** Hammad (Leader)
+- **Status:** `✅ DISETUJUI HAMMAD` (2026-12-30).
+
+### Perubahan
+1. **Belajar:** pustaka, pilih bab, peta, latihan, misi beres, bikin petualangan, dan layar tunggu.
+2. **Ujian:** pilih ujian, mengerjakan, hasil, dan pembahasan.
+3. **Sosial dan akun:** peringkat, kelas, chat, profil, riwayat, pengaturan, dan versi tamu.
+4. **Guru dan pengelola:** studio guru, kelas guru, tinjau draf, dan superadmin.
+5. **Lainnya:** privasi, syarat, halaman galat, serta semua bentuk "lagi dimuat".
+6. Riwayat dan pengaturan sekarang punya alamat sendiri (`/settings?tab=ujian`, `/settings?tab=pengaturan`), jadi tombol kembali di browser jalan.
+7. **Perbaikan:** `kertas.css` diimpor dari `globals.css`. Sebelumnya jarak dan warna tombol rusak di `npm run dev`.
+8. Tidak ada perubahan API, skema database, atau penilaian.
+9. `ListRow.tsx`, `Reveal.tsx`, dan `FoxIdle.tsx` di `components/eduhub/` tidak dipakai lagi dan sudah dihapus.
+
+### Verifikasi
+- `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm audit --omit=dev` lolos. `npm test`: 126 lolos, 0 gagal.
+- Dicek di Chromium pada 1440, 1024, 390, dan 360 px: tidak ada gulir ke samping.
+
+### Keterbatasan
+- Belum dites di HP asli.
+- Pembuatan soal dan petualangan oleh AI tidak dijalankan. Layar tunggu, ujian, dan hasil ujian dicek dengan data contoh.

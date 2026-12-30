@@ -7,7 +7,9 @@ import { Plus } from "lucide-react";
 import type { ClassroomSummaryDTO, TeacherAdventureDTO } from "@/types/eduhub";
 import { api, failureMessage, newRequestId, useApi } from "../api";
 import { ConfirmDialog } from "../ConfirmDialog";
-import { Art, FormError, Loaded } from "../ui";
+import { Board, Isle, THEME_ART, THEME_ISLE } from "@/components/kertas/kit";
+import { Cut } from "@/components/kertas/parts";
+import { FormError, Loaded } from "../ui";
 import { StudioRowsSkeleton, StudioSkeleton } from "../PanelLoading";
 import { ClassCode } from "./ClassCode";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -50,19 +52,19 @@ function CreateClass({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <Board tone="#FFD23F" className="flex flex-col gap-4">
       <form onSubmit={create} className="flex flex-wrap items-end gap-3">
         <label className="min-w-0 flex-[1_1_240px]">
-          <span className="mb-1.5 block font-extrabold">{t("Kelas baru")}</span>
+          <span className="mb-2 block font-black">{t("Kelas baru")}</span>
           <input value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder={t("Contoh: IPA 5A")} className="eh-field" />
         </label>
-        <button type="submit" disabled={busy} className="eh-btn eh-btn-white max-sm:w-full">
+        <button type="submit" disabled={busy} className="eh-btn eh-btn-ink max-sm:w-full">
           {busy ? t("Membuat") : t("Buat kelas")}
         </button>
       </form>
       <FormError>{error}</FormError>
       {code ? <ClassCode code={code} /> : null}
-    </div>
+    </Board>
   );
 }
 
@@ -84,19 +86,19 @@ function AdventureRow({ item, onDeleted }: { item: TeacherAdventureDTO; onDelete
     }
   }
   return (
-    <li className="eh-wiggle flex flex-wrap items-center gap-x-5 gap-y-3 border-b-2 border-[#ECEDF5] py-4">
-      <div className="w-[84px] flex-none">
-        <Art src={`islands/map-${item.theme}`} />
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t-[3px] border-[#EFE8D6] py-4 first:border-0 first:pt-0 last:pb-0">
+      <div className="w-[100px] flex-none">
+        <Isle isle={THEME_ISLE[item.theme] ?? "pulauH"} art={THEME_ART[item.theme] ?? "pohon1"} />
       </div>
       <div className="min-w-0 flex-[1_1_170px] md:flex-[1_1_240px]">
-        <h3 className="eh-title text-[22px]">{item.title}</h3>
-        <p className="text-base text-[#4A4C66]">
+        <h3 className="eh-title break-words text-[24px]">{item.title}</h3>
+        <p className="text-base">
           {t("{topicCount} pos. {value}", { topicCount: item.topicCount, value: t(STATE_LABEL[item.state]) })}
         </p>
         <FormError>{error}</FormError>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" onClick={() => setConfirming(true)} className="min-h-11 cursor-pointer font-extrabold text-[#96203A] underline underline-offset-4">
+        <button type="button" onClick={() => setConfirming(true)} className="min-h-11 cursor-pointer font-black text-[#B3213F] underline underline-offset-4">
           {t("Hapus")}
         </button>
         <Link
@@ -124,40 +126,45 @@ export function TeacherHome() {
   const adventures = useApi<TeacherAdventureDTO[]>("/adventures");
   return (
     <>
-      <h1 className="eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only">{t("Studio guru")}</h1>
+      <div className="flex items-center gap-[22px] max-md:sr-only">
+        <Cut name="sekolah" width={200} />
+        <div>
+          <h1 className="eh-title text-[clamp(44px,5vw,68px)] !leading-none">{t("Studio guru")}</h1>
+          <p className="mt-1.5 text-lg font-extrabold">{t("Kelas, tugas, dan petualangan yang kamu siapkan.")}</p>
+        </div>
+      </div>
       <section aria-labelledby="kelas-guru" className={cn("flex flex-col gap-5", tab !== "kelas" && "max-md:hidden")}>
-        <h2 id="kelas-guru" className="eh-title text-[30px] max-md:sr-only">
+        <h2 id="kelas-guru" className="eh-title text-[36px] max-md:sr-only">
           {t("Kelas")}
         </h2>
         <Loaded state={classes} loading={t("Memuat kelas")} skeleton={<StudioSkeleton />}>
           {(all) => {
             const owned = all.filter((item) => item.role === "owner");
             return owned.length ? (
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {owned.map((item) => (
+              <ul className="grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
+                {owned.map((item, index) => (
                   <li key={item.id}>
-                    <Link href={`/teacher/classes/${item.id}`} className="eh-up block h-full rounded-3xl border-[2.5px] border-[#DADBEA] px-6 py-5 hover:border-[#24243A]">
-                      <span className="eh-title block break-words text-[25px]">{item.name}</span>
-                      <span className="block text-[#4A4C66]">
-                        {t("{value} murid, {publicationCount} tugas", { value: item.memberCount ?? 0, publicationCount: item.publicationCount })}
+                    <Link href={`/teacher/classes/${item.id}`} data-board="1" className="k-card eh-up flex h-full items-center gap-4 px-6 py-5">
+                      <Cut name={index % 2 ? "sekolah" : "rumah"} width={index % 2 ? 88 : 64} />
+                      <span className="min-w-0 flex-1">
+                        <span className="eh-title block break-words text-[27px]">{item.name}</span>
+                        <span className="block">{t("{value} murid, {publicationCount} tugas", { value: item.memberCount ?? 0, publicationCount: item.publicationCount })}</span>
+                        {item.unreadMessages ? <span className="k-tag mt-1.5 !bg-[#FFD23F]">{t("{unreadMessages} pesan chat baru", { unreadMessages: item.unreadMessages })}</span> : null}
                       </span>
-                      {item.unreadMessages ? (
-                        <span className="block font-extrabold text-[#96203A]">{t("{unreadMessages} pesan chat baru", { unreadMessages: item.unreadMessages })}</span>
-                      ) : null}
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[#4A4C66]">{t("Belum ada kelas. Buat satu, lalu bagikan kodenya ke murid.")}</p>
+              <Board><p className="text-lg font-extrabold">{t("Belum ada kelas. Buat satu, lalu bagikan kodenya ke murid.")}</p></Board>
             );
           }}
         </Loaded>
         <CreateClass onCreated={classes.reload} />
       </section>
-      <section aria-labelledby="petualangan-guru" className={cn("flex flex-col gap-3 max-md:pb-16", tab !== "petualangan" && "max-md:hidden")}>
+      <section aria-labelledby="petualangan-guru" className={cn("flex flex-col gap-4 md:mt-3 max-md:pb-16", tab !== "petualangan" && "max-md:hidden")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="petualangan-guru" className="eh-title text-[30px] max-md:sr-only">
+          <h2 id="petualangan-guru" className="eh-title text-[36px] max-md:sr-only">
             {t("Petualangan")}
           </h2>
           <Link href="/learn/new?untuk=guru" className="eh-fab eh-btn eh-btn-primary">
@@ -165,16 +172,18 @@ export function TeacherHome() {
             {t("Buat petualangan")}
           </Link>
         </div>
-        <Loaded state={adventures} loading={t("Memuat petualangan")} skeleton={<StudioRowsSkeleton />}>
+        <Loaded state={adventures} loading={t("Memuat petualangan")} skeleton={<Board><StudioRowsSkeleton /></Board>}>
           {(list) =>
             list.length ? (
+              <Board data-watch="1">
               <ul>
                 {list.map((item) => (
                   <AdventureRow key={item.adventureId} item={item} onDeleted={adventures.reload} />
                 ))}
               </ul>
+              </Board>
             ) : (
-              <p className="text-[#4A4C66]">{t("Belum ada. AI menyiapkan draf dari materi atau topikmu, lalu kamu tinjau sebelum murid bisa melihatnya.")}</p>
+              <Board><p className="text-lg font-extrabold">{t("Belum ada. AI menyiapkan draf dari materi atau topikmu, lalu kamu tinjau sebelum murid bisa melihatnya.")}</p></Board>
             )
           }
         </Loaded>

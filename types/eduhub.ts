@@ -142,6 +142,9 @@ export interface GenerationJobStatusDTO {
   resultVersionId: string | null;
   errorCode: string | null;
   errorMessage: string | null;
+  /** Pos yang judulnya sudah jadi. Kosong sampai tahap menyusun pos selesai. */
+  topics: { title: string; written: boolean }[];
+  topicCount: number;
   updatedAt: string;
 }
 

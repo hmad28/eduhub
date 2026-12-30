@@ -160,18 +160,16 @@ export async function loadRecommendations(
   versionId: string,
   client: Reader = db
 ): Promise<{ evidence: TopicEvidence[]; recommendations: RecoveryRecommendationDTO[]; topicRows: (typeof topics.$inferSelect)[] }> {
-  const topicRows = await client
-    .select()
-    .from(topics)
-    .where(eq(topics.versionId, versionId))
-    .orderBy(asc(topics.sortOrder));
-  const attempts = await loadAttempts(contextId, client);
-  const reserve = await unseenReserveItems(versionId, contextId, client);
-  const done = await client
-    .select({ topicId: recoveryMissions.topicId, at: activitySessions.submittedAt })
-    .from(recoveryMissions)
-    .innerJoin(activitySessions, eq(activitySessions.recoveryId, recoveryMissions.id))
-    .where(and(eq(recoveryMissions.contextId, contextId), eq(recoveryMissions.state, "completed")));
+  const [topicRows, attempts, reserve, done] = await Promise.all([
+    client.select().from(topics).where(eq(topics.versionId, versionId)).orderBy(asc(topics.sortOrder)),
+    loadAttempts(contextId, client),
+    unseenReserveItems(versionId, contextId, client),
+    client
+      .select({ topicId: recoveryMissions.topicId, at: activitySessions.submittedAt })
+      .from(recoveryMissions)
+      .innerJoin(activitySessions, eq(activitySessions.recoveryId, recoveryMissions.id))
+      .where(and(eq(recoveryMissions.contextId, contextId), eq(recoveryMissions.state, "completed"))),
+  ]);
 
   const recovered = new Map<string, Date>();
   for (const row of done) {

@@ -16,6 +16,8 @@ import type {
   GenerationJobState,
   GenerationJobStatusDTO,
 } from "@/types/eduhub";
+import { relabel } from "@/lib/ai/adventure-pipeline";
+import { findReadyTopic } from "./ready-topics";
 import { segmentText } from "./schema";
 
 export const generateRequestSchema: z.ZodType<GenerateAdventureRequestDTO> = z
@@ -109,6 +111,20 @@ export async function createGenerationJob(
     title: input.title ?? null,
   };
 
+  // Topik siap pakai melewati tahap AI dan langsung disimpan.
+  const readyTopic = findReadyTopic(input);
+  if (readyTopic) {
+    intermediate.readyTopic = true;
+    intermediate.outline = readyTopic.outline;
+    intermediate.contents = readyTopic.contents.map((content) => ({
+      ...content,
+      practice: content.practice.map(relabel),
+      challenge: content.challenge.map(relabel),
+      recovery: content.recovery.map(relabel),
+    }));
+  }
+  const stage: GenerationJobStage = readyTopic ? "persist" : "prepare";
+
   return withTransaction(async (tx) => {
     const [snapshot] = await tx
       .insert(sourceSnapshots)
@@ -134,12 +150,13 @@ export async function createGenerationJob(
         requestKey: input.requestId,
         inputHash,
         intermediate,
+        stage,
       })
       .returning({ id: generationJobs.id });
     return {
       jobId: job.id,
       state: "queued",
-      stage: "prepare",
+      stage,
       sourceTruncated: used.length < sourceText.length,
       sourceTotalChars: sourceText.length,
       sourceUsedChars: used.length,
@@ -161,6 +178,7 @@ async function requireOwnJob(userId: string, jobId: string) {
 export async function getJobStatus(userId: string, jobId: string): Promise<GenerationJobStatusDTO> {
   const job = await requireOwnJob(userId, jobId);
   const failed = job.state === "failed";
+  const progress = job.intermediate as JobIntermediate | null;
   return {
     jobId: job.id,
     state: job.state as GenerationJobState,
@@ -170,6 +188,12 @@ export async function getJobStatus(userId: string, jobId: string): Promise<Gener
     resultVersionId: job.resultVersionId,
     errorCode: failed ? job.errorCode : null,
     errorMessage: failed ? (ERROR_MESSAGES[job.errorCode ?? ""] ?? ERROR_MESSAGES.INVALID_OUTPUT) : null,
+    topics:
+      progress?.outline?.topics.map((topic) => ({
+        title: topic.title,
+        written: progress.contents?.some((content) => content.key === topic.key) ?? false,
+      })) ?? [],
+    topicCount: progress?.outline?.topics.length ?? progress?.brief.topicCount ?? 0,
     updatedAt: job.updatedAt.toISOString(),
   };
 }

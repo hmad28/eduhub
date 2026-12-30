@@ -10,7 +10,6 @@ export const dynamic = "force-dynamic";
 const bodySchema = z.object({ answer: submittedAnswerSchema }).strict();
 
 export const POST = withLearner<{ id: string }>("Check answer", async ({ request, userId, params }) => {
-  await enforceLimit(request, "activityCheck", userId);
-  const { answer } = await readBody(request, bodySchema);
+  const [{ answer }] = await Promise.all([readBody(request, bodySchema), enforceLimit(request, "activityCheck", userId)]);
   return apiOk(await checkAnswer(params.id, userId, answer));
 });

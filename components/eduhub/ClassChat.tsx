@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, Ellipsis, Flag, SendHorizontal, ShieldCheck } from "lucide-react";
+import { Ellipsis, Flag } from "lucide-react";
 import type { ChatReportReason, ClassChatDTO, ClassMessageDTO } from "@/types/eduhub";
 import { useClassChat } from "@/hooks/eduhub/useClassChat";
 import { MESSAGE_MAX } from "@/lib/classroom/chat-rules";
 import { cn } from "@/lib/utils";
 import { api, failureMessage } from "./api";
+import { Avatar } from "@/components/kertas/Avatar";
+import { Cut } from "@/components/kertas/parts";
 import { Fox, FormError, Loaded } from "./ui";
 import { ChatSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -65,7 +66,7 @@ function MessageActions({
     }
   }
 
-  const option = "eh-option !min-h-[52px] !py-2 !text-[17px] disabled:opacity-60";
+  const option = "min-h-[54px] w-full cursor-pointer rounded-full bg-[#EFE8FF] px-6 py-2 text-[17px] font-black shadow-[0_5px_0_rgb(36_20_63/.2)] hover:bg-[#E2D7FF] disabled:opacity-60";
   return (
     <dialog
       ref={ref}
@@ -74,10 +75,10 @@ function MessageActions({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="eh eh-pop m-auto w-[min(440px,calc(100vw-32px))] rounded-[28px] border-[2.5px] border-[#24243A] bg-white p-6 backdrop:bg-[#24243A]/50"
+      className="eh eh-pop m-auto w-[min(440px,calc(100vw-32px))] rounded-[30px] bg-white p-6 shadow-[0_10px_0_rgb(28_10_60/.35)] backdrop:bg-[#200840]/70"
     >
-      <h2 className="eh-title text-[25px]">{message.isMe ? t("Pesanmu") : t("Pesan {senderName}", { senderName: message.senderName })}</h2>
-      {message.body ? <p className="mt-1 line-clamp-3 break-words text-[#4A4C66]">{message.body}</p> : null}
+      <h2 className="eh-title text-[30px]">{message.isMe ? t("Pesanmu") : t("Pesan {senderName}", { senderName: message.senderName })}</h2>
+      {message.body ? <p className="mt-2 line-clamp-4 break-words rounded-[18px] bg-[#F3EEFF] px-[18px] py-3 text-lg">{message.body}</p> : null}
       <div className="mt-4 flex flex-col gap-3">
         {message.body && !message.isMe && !isTeacher ? (
           message.reportedByMe ? (
@@ -161,34 +162,29 @@ function Bubble({
   const { isMe, fromTeacher, body, moderation } = message;
   const canOpen = body !== null || moderation !== null;
   return (
-    <li className={cn("flex items-end gap-2.5", isMe && "flex-row-reverse", grouped ? "mt-1.5" : "mt-5")}>
-      {isMe ? null : (
-        <span className="w-10 flex-none self-start">
-          {grouped ? null : <Image src={`/eduhub/avatars/${message.avatar}.svg`} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full" />}
-        </span>
-      )}
-      <div className={cn("min-w-0 max-w-[min(78%,520px)]", isMe && "flex flex-col items-end")}>
-        {grouped || isMe ? null : (
-          <p className="mb-1 flex flex-wrap items-center gap-x-2 font-extrabold">
-            <span className="break-words">{message.senderName}</span>
-            {fromTeacher ? <span className="rounded-lg bg-[#F8B83E] px-2 text-sm leading-6 text-[#24243A]">{t("Guru")}</span> : null}
-            {moderation?.muted ? <span className="rounded-lg bg-[#ECEDF5] px-2 text-sm leading-6 text-[#4A4C66]">{t("Dibisukan")}</span> : null}
-          </p>
-        )}
+    <li className={cn("flex items-end gap-2 md:gap-3.5", isMe && "flex-row-reverse", grouped ? "mt-2.5" : "mt-5")}>
+      <span aria-hidden="true" className="w-11 flex-none md:w-[60px]">
+        {grouped ? null : fromTeacher ? <Cut name="sekolah" width="100%" /> : <Avatar id={message.avatar} size={44} />}
+      </span>
+      <div className={cn("min-w-0 max-w-[min(66%,620px)]", isMe && "flex flex-col items-end")}>
         <div
-          className={cn(
-            "max-w-full rounded-[20px] px-4 py-2.5",
-            body === null ? "bg-[#F1F1F8] text-[#5A5D75]" : isMe ? "bg-[#6346D9] text-white" : fromTeacher ? "bg-[#FFF1D8]" : "bg-[#F1F1F8]",
-            isMe ? "rounded-br-md" : "rounded-tl-md"
-          )}
+          className={cn("max-w-full px-[18px] pb-3 pt-2.5 shadow-[0_5px_0_rgb(36_20_63/.16)]", isMe ? "rounded-[22px_22px_6px_22px]" : "rounded-[22px_22px_22px_6px]")}
+          style={body === null ? { background: "rgba(255,255,255,.6)" } : isMe ? { background: "#5B2BE0", color: "#fff" } : { background: fromTeacher ? "#FFD23F" : "#fff" }}
         >
-          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{body ?? t("Pesan ini sudah dihapus")}</p>
-          <time dateTime={message.createdAt} className={cn("block text-right text-sm", body !== null && isMe ? "text-[#E7E1FF]" : "text-[#5A5D75]")}>
+          {grouped ? null : (
+            <p className="flex flex-wrap items-center gap-x-2 text-base font-black">
+              <span className="break-words">{isMe ? t("Kamu") : message.senderName}</span>
+              {fromTeacher && !isMe ? <span className="rounded-full bg-[#24143F] px-2.5 text-sm leading-6 text-white">{t("Guru")}</span> : null}
+              {moderation?.muted ? <span className="rounded-full bg-[#EFE8D6] px-2.5 text-sm leading-6 text-[#24143F]">{t("Dibisukan")}</span> : null}
+            </p>
+          )}
+          <p className="whitespace-pre-wrap break-words text-lg font-extrabold leading-snug [overflow-wrap:anywhere]">{body ?? t("Pesan ini sudah dihapus")}</p>
+          <time dateTime={message.createdAt} className="block text-[15px]">
             {clock(message.createdAt)}
           </time>
         </div>
         {moderation?.openReports ? (
-          <p className="mt-1 flex items-center gap-1.5 text-base font-extrabold text-[#96203A]">
+          <p className="mt-2 flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-base font-black text-[#96203A]">
             <Flag aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
             {t("Dilaporkan {openReports} murid", { openReports: moderation.openReports })}
           </p>
@@ -199,9 +195,9 @@ function Bubble({
           type="button"
           onClick={onOpen}
           aria-label={`${isMe ? t("Hapus pesanmu") : isTeacher ? t("Atur pesan {senderName}", { senderName: message.senderName }) : t("Laporkan pesan {senderName}", { senderName: message.senderName })}, ${clock(message.createdAt)}`}
-          className="grid h-11 w-11 flex-none cursor-pointer place-items-center self-center rounded-full text-[#5A5D75] hover:bg-[#F1F1F8]"
+          className="eh-up grid h-11 w-11 flex-none cursor-pointer place-items-center self-center rounded-full bg-white/60 hover:bg-white"
         >
-          <Ellipsis aria-hidden="true" className="h-6 w-6" />
+          <Ellipsis aria-hidden="true" className="h-6 w-6" strokeWidth={3} />
         </button>
       ) : null}
     </li>
@@ -263,14 +259,14 @@ function Composer({ path, onSent }: { path: string; onSent: () => Promise<void> 
               event.preventDefault();
               void send();
             }}
-            className="eh-field max-h-36 !min-h-[56px] resize-none [field-sizing:content]"
+            className="eh-field block max-h-36 !min-h-[56px] resize-none !rounded-[28px] !px-6 [field-sizing:content]"
           />
         </label>
-        <button type="submit" disabled={busy || !text.trim()} aria-label={t("Kirim pesan")} className="eh-btn eh-btn-primary mb-[5px] !min-h-[54px] !w-[60px] flex-none !p-0">
-          <SendHorizontal aria-hidden="true" className="h-6 w-6" strokeWidth={2.8} />
+        <button type="submit" disabled={busy || !text.trim()} aria-label={t("Kirim pesan")} className="eh-btn eh-btn-primary flex-none max-md:!px-5">
+          {t("Kirim")}
         </button>
       </div>
-      {left <= 100 ? <p className="mt-1 text-base text-[#4A4C66]">{t("Sisa {left} karakter", { left })}</p> : null}
+      {left <= 100 ? <p className="mt-1 text-base font-extrabold">{t("Sisa {left} karakter", { left })}</p> : null}
     </form>
   );
 }
@@ -322,17 +318,14 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
 
   return (
     <section aria-label={t("Chat {className}", { className: data.className })} className="flex h-full flex-col">
-      <header className="flex items-center justify-between gap-x-4 gap-y-2 border-b-2 border-[#ECEDF5] pb-3 max-md:-mx-4 max-md:gap-x-2 max-md:px-4 max-md:pb-1.5 md:flex-wrap">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <Link href={backHref} aria-label={t("Kembali ke kelas")} className="-ml-2 grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-[#F1F1F8]">
-            <ChevronLeft aria-hidden="true" className="h-7 w-7" strokeWidth={3} />
+      <header className="flex items-center justify-between gap-3 pb-3 md:flex-wrap">
+        <div className="flex min-w-0 items-center gap-3 md:gap-4">
+          <Link href={backHref} className="k-stat flex-none !px-[18px]">
+            {t("Kembali")}
           </Link>
           <div className="min-w-0">
-            <h1 className="eh-title break-words text-[27px] max-md:truncate max-md:text-[21px]">{t("Chat {className}", { className: data.className })}</h1>
-            <p className="flex items-center gap-1.5 text-base text-[#4A4C66] max-md:block max-md:truncate max-md:text-sm">
-              <ShieldCheck aria-hidden="true" className="h-[18px] w-[18px] flex-none max-sm:hidden" />
-              {isTeacher ? t("Hanya anggota kelas ini yang bisa baca") : t("Gurumu bisa baca semua pesan di sini")}
-            </p>
+            <h1 className="eh-title break-words text-[22px] md:text-[clamp(30px,3.4vw,48px)] md:!leading-none">{t("Chat {className}", { className: data.className })}</h1>
+            <p className={cn("text-sm font-black leading-tight md:mt-1 md:text-base", isTeacher && "max-md:sr-only")}>{isTeacher ? t("Hanya anggota kelas ini yang bisa baca") : t("Gurumu bisa baca semua pesan di sini")}</p>
           </div>
         </div>
         {isTeacher ? (
@@ -363,7 +356,7 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
             pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM;
             if (pinned.current) setUnseen(false);
           }}
-          className="h-full overflow-y-auto overscroll-contain py-3 pr-1 -outline-offset-4"
+          className="h-full overflow-y-auto overscroll-contain px-1 pb-5 pt-2 -outline-offset-4"
         >
           {data.hasOlder && oldest ? (
             <div className="flex justify-center">
@@ -385,11 +378,11 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
           ) : null}
           {messages.length === 0 ? (
             <div className="mx-auto flex h-full max-w-sm flex-col items-center justify-center gap-2 text-center">
-              <div className="w-[116px]">
+              <div className="w-[170px]">
                 <Fox mood="look" />
               </div>
-              <h2 className="eh-title text-[26px]">{t("Belum ada pesan")}</h2>
-              <p className="text-[#4A4C66]">{isTeacher ? t("Sapa muridmu, atau tulis pengumuman pertama.") : t("Sapa teman sekelasmu, atau tanya soal tugas.")}</p>
+              <h2 className="eh-title text-[32px]">{t("Belum ada pesan")}</h2>
+              <p className="text-lg font-extrabold">{isTeacher ? t("Sapa muridmu, atau tulis pengumuman pertama.") : t("Sapa teman sekelasmu, atau tanya soal tugas.")}</p>
             </div>
           ) : (
             <ol>
@@ -399,8 +392,8 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
                 const grouped = !newDay && previous.isMe === message.isMe && previous.avatar === message.avatar && previous.senderName === message.senderName;
                 return [
                   newDay ? (
-                    <li key={`hari-${message.id}`} className="mt-4 text-center text-base font-extrabold text-[#5A5D75]">
-                      {dayOf(message.createdAt)}
+                    <li key={`hari-${message.id}`} className="mt-4 text-center">
+                      <span className="inline-block rounded-full bg-[#24143F] px-[18px] py-1.5 text-[15px] font-black text-white">{dayOf(message.createdAt)}</span>
                     </li>
                   ) : null,
                   <Bubble key={message.id} message={message} grouped={grouped} isTeacher={isTeacher} onOpen={() => setOpenId(message.id)} />,
@@ -419,13 +412,13 @@ function Room({ data, chat, backHref }: { data: ClassChatDTO; chat: ReturnType<t
         ) : null}
       </div>
 
-      <div className="border-t-2 border-[#ECEDF5] pt-3">
-        <p role="status" className={cn("text-base font-extrabold", chat.offline ? "text-[#96203A]" : "text-[#0F5A37]", (chat.offline || note) && "pb-2")}>
+      <div data-board="1" className="k-card !rounded-[36px] p-3 md:p-3.5">
+        <p role="status" className={cn("px-3 text-base font-black", chat.offline ? "text-[#96203A]" : "text-[#0F5A37]", (chat.offline || note) && "pb-2")}>
           {chat.offline ? t("Koneksinya putus. Lagi dicoba lagi.") : note}
         </p>
-        {isTeacher && !data.enabled ? <p className="pb-2 text-base text-[#4A4C66]">{t("Chat lagi ditutup. Murid cuma bisa baca, kamu tetap bisa kirim pesan.")}</p> : null}
+        {isTeacher && !data.enabled ? <p className="px-3 pb-2 text-base font-extrabold">{t("Chat lagi ditutup. Murid cuma bisa baca, kamu tetap bisa kirim pesan.")}</p> : null}
         {!isTeacher && (data.muted || !data.enabled) ? (
-          <p className="rounded-2xl bg-[#F1F1F8] px-5 py-4 text-center font-extrabold text-[#4A4C66]">
+          <p className="px-5 py-3 text-center font-black">
             {data.muted ? t("Kamu lagi nggak bisa kirim pesan. Tanya gurumu, ya.") : t("Gurumu lagi menutup chat. Kamu masih bisa baca pesannya.")}
           </p>
         ) : (

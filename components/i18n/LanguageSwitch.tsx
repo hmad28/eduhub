@@ -11,7 +11,7 @@ const LANGUAGES: { value: SupportedLocale; short: string; name: string }[] = [
   { value: "en", short: "EN", name: "English" },
 ];
 
-async function choose(locale: SupportedLocale, signedIn: boolean) {
+export async function chooseLanguage(locale: SupportedLocale, signedIn = false) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
   // Kue sudah cukup untuk mengganti bahasa; preferensi akun hanya pelengkap.
   if (signedIn) await api("/me/preferences", { method: "PATCH", body: { locale } }).catch(() => undefined);
@@ -32,7 +32,7 @@ export function LanguageSwitch({
 }) {
   const locale = useLocale();
   return (
-    <div role="group" aria-label="Bahasa / Language" className={cn("flex w-max rounded-full p-1", dark ? "bg-[#3D2B95]" : "bg-[#F1F1F8]", className)}>
+    <div role="group" aria-label="Bahasa / Language" className={cn("flex w-max rounded-full p-1", dark ? "bg-[#3D2B95]" : "bg-[#EFE8FF]", className)}>
       {LANGUAGES.map((item) => {
         const on = item.value === locale;
         return (
@@ -43,12 +43,12 @@ export function LanguageSwitch({
             aria-label={item.name}
             aria-pressed={on}
             onClick={() => {
-              if (!on) void choose(item.value, signedIn);
+              if (!on) void chooseLanguage(item.value, signedIn);
             }}
             className={cn(
               "eh-up min-h-11 min-w-11 cursor-pointer rounded-full px-3 text-base font-black",
               full && "px-5",
-              dark ? (on ? "bg-white text-[#30207A]" : "text-white hover:bg-[#4B35A8]") : on ? "bg-white text-[#4830A9]" : "text-[#4A4C66] hover:bg-white/60"
+              dark ? (on ? "bg-white text-[#30207A]" : "text-white hover:bg-[#4B35A8]") : on ? "bg-[#5B2BE0] text-white" : "text-[#24143F] hover:bg-[#E2D6FF]"
             )}
           >
             {full ? item.name : item.short}

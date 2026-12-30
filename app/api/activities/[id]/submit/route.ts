@@ -12,7 +12,6 @@ const bodySchema = z
   .strict();
 
 export const POST = withLearner<{ id: string }>("Submit activity", async ({ request, userId, params }) => {
-  await enforceLimit(request, "activitySubmit", userId);
-  const { answers } = await readBody(request, bodySchema);
+  const [{ answers }] = await Promise.all([readBody(request, bodySchema), enforceLimit(request, "activitySubmit", userId)]);
   return apiOk(await submitSession(params.id, userId, answers));
 });

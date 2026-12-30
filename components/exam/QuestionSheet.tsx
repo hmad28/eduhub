@@ -21,8 +21,8 @@ export function QuestionSheet({ questions, pgCount, step, onPick }: { questions:
       {parts.map((part) => (
         <section key={part.title}>
           <h3 className="mb-2.5 !tracking-normal flex items-baseline justify-between gap-3">
-            <span className="eh-title text-[22px]">{part.title}</span>
-            <span className="font-[family-name:var(--font-nunito)] text-base font-extrabold text-[#4A4C66]">{t("{done} dari {total}", { done: part.items.filter((item) => item.done).length, total: part.items.length })}</span>
+            <span className="eh-title text-[26px]">{part.title}</span>
+            <span className="font-[family-name:var(--font-nunito)] text-base font-black">{t("{done} dari {total}", { done: part.items.filter((item) => item.done).length, total: part.items.length })}</span>
           </h3>
           <div className="grid grid-cols-5 gap-2.5">
             {part.items.map((item, index) => {
@@ -37,25 +37,25 @@ export function QuestionSheet({ questions, pgCount, step, onPick }: { questions:
                   aria-current={now ? "step" : undefined}
                   aria-label={t("Soal {number}, {state}", { number: position + 1, state })}
                   className={cn(
-                    "eh-up relative min-h-12 cursor-pointer rounded-[14px] border-[2.5px] text-[17px] font-black tabular-nums",
-                    now ? "border-[#24243A] bg-[#6346D9] text-white" : item.done ? "border-[#167A4B] bg-[#D3F5E1] text-[#0F5A37]" : "border-[#C9CBDE] bg-white text-[#24243A]"
+                    "eh-up relative min-h-[50px] cursor-pointer rounded-[15px] text-lg font-black tabular-nums shadow-[0_4px_0_rgb(36_20_63/.18)]",
+                    now ? "bg-[#5B2BE0] text-white" : item.done ? "bg-[#8FE3B4]" : "bg-[#EFE8FF]"
                   )}
                 >
                   {position + 1}
-                  {item.flagged ? <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-[18px] w-[18px] rounded-full border-[2.5px] border-[#24243A] bg-[#F8B83E]" /> : null}
+                  {item.flagged ? <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full border-[3px] border-white bg-[#FF4F6D]" /> : null}
                 </button>
               );
             })}
           </div>
         </section>
       ))}
-      <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-base text-[#4A4C66]">
+      <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] font-black">
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="h-4 w-4 rounded-[5px] border-2 border-[#167A4B] bg-[#D3F5E1]" />
+          <span aria-hidden="true" className="h-[18px] w-[18px] rounded-md bg-[#8FE3B4]" />
           {t("Terjawab")}
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-[#24243A] bg-[#F8B83E]" />
+          <span aria-hidden="true" className="h-[18px] w-[18px] rounded-full bg-[#FF4F6D]" />
           {t("Ditandai")}
         </li>
       </ul>

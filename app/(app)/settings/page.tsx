@@ -27,6 +27,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     isSuperadmin(userId),
   ]);
   return (
-    <SettingsClient name={name} profile={profile} isTeacher={teacher} isSuperadmin={superadmin} initialTab={TABS.find((item) => item === tab) ?? "perjalanan"} />
+    <SettingsClient name={name} profile={profile} isTeacher={teacher} isSuperadmin={superadmin} tab={TABS.find((item) => item === tab) ?? "perjalanan"} />
   );
 }

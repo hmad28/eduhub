@@ -28,11 +28,11 @@ export function PasswordField({ note, ...props }: Props & { note?: string }) {
     <div>
       <AuthField {...props} type={visible ? "text" : "password"} aria-describedby={note ? `${props.id}-catatan` : undefined} />
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <button type="button" aria-pressed={visible} onClick={() => setVisible(!visible)} className="min-h-11 cursor-pointer text-base font-extrabold text-[#4830A9]">
+        <button type="button" aria-pressed={visible} onClick={() => setVisible(!visible)} className="min-h-11 cursor-pointer text-base font-extrabold text-[#4A1FB8]">
           {visible ? t("Sembunyikan sandi") : t("Lihat sandi")}
         </button>
         {note ? (
-          <span id={`${props.id}-catatan`} className="text-base text-[#4A4C66]">
+          <span id={`${props.id}-catatan`} className="text-base text-[#4B3F6B]">
             {note}
           </span>
         ) : null}

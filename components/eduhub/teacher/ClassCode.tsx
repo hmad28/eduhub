@@ -13,9 +13,9 @@ export function ClassCode({ code }: { code: string }) {
     return () => clearTimeout(timer);
   }, [copied]);
   return (
-    <div role="status" className="eh-pop flex flex-wrap items-center gap-4 rounded-[20px] bg-[#EEE9FF] py-3 pl-[22px] pr-3.5">
+    <div role="status" className="eh-pop flex flex-wrap items-center gap-4 rounded-[22px] bg-[#CFEFFF] py-3.5 pl-[22px] pr-3.5">
       <div className="min-w-0 flex-1">
-        <div className="text-base text-[#3A3B57]">{t("Kode kelas. Catat sekarang, nanti nggak ditampilkan lagi.")}</div>
+        <div className="text-base font-extrabold">{t("Kode kelas. Catat sekarang, nanti nggak ditampilkan lagi.")}</div>
         <div className="eh-title select-all text-[28px] tracking-[.1em]">{code}</div>
       </div>
       <button
@@ -26,7 +26,7 @@ export function ClassCode({ code }: { code: string }) {
             () => setCopied("no")
           )
         }
-        className="eh-btn eh-btn-white eh-btn-sm min-w-[116px]"
+        className="eh-btn eh-btn-ink eh-btn-sm min-w-[116px]"
       >
         {copied === "yes" ? t("Tersalin") : copied === "no" ? t("Salin manual") : t("Salin")}
       </button>

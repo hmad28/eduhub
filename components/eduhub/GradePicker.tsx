@@ -4,19 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { LearnerProfileDTO } from "@/types/eduhub";
-import { cn } from "@/lib/utils";
 import { api, failureMessage } from "./api";
 import { Logo } from "./Logo";
 import { useViewer } from "./Viewer";
-import { Art, Cloud, Fox, FormError } from "./ui";
+import { AlertBanner } from "./ui";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { PaperPage } from "@/components/kertas/PaperPage";
+import { Diorama, Prop } from "@/components/kertas/parts";
+import type { SpriteName } from "@/components/kertas/sprites";
 import { msg } from "@/lib/i18n/translate";
 
-const LEVELS = [
-  { id: "SD", range: msg("Kelas 1 sampai 6"), grades: [1, 2, 3, 4, 5, 6] },
-  { id: "SMP", range: msg("Kelas 7 sampai 9"), grades: [7, 8, 9] },
-  { id: "SMA", range: msg("Kelas 10 sampai 12"), grades: [10, 11, 12] },
-] as const;
+const LEVELS: { id: "SD" | "SMP" | "SMA"; range: string; grades: number[]; isle: SpriteName; art: SpriteName; artSize: number }[] = [
+  { id: "SD", range: msg("Kelas 1 sampai 6"), grades: [1, 2, 3, 4, 5, 6], isle: "pulauH", art: "rumah", artSize: 34 },
+  { id: "SMP", range: msg("Kelas 7 sampai 9"), grades: [7, 8, 9], isle: "pulauK", art: "sekolah", artSize: 50 },
+  { id: "SMA", range: msg("Kelas 10 sampai 12"), grades: [10, 11, 12], isle: "pulauT", art: "candi2", artSize: 30 },
+];
 
 export function GradePicker({
   initialLevel,
@@ -52,86 +54,64 @@ export function GradePicker({
   }
 
   return (
-    <main className="flex min-h-dvh flex-col">
-      <div className="relative flex flex-1 flex-col items-center gap-7 overflow-clip bg-[#C4E7FF] px-5 pb-12 pt-6">
-        <Cloud className="left-[5%] top-28 w-40" />
-        <Cloud className="right-[4%] top-20 w-44" delay={6} />
-        <Cloud className="-left-[3%] top-[68%] w-40" delay={9} />
+    <PaperPage papers={["#2F6BFF", "#3D97FF", "#45BBFF"]} phase={1.9} className="gap-5 md:gap-7">
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/" aria-label={t("EduHub, beranda")} className="k-logo rounded-full bg-white py-[9px] pl-3 pr-4">
+          <Logo size={26} />
+        </Link>
         {viewer === "none" ? (
-          <div className="relative flex w-full max-w-[720px] items-center justify-between gap-4">
-            <Link href="/" aria-label={t("EduHub, beranda")} className="flex min-h-11 items-center rounded-xl">
-              <Logo size={36} />
-            </Link>
-            <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="eh-btn eh-btn-white eh-btn-sm">
-              {t("Masuk")}
-            </Link>
-          </div>
-        ) : (
-          <Logo size={36} />
-        )}
-        <div className="relative flex items-center gap-4">
-          <div className="w-[clamp(66px,9vw,96px)] flex-none">
-            <Fox mood="explore" />
-          </div>
-          <div className="relative rounded-3xl border-[2.5px] border-[#24243A] bg-white px-6 py-4">
-            <span aria-hidden="true" className="absolute -left-[10px] top-[60%] h-4 w-4 rotate-45 border-b-[2.5px] border-l-[2.5px] border-[#24243A] bg-white" />
-            <h1 className="eh-title text-[clamp(27px,4vw,42px)]">{t("Kamu kelas berapa?")}</h1>
-            <p className="text-[#4A4C66]">{t("Biar materinya pas. Bisa diganti kapan aja.")}</p>
-          </div>
+          <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="eh-btn eh-btn-white eh-btn-sm">
+            {t("Masuk")}
+          </Link>
+        ) : initialGrade ? (
+          <Link href={nextPath} className="eh-btn eh-btn-white eh-btn-sm">
+            {t("Batal")}
+          </Link>
+        ) : null}
+      </div>
+      <main className="flex flex-1 flex-col items-center gap-5 md:gap-7">
+        <div className="text-center">
+          <h1 className="eh-title text-[44px] !leading-none md:text-[clamp(56px,5.7vw,82px)]">{t("Kamu kelas berapa?")}</h1>
+          <p className="mt-2 text-lg font-extrabold md:text-[22px]">{t("Biar materinya pas. Bisa diganti kapan aja.")}</p>
         </div>
-        <div role="group" aria-label={t("Jenjang")} className="relative grid w-full max-w-[720px] grid-cols-3 gap-2.5 md:gap-5">
-          {LEVELS.map((item) => {
-            const on = item.id === level;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => {
-                  setLevel(item.id);
-                  if (!on) setGrade(null);
-                }}
-                className={cn(
-                  "eh-lift eh-wiggle min-w-0 cursor-pointer rounded-[26px] border-[3px] px-2 pb-4 pt-3 transition-colors",
-                  on ? "border-[#24243A] bg-white" : "border-transparent bg-white/35"
-                )}
-              >
-                <span className="eh-isle mx-auto block w-[72%]">
-                  <Art src={`islands/${item.id.toLowerCase()}`} priority />
-                </span>
-                <span className="eh-title block text-[clamp(24px,3vw,32px)]">{t(item.id)}</span>
-                <span className="block text-base text-[#34355A] max-sm:text-sm">{t(item.range)}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div role="group" aria-label={t("Kelas")} className="relative flex max-w-[330px] flex-wrap justify-center gap-x-5 gap-y-7 pb-2 sm:max-w-none">
-          {grades.map((item) => (
+        <div role="group" aria-label={t("Jenjang")} className="mt-2.5 flex justify-center gap-3 md:gap-[clamp(14px,3.2vw,46px)]">
+          {LEVELS.map((item, index) => (
             <button
-              key={item}
+              key={item.id}
               type="button"
-              aria-label={t("Kelas {item}", { item })}
-              aria-pressed={item === grade}
-              onClick={() => setGrade(item)}
-              className={cn("eh-disc eh-title !h-[66px] !w-[80px] text-[30px]", item === grade && "eh-disc-now")}
+              className="k-level w-[106px] md:w-[min(320px,26vw)]"
+              aria-pressed={item.id === level}
+              onClick={() => {
+                setLevel(item.id);
+                if (item.id !== level) setGrade(null);
+              }}
             >
+              <Diorama width="100%" ratio="1 / .9">
+                <Prop name={item.isle} size={100} x={50} bottom={0} z={-20} />
+                <Prop name={item.art} size={item.artSize} x={50} bottom={40} z={30} delay={index * 120} />
+              </Diorama>
+              <span className="k-card relative mx-auto -mt-[21px] block !rounded-[18px] px-1.5 pb-2.5 pt-2 md:-mt-[min(64px,5.2vw)] md:!rounded-[26px] md:px-[26px] md:pb-4 md:pt-3.5">
+                <strong className="eh-title block text-[27px] !leading-none md:text-[42px]">{item.id}</strong>
+                <span className="block text-[15px] font-extrabold leading-tight md:text-[17px]">{t(item.range)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label={t("Kelas")} className="mt-3.5 flex justify-center gap-1.5 md:gap-5">
+          {grades.map((item) => (
+            <button key={item} type="button" className="k-grade" aria-label={t("Kelas {item}", { item })} aria-pressed={item === grade} onClick={() => setGrade(item)}>
               {item}
             </button>
           ))}
         </div>
-      </div>
-      <footer className="sticky bottom-0 z-10 flex flex-col items-center gap-2 border-t-[2.5px] border-[#DADBEA] bg-white px-5 pb-6 pt-4">
-        <FormError>{error}</FormError>
-        <button
-          type="button"
-          disabled={grade === null || saving}
-          onClick={save}
-          className="eh-btn eh-btn-primary eh-btn-lg w-full max-w-[440px]"
-        >
-          {saving ? (viewer === "none" ? t("Menyiapkan") : t("Menyimpan")) : grade === null ? t("Pilih kelasmu dulu") : t("Lanjut ke kelas {grade}", { grade })}
-        </button>
-        {viewer === "none" ? <p className="text-center text-base text-[#4A4C66]">{t("Langsung coba, nggak perlu akun.")}</p> : null}
-      </footer>
-    </main>
+        <div className="mt-1.5 flex w-full max-w-[440px] flex-col items-center gap-3">
+          {error ? <AlertBanner>{error}</AlertBanner> : null}
+          <button type="button" disabled={grade === null || saving} onClick={save} className="eh-btn eh-btn-primary eh-btn-lg w-full !min-h-[66px] md:w-auto">
+            {saving ? (viewer === "none" ? t("Menyiapkan") : t("Menyimpan")) : grade === null ? t("Pilih kelasmu dulu") : t("Lanjut ke kelas {grade}", { grade })}
+          </button>
+          {viewer === "none" ? <p className="text-center font-black">{t("Langsung coba, nggak perlu akun.")}</p> : null}
+        </div>
+      </main>
+    </PaperPage>
   );
 }

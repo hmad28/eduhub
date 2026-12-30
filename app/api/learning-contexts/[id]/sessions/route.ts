@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiOk } from "@/lib/api-response";
 import { readBody, requestIdSchema, uuidSchema, withLearner } from "@/lib/api-route";
-import { startSession } from "@/lib/assessment/sessions";
+import { getSession, startSession } from "@/lib/assessment/sessions";
 
 export const dynamic = "force-dynamic";
 
@@ -14,5 +14,6 @@ const bodySchema = z
 
 export const POST = withLearner<{ id: string }>("Start session", async ({ request, userId, params }) => {
   const body = await readBody(request, bodySchema);
-  return apiOk({ sessionId: await startSession(userId, params.id, body) });
+  // Isinya langsung ikut dikirim, supaya browser tidak perlu meminta dua kali.
+  return apiOk(await getSession(await startSession(userId, params.id, body), userId));
 });

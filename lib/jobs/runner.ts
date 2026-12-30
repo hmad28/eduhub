@@ -41,6 +41,8 @@ export interface JobIntermediate {
   title: string | null;
   outline?: Outline;
   contents?: TopicContent[];
+  /** Isinya dari topik siap pakai, jadi tidak ada energi yang terpakai. */
+  readyTopic?: boolean;
 }
 
 type JobRow = typeof generationJobs.$inferSelect;
@@ -103,9 +105,19 @@ async function commit(
   return rows.length > 0;
 }
 
+/** Catat hasil sementara tanpa melepas lease. Gagal mencatat tidak menggagalkan tahapnya. */
+async function saveProgress(job: JobRow, intermediate: JobIntermediate): Promise<void> {
+  await db
+    .update(generationJobs)
+    .set({ intermediate, updatedAt: new Date() })
+    .where(and(eq(generationJobs.id, job.id), eq(generationJobs.leaseToken, job.leaseToken ?? ""), inArray(generationJobs.state, ACTIVE_STATES)))
+    .catch(() => {});
+}
+
 /** Energinya balik cuma kalau job ini benar-benar berpindah ke gagal, bukan karena sudah dibatalkan. */
 async function fail(job: JobRow, errorCode: string): Promise<void> {
-  if (await commit(job, { state: "failed", errorCode })) await refundEnergy(job.actorId);
+  const paid = !(job.intermediate as JobIntermediate | null)?.readyTopic;
+  if ((await commit(job, { state: "failed", errorCode })) && paid) await refundEnergy(job.actorId);
 }
 
 async function persistAdventure(job: JobRow, data: JobIntermediate): Promise<boolean> {
@@ -258,13 +270,29 @@ async function runStage(job: JobRow, generate: AiGenerator): Promise<Outcome> {
       const contents = data.contents ?? [];
       const outline = data.outline;
       if (!outline) throw new ContentError("INVALID_OUTPUT", "Kerangka hilang.");
-      const topic = outline.topics.find((t) => !contents.some((c) => c.key === t.key));
-      if (!topic) return next("verify", data, "validating");
+      const waiting = outline.topics.filter((t) => !contents.some((c) => c.key === t.key));
+      if (waiting.length === 0) return next("verify", data, "validating");
       const seen = new Set(
         contents.flatMap((c) => [...c.practice, ...c.challenge, ...c.recovery]).map(canonicalHash)
       );
-      const built = await buildTopicContent(generate, data.brief, outline, topic.key, segments, seen);
-      const merged = { ...data, contents: [...contents, built] };
+      // Semua pos ditulis bersamaan. Yang sudah jadi langsung dicatat, jadi muncul di layar tunggu satu per satu.
+      const written: TopicContent[] = [];
+      let saving = Promise.resolve();
+      const results = await Promise.allSettled(
+        waiting.map(async (topic) => {
+          written.push(await buildTopicContent(generate, data.brief, outline, topic.key, segments, seen));
+          const soFar = { ...data, contents: [...contents, ...written] };
+          saving = saving.then(() => saveProgress(job, soFar));
+          await saving;
+        })
+      );
+      for (const result of results) {
+        if (result.status === "rejected") console.error(`Generation job ${job.id} topic:`, (result.reason as Error).message);
+      }
+      // Pos yang gagal dicoba lagi di putaran berikutnya tanpa mengulang yang sudah jadi.
+      if (written.length === 0) throw (results.find((result) => result.status === "rejected") as PromiseRejectedResult).reason;
+      const order = outline.topics.map((t) => t.key);
+      const merged = { ...data, contents: [...contents, ...written].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) };
       const finished = merged.contents.length === outline.topics.length;
       return finished ? next("verify", merged, "validating") : next("content", merged);
     }

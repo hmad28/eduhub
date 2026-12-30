@@ -22,7 +22,7 @@ export interface Series {
 export const SERIES = {
   visitors: [{ key: "visitors", color: "#0E8FD0", label: msg("Pengunjung") }],
   signups: [
-    { key: "signupsEmail", color: "#6346D9", label: msg("Email") },
+    { key: "signupsEmail", color: "#5B2BE0", label: msg("Email") },
     { key: "signupsGoogle", color: "#1BA362", label: msg("Google") },
   ],
   active: [{ key: "activeStudents", color: "#C2571A", label: msg("Murid aktif") }],
@@ -63,7 +63,7 @@ export function DailyChart({ title, days, series, trackedFrom, compact }: { titl
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {series.length > 1 ? (
-        <ul className="mb-3 flex flex-wrap gap-x-5 text-[15px] text-[#4A4C66]">
+        <ul className="mb-3 flex flex-wrap gap-x-5 text-[15px] text-[#4B3F6B]">
           {[...series].reverse().map((item) => (
             <li key={item.key} className="flex items-center gap-2">
               <span aria-hidden="true" className="h-3 w-3 rounded-[4px]" style={{ background: item.color }} />
@@ -73,7 +73,7 @@ export function DailyChart({ title, days, series, trackedFrom, compact }: { titl
         </ul>
       ) : null}
       <div className="flex h-[210px] gap-2.5 lg:h-auto lg:min-h-[120px] lg:flex-1">
-        <div aria-hidden="true" className="relative h-full w-max min-w-5 flex-none text-right text-sm tabular-nums text-[#5A5D75]">
+        <div aria-hidden="true" className="relative h-full w-max min-w-5 flex-none text-right text-sm tabular-nums text-[#5B4A80]">
           <span className="invisible">{number(top)}</span>
           {[0, 1, 2, 3, 4].map((line) => (
             <span key={line} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: `${line * 25}%` }}>
@@ -91,10 +91,10 @@ export function DailyChart({ title, days, series, trackedFrom, compact }: { titl
           className="relative h-full min-w-0 flex-1 rounded"
         >
           {[0, 1, 2, 3, 4].map((line) => (
-            <div key={line} aria-hidden="true" className={cn("absolute inset-x-0 border-t", line ? "border-[#ECEDF5]" : "border-[#A9ABC4]")} style={{ bottom: `${line * 25}%` }} />
+            <div key={line} aria-hidden="true" className={cn("absolute inset-x-0 border-t", line ? "border-[#EFE8D6]" : "border-[#8B7BAE]")} style={{ bottom: `${line * 25}%` }} />
           ))}
           {missing ? (
-            <div className="absolute inset-y-0 left-0 grid place-items-center overflow-hidden rounded bg-[#F4F4FA] px-2 text-center text-sm text-[#5A5D75]" style={{ width: `${(missing / days.length) * 100}%` }}>
+            <div className="absolute inset-y-0 left-0 grid place-items-center overflow-hidden rounded bg-[#F4F4FA] px-2 text-center text-sm text-[#5B4A80]" style={{ width: `${(missing / days.length) * 100}%` }}>
               {missing / days.length > 0.3 ? t("Belum dicatat") : <span className="sr-only">{t("Belum dicatat")}</span>}
             </div>
           ) : null}
@@ -104,7 +104,7 @@ export function DailyChart({ title, days, series, trackedFrom, compact }: { titl
                 key={day.day}
                 onPointerEnter={() => setActive(index)}
                 onPointerDown={() => setActive(index)}
-                className={cn("flex h-full min-w-0 flex-1 flex-col justify-end rounded-t", index === active && index >= missing && "bg-[#EEE9FF]")}
+                className={cn("flex h-full min-w-0 flex-1 flex-col justify-end rounded-t", index === active && index >= missing && "bg-[#EFE8FF]")}
               >
                 {series
                   .filter((item) => day[item.key] > 0)
@@ -121,7 +121,7 @@ export function DailyChart({ title, days, series, trackedFrom, compact }: { titl
           <div aria-live="polite">
             {shown ? (
               <div
-                className="pointer-events-none absolute -top-2 z-10 w-max max-w-[220px] rounded-xl bg-[#24243A] px-3.5 py-2.5 text-[15px] text-white"
+                className="pointer-events-none absolute -top-2 z-10 w-max max-w-[220px] rounded-xl bg-[#24143F] px-3.5 py-2.5 text-[15px] text-white"
                 style={{ left: `${at}%`, translate: `${at < 25 ? 0 : at > 75 ? -100 : -50}% 0` }}
               >
                 <p className="text-[#D9DAE8]">{longDay(shown.day)}</p>
@@ -138,7 +138,7 @@ export function DailyChart({ title, days, series, trackedFrom, compact }: { titl
               </div>
             ) : null}
           </div>
-          <div aria-hidden="true" className="absolute inset-x-0 top-full h-6 pt-2 text-sm text-[#5A5D75]">
+          <div aria-hidden="true" className="absolute inset-x-0 top-full h-6 pt-2 text-sm text-[#5B4A80]">
             {ticksFor(days.length).map((index, order, all) => (
               <span
                 key={index}
@@ -172,7 +172,7 @@ export function Sparkline({ values, color }: { values: number[]; color: string }
 export function ShareList({ rows, empty, compact, color = "#0E8FD0" }: { compact?: boolean; rows: AdminCountDTO[]; empty: string; color?: string }) {
   const t = useT();
   const total = rows.reduce((sum, row) => sum + row.count, 0);
-  if (!total) return <p className="text-[#4A4C66]">{empty}</p>;
+  if (!total) return <p className="text-[#4B3F6B]">{empty}</p>;
   return (
     <ul className={cn("flex flex-col", compact ? "gap-1" : "gap-2.5")}>
       {rows.map((row) => (
@@ -181,10 +181,10 @@ export function ShareList({ rows, empty, compact, color = "#0E8FD0" }: { compact
             <span className="min-w-0 truncate font-bold">{t(row.label)}</span>
             <span className="flex-none tabular-nums">
               <span className="font-black">{number(row.count)}</span>
-              <span className="ml-2 inline-block w-10 text-right text-[15px] text-[#5A5D75]">{Math.round((row.count / total) * 100)}%</span>
+              <span className="ml-2 inline-block w-10 text-right text-[15px] text-[#5B4A80]">{Math.round((row.count / total) * 100)}%</span>
             </span>
           </div>
-          <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-[#ECEDF5]", !compact && "mt-1")}>
+          <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-[#EFE8D6]", !compact && "mt-1")}>
             <div className="h-full rounded-full" style={{ width: `${(row.count / rows[0].count) * 100}%`, background: color }} />
           </div>
         </li>

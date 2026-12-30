@@ -2,6 +2,20 @@
 
 **Dikunci oleh Hammad pada 24 Desember 2026.** Redesign sudah selesai dan sudah terpasang di kode. Dokumen ini acuan tampilan untuk semua anggota tim dan AI agent. Diperbarui pada hari yang sama atas permintaan Hammad: rubah baru, animasi sorot, landing yang lebih lengkap, dan bahasa Inggris. Kalau isinya beda dengan dokumen lain, termasuk [05_DESIGN_SYSTEM.md](05_DESIGN_SYSTEM.md), ikuti dokumen ini.
 
+## Pindah ke gaya buku kertas (30 Desember 2026)
+
+Hammad menyetujui desain baru: landing buku pop-up dan aplikasi bergaya kertas. Semua halaman aplikasi sudah dipindah ke kode.
+
+| Status | Layar |
+|---|---|
+| **Sudah gaya kertas** | Semua: landing, masuk, daftar, pilih kelas, beranda, pustaka, pilih bab, peta, latihan, misi beres, bikin petualangan, layar tunggu, pilih ujian, ujian, hasil ujian, peringkat, kelas, chat, profil, riwayat, pengaturan, studio guru, tinjau draf, superadmin, privasi, syarat, halaman galat |
+| **Ada di desain, belum di aplikasi** | Misi harian dan "medali berikutnya" (backend-nya belum ada) |
+
+- Komponennya di `components/kertas/`: `Cut` untuk guntingan, `Diorama` dan `Prop` untuk pulau, `PaperLayers` untuk latar, `PaperPage` untuk halaman tanpa menu. `Board`, `PageHead`, `Isle`, dan `PAGE` di `kit.tsx` dipakai semua isi halaman. Kelasnya `k-*` di `kertas.css`, yang diimpor dari `app/globals.css`. Jangan impor dari komponen, karena urutan lapisannya jadi salah di `npm run dev`.
+- Warna kertas tiap menu di `components/eduhub/marks.ts`.
+- Gambar layar di bawah masih gaya lama. Ikuti kodenya.
+- `three` dikunci di 0.160.1 karena warna dan bayangan bukunya disetel di versi itu.
+
 ## Aturan
 
 1. **Jangan mendesain ulang.** Tata letak, warna, font, bentuk tombol, ikon, maskot, pulau, logo, animasi, dan gaya bahasa sudah final.

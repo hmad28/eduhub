@@ -8,6 +8,7 @@ import {
   generateRequestSchema,
   getJobStatus,
 } from "@/lib/adventure/generation";
+import { findReadyTopic } from "@/lib/adventure/ready-topics";
 import { refundEnergy, spendEnergy } from "@/lib/energy";
 import { checkGenerationDailyQuotas } from "@/lib/rate-limit";
 
@@ -22,6 +23,8 @@ export const POST = withLearner("Generate adventure", async ({ request, userId, 
 
   await enforceLimit(request, "adventureGenerate", isGuest ? null : userId);
   await assertNoActiveJob(userId);
+  // Topik siap pakai tidak memanggil AI, jadi tidak memakai energi maupun jatah harian.
+  if (findReadyTopic(input)) return apiOk(await createGenerationJob(userId, input, inputHash), { status: 202 });
   const overQuota = await checkGenerationDailyQuotas({ isGuest });
   if (overQuota) return overQuota;
   await spendEnergy({ userId, isGuest });

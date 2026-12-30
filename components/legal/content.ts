@@ -1,12 +1,15 @@
 // components/legal/content.ts
 // Isi kebijakan privasi dan syarat pakai. Kalau data yang disimpan berubah, halaman ini ikut diubah.
 import { msg } from "@/lib/i18n/translate";
-import type { FoxMood } from "@/components/eduhub/ui";
+import type { Papers } from "@/components/kertas/parts";
+import type { SpriteName } from "@/components/kertas/sprites";
 
 export interface LegalDocument {
   title: string;
   lead: string;
-  mood: FoxMood;
+  art: SpriteName;
+  papers: Papers;
+  phase: number;
   other: { href: string; label: string };
   sections: { id: string; title: string; text?: string[]; points?: string[] }[];
 }
@@ -14,7 +17,9 @@ export interface LegalDocument {
 export const PRIVACY: LegalDocument = {
   title: msg("Kebijakan privasi"),
   lead: msg("Data apa yang EduHub simpan, dipakai buat apa, siapa yang bisa lihat, dan cara menghapusnya."),
-  mood: "read",
+  art: "peti",
+  papers: ["#0FA3B1", "#14C4B4", "#2BE0BE"],
+  phase: 2.9,
   other: { href: "/terms", label: msg("Syarat pakai") },
   sections: [
     {
@@ -94,7 +99,9 @@ export const PRIVACY: LegalDocument = {
 export const TERMS: LegalDocument = {
   title: msg("Syarat pakai"),
   lead: msg("Aturan main EduHub, ditulis singkat biar gampang dibaca."),
-  mood: "teach",
+  art: "r_ajar",
+  papers: ["#FF9A2E", "#FFB84A", "#FFD874"],
+  phase: 1.5,
   other: { href: "/privacy", label: msg("Kebijakan privasi") },
   sections: [
     {

@@ -15,10 +15,10 @@ export function Logo({ size = 38, tone = "default", className }: LogoProps) {
   const dark = tone === "onDark";
   return (
     <span className={cn("inline-flex items-center", className)} style={{ gap: size * 0.24 }}>
-      <svg viewBox="0 0 66 76" width={(size * 66) / 76} height={size} fill="none" aria-hidden="true" className="block flex-none"><path d={MARK} transform="translate(0 5)" fill={dark ? "#24243A" : "#4830A9"}/><circle cx="50" cy="41.700" r="9" fill="#C98A12"/><path d={MARK} fill={dark ? "#FFFFFF" : "#6346D9"}/><circle cx="50" cy="36.700" r="9" fill="#F8B83E"/></svg>
+      <svg viewBox="0 0 66 76" width={(size * 66) / 76} height={size} fill="none" aria-hidden="true" className="block flex-none"><path d={MARK} transform="translate(0 5)" fill={dark ? "#24143F" : "#4A1FB8"}/><circle cx="50" cy="41.700" r="9" fill="#C98A12"/><path d={MARK} fill={dark ? "#FFFFFF" : "#5B2BE0"}/><circle cx="50" cy="36.700" r="9" fill="#F8B83E"/></svg>
       <span className="eh-title" style={{ fontSize: size * 0.86, letterSpacing: "-0.03em", lineHeight: 1 }}>
-        <span className={dark ? "text-white" : "text-[#24243A]"}>Edu</span>
-        <span className={dark ? "text-[#F8B83E]" : "text-[#6346D9]"}>Hub</span>
+        <span className={dark ? "text-white" : "text-[#24143F]"}>Edu</span>
+        <span className={dark ? "text-[#F8B83E]" : "text-[#5B2BE0]"}>Hub</span>
       </span>
     </span>
   );

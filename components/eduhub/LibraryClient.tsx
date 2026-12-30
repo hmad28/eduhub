@@ -1,28 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import type { LearningContextSummaryDTO, MaterialListItem, TeacherAdventureDTO } from "@/types/eduhub";
-import { cn } from "@/lib/utils";
 import { activateAdventure, api, failureMessage, useApi } from "./api";
 import { SaveLink } from "./guest";
 import { useViewer } from "./Viewer";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { Art, FormError, Loaded, Meter, StateMessage } from "./ui";
+import { FormError, Loaded, Meter, Segmented, StateMessage } from "./ui";
+import { Board, Isle, PAGE, PageHead, THEME_ART, THEME_ISLE } from "@/components/kertas/kit";
+import { Cut } from "@/components/kertas/parts";
+import type { SpriteName } from "@/components/kertas/sprites";
 import { CardsSkeleton, ShelfSkeleton } from "./PanelLoading";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { msg } from "@/lib/i18n/translate";
 import { localeTag } from "@/lib/i18n/dates";
 
-const COVERS = [
-  ["#6FD39A", "#2B8F58"],
-  ["#FF9DAD", "#B52E47"],
-  ["#A998F5", "#4830A9"],
-  ["#8FD2FA", "#0369A1"],
-  ["#FFD98A", "#C98A12"],
-] as const;
+const BOOKS: SpriteName[] = ["tegakH", "tegakM", "tegakU", "tegakB", "tegakK"];
 
 const FILTERS = [
   { value: "semua", label: msg("Semua") },
@@ -35,10 +31,6 @@ const extensionOf = (name: string) => (/\.(pdf|docx|pptx)$/i.exec(name)?.[1] ?? 
 const titleOf = (name: string) => name.replace(/\.(pdf|docx|pptx)$/i, "");
 const dateOf = (iso: string) =>
   new Date(iso).toLocaleDateString(localeTag(), { day: "numeric", month: "long", year: "numeric" });
-
-function Shelf() {
-  return <span aria-hidden="true" className="eh-shelf" />;
-}
 
 function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; onDeleted: (id: string) => void }) {
   const t = useT();
@@ -71,96 +63,71 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
   return (
     <>
       {materials.length ? (
-        <div className="flex flex-wrap items-center gap-3">
-        <label className="block w-full md:max-w-[350px]">
-          <span className="sr-only">{t("Cari materi")}</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("Cari judul")}
-            className="eh-field !min-h-[46px] !rounded-full"
-          />
-        </label>
-        <div role="group" aria-label={t("Saring materi")} className="flex gap-2 max-md:-mx-5 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] md:flex-wrap">
-          {FILTERS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              aria-pressed={filter === item.value}
-              onClick={() => setFilter(item.value)}
-              className={cn(
-                "eh-up min-h-[46px] flex-none cursor-pointer rounded-full border-[2.5px] px-[18px] text-base font-black",
-                filter === item.value ? "border-[#24243A] bg-[#24243A] text-white" : "border-[#DADBEA] bg-white hover:border-[#24243A]"
-              )}
-            >
-              {t(item.label)}
-            </button>
-          ))}
-        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3.5">
+          <label className="block w-full md:max-w-[420px]">
+            <span className="sr-only">{t("Cari materi")}</span>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Cari judul")} className="eh-field !rounded-full" />
+          </label>
+          <Segmented label={t("Saring materi")} value={filter} onChange={setFilter} options={FILTERS.map((item) => ({ value: item.value, label: t(item.label) }))} />
         </div>
       ) : null}
       {shown.length === 0 && materials.length ? (
-        <StateMessage
-          title={t("Nggak ketemu")}
-          action={
-            <button type="button" className="eh-btn eh-btn-white" onClick={() => {
-                setQuery("");
-                setFilter("semua");
-              }}>
-              {t("Tampilkan semua")}
-            </button>
-          }
-        >
-          {t("Coba kata lain, atau tampilkan semua materi.")}
-        </StateMessage>
+        <Board>
+          <StateMessage
+            title={t("Nggak ketemu")}
+            action={
+              <button
+                type="button"
+                className="eh-btn eh-btn-primary"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("semua");
+                }}
+              >
+                {t("Tampilkan semua")}
+              </button>
+            }
+          >
+            {t("Coba kata lain, atau tampilkan semua materi.")}
+          </StateMessage>
+        </Board>
       ) : (
-        <ul className="grid grid-cols-2 items-start gap-y-10 overflow-x-clip pt-3.5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]">
+        <ul data-watch="1" suppressHydrationWarning className="grid grid-cols-2 items-start gap-y-9 pt-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
           {shown.map((item, index) => {
-            const [cover, spine] = COVERS[index % COVERS.length];
             const on = item.id === selectedId;
             return (
-              <li key={item.id} className="relative">
-                <Shelf />
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setSelectedId(on ? null : item.id)}
-                  className="eh-lift relative w-full cursor-pointer px-2 text-center"
-                >
-                  <span className="flex h-[208px] items-end justify-center">
-                    <span
-                      className={cn(
-                        "eh-book relative flex h-[192px] w-[146px] flex-col items-center justify-center rounded-[7px_16px_16px_7px] border-[3px] border-[#24243A] pl-5",
-                        on && "outline outline-4 outline-offset-[3px] outline-[#6346D9]"
-                      )}
-                      style={{ background: cover }}
-                    >
-                      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[18px] rounded-l-[3px] border-r-[3px] border-[#24243A]" style={{ background: spine }} />
-                      <BookOpen aria-hidden="true" className="mb-3 h-[62px] w-[62px]" strokeWidth={2.2} fill="#fff" />
-                      <span className="rounded-full border-[2.5px] border-[#24243A] bg-white px-3 text-sm font-black">{extensionOf(item.fileName)}</span>
+              <li key={item.id}>
+                <button type="button" aria-pressed={on} onClick={() => setSelectedId(on ? null : item.id)} className="k-book">
+                  <span className="k-book-art">
+                    <Cut name={BOOKS[index % BOOKS.length]} width="100%" className="k-stand" delay={Math.min(index, 8) * 90} />
+                    <span className="absolute left-[34%] top-[27%] w-1/2 text-center text-[15px] font-black sm:text-lg">{extensionOf(item.fileName)}</span>
+                  </span>
+                  <span className="k-plank" />
+                  <span className="block px-2 pt-3.5">
+                    <span className="eh-title line-clamp-2 break-words text-lg !leading-[1.12] md:text-[21px]">{titleOf(item.fileName)}</span>
+                    <span className="k-tag mt-2" style={item.hasAdventure ? { background: "#BFF0D2" } : undefined}>
+                      {item.hasAdventure ? t("Jadi petualangan") : t("Siap dipakai")}
                     </span>
+                    <span className="mt-1 block text-[15px] font-extrabold">{dateOf(item.createdAt)}</span>
                   </span>
-                  <span className="eh-title mt-9 line-clamp-2 break-words text-xl">{titleOf(item.fileName)}</span>
-                  <span className={cn("block text-base font-extrabold", item.hasAdventure ? "text-[#167A4B]" : "text-[#4830A9]")}>
-                    {item.hasAdventure ? t("Sudah jadi petualangan") : t("Siap dipakai")}
-                  </span>
-                  <span className="block text-[15px] text-[#4A4C66]">{dateOf(item.createdAt)}</span>
                 </button>
               </li>
             );
           })}
-          <li className="relative">
-            <Shelf />
-            <span aria-hidden="true" className="eh-shelf left-full w-[1200px]" />
-            <Link href="/learn/new" className="eh-lift relative block px-2 text-center">
-              <span className="flex h-[208px] items-end justify-center">
-                <span className="eh-book grid h-[192px] w-[146px] place-items-center rounded-[7px_16px_16px_7px] border-[3px] border-dashed border-[#6346D9] bg-[#F4F1FF] text-[#4830A9]">
-                  <Plus aria-hidden="true" className="h-14 w-14" strokeWidth={3} />
+          <li>
+            <Link href="/learn/new" className="k-book">
+              <span className="k-book-art">
+                <span className="block aspect-[330/435] px-[4%] pb-[7px] pt-[3%]">
+                  <span className="grid h-full place-items-center rounded-[14px_24px_24px_14px] border-[5px] border-dashed border-white bg-white/25">
+                    <Plus aria-hidden="true" className="h-14 w-14" strokeWidth={3.4} />
+                  </span>
                 </span>
               </span>
-              <span className="eh-title mt-9 block text-xl">{t("Buku berikutnya")}</span>
-              <span className="block text-[15px] text-[#4A4C66]">{t("PDF, Word, atau PowerPoint")}</span>
+              <span className="k-plank" />
+              <span className="block px-2 pt-3.5">
+                <span className="eh-title block text-lg !leading-[1.12] md:text-[21px]">{t("Buku berikutnya")}</span>
+                <span className="mt-1 block text-[15px] font-extrabold">{t("PDF, Word, atau PowerPoint")}</span>
+              </span>
             </Link>
           </li>
         </ul>
@@ -171,11 +138,12 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
           role="region"
           data-picked
           aria-label={t("Materi terpilih")}
-          className="eh-pop sticky bottom-[calc(var(--tabs,0px)+12px)] z-10 flex flex-col gap-4 rounded-[26px] border-[2.5px] border-[#24243A] bg-white p-5 shadow-[0_6px_0_#24243A] md:bottom-6 md:flex-row md:items-center"
+          data-board="1"
+          className="k-card eh-pop sticky bottom-[calc(var(--tabs,0px)+22px)] z-10 flex flex-col gap-4 p-5 md:bottom-6 md:flex-row md:items-center"
         >
           <div className="min-w-0 flex-1">
             <h3 className="eh-title break-words text-[23px]">{titleOf(selected.fileName)}</h3>
-            <p className="text-[#4A4C66]">
+            <p className="text-[#4B3F6B]">
               {t("{fileName}, {count} karakter terbaca.", { fileName: extensionOf(selected.fileName), count: selected.charCount.toLocaleString(localeTag()) })}
             </p>
           </div>
@@ -184,7 +152,7 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
               type="button"
               aria-label={t("Hapus {fileName}", { fileName: selected.fileName })}
               onClick={() => setConfirming(true)}
-              className="eh-up grid h-[54px] w-[54px] flex-none cursor-pointer place-items-center rounded-[17px] border-[2.5px] border-[#DADBEA] text-[#96203A] hover:bg-[#FFE8EC]"
+              className="eh-up grid h-[54px] w-[54px] flex-none cursor-pointer place-items-center rounded-full bg-[#FFE1E6] text-[#96203A] hover:bg-[#FFD3DA]"
             >
               <Trash2 aria-hidden="true" className="h-6 w-6" />
             </button>
@@ -195,7 +163,7 @@ function Bookshelf({ materials, onDeleted }: { materials: MaterialListItem[]; on
               type="button"
               aria-label={t("Tutup")}
               onClick={() => setSelectedId(null)}
-              className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-xl text-[#4A4C66] max-md:hidden"
+              className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-xl text-[#4B3F6B] max-md:hidden"
             >
               <X aria-hidden="true" className="h-6 w-6" />
             </button>
@@ -235,19 +203,32 @@ function Unopened({ item }: { item: TeacherAdventureDTO }) {
     }
   }
   return (
-    <li className="eh-wiggle flex flex-wrap items-center gap-4 rounded-3xl bg-[#FFF1D8] p-4">
-      <div className="w-[88px] flex-none">
-        <Art src={`islands/map-${item.theme}`} />
-      </div>
-      <div className="min-w-0 flex-[1_1_180px]">
-        <h3 className="eh-title text-[21px]">{item.title}</h3>
-        <p className="text-[15px] text-[#3A3B57]">{t("{topicCount} pos, belum pernah dibuka", { topicCount: item.topicCount })}</p>
+    <li>
+      <AdventureCard theme={item.theme} title={item.title} note={t("{topicCount} pos, belum pernah dibuka", { topicCount: item.topicCount })}>
         <FormError>{error}</FormError>
-      </div>
-      <button type="button" disabled={busy} onClick={() => void open()} className="eh-btn eh-btn-gold eh-btn-sm">
-        {busy ? t("Membuka") : t("Jelajahi")}
-      </button>
+        <button type="button" disabled={busy} onClick={() => void open()} className="eh-btn eh-btn-gold w-full">
+          {busy ? t("Membuka") : t("Jelajahi")}
+        </button>
+      </AdventureCard>
     </li>
+  );
+}
+
+function AdventureCard({ theme, title, note, progress, children }: { theme: string; title: string; note: string; progress?: ReactNode; children: ReactNode }) {
+  return (
+    <Board className="flex h-full flex-col gap-[18px]">
+      <div className="flex flex-1 items-center gap-5">
+        <div className="w-[110px] flex-none md:w-[150px]">
+          <Isle isle={THEME_ISLE[theme] ?? "pulauH"} art={THEME_ART[theme] ?? "pohon1"} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="eh-title break-words text-[22px] md:text-[27px]">{title}</h3>
+          <p className="mb-2.5 mt-1">{note}</p>
+          {progress}
+        </div>
+      </div>
+      {children}
+    </Board>
   );
 }
 
@@ -255,31 +236,25 @@ function Adventures({ items }: { items: LearningContextSummaryDTO[] }) {
   const t = useT();
   if (items.length === 0) {
     return (
-      <p className="rounded-3xl bg-[#F7F7FC] px-6 py-5 text-[#4A4C66]">
-        {t("Belum ada. Petualangan yang kamu bikin dari topik atau materi bakal muncul di sini.")}
-      </p>
+      <Board>
+        <p className="text-lg font-extrabold">{t("Belum ada. Petualangan yang kamu bikin dari topik atau materi bakal muncul di sini.")}</p>
+      </Board>
     );
   }
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ul data-watch="1" suppressHydrationWarning className="grid grid-cols-1 gap-[26px] lg:grid-cols-2">
       {items.map((item) => (
         <li key={item.contextId}>
-          <Link
-            href={`/learn/adventures/${item.contextId}`}
-            className="eh-up eh-wiggle flex h-full items-center gap-4 rounded-3xl border-[2.5px] border-[#DADBEA] p-4 hover:border-[#24243A]"
+          <AdventureCard
+            theme={item.theme}
+            title={item.title}
+            note={`${item.classroomName ? `${item.classroomName}, ` : ""}${item.completedAt ? t("selesai") : t("{completedNodes} dari {totalRequiredNodes} aktivitas", { completedNodes: item.completedNodes, totalRequiredNodes: item.totalRequiredNodes })}`}
+            progress={<Meter label={t("Kemajuan {title}", { title: item.title })} value={item.completedNodes} max={item.totalRequiredNodes} tone="#2FC98B" track="#E6E0F5" className="!h-3.5" />}
           >
-            <span className="eh-isle w-[104px] flex-none">
-              <Art src={`islands/map-${item.theme}`} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="eh-title block text-[21px]">{item.title}</span>
-              <span className="block text-[15px] text-[#4A4C66]">
-                {item.classroomName ? `${item.classroomName}, ` : ""}
-                {item.completedAt ? t("Selesai") : t("{completedNodes} dari {totalRequiredNodes} aktivitas", { completedNodes: item.completedNodes, totalRequiredNodes: item.totalRequiredNodes })}
-              </span>
-              <Meter label={t("Kemajuan {title}", { title: item.title })} value={item.completedNodes} max={item.totalRequiredNodes} className="mt-2 !h-2.5" />
-            </span>
-          </Link>
+            <Link href={`/learn/adventures/${item.contextId}`} aria-label={`${item.completedAt ? t("Buka lagi") : t("Lanjutkan")} ${item.title}`} className="eh-btn eh-btn-ink w-full">
+              {item.completedAt ? t("Buka lagi") : t("Lanjutkan")}
+            </Link>
+          </AdventureCard>
         </li>
       ))}
     </ul>
@@ -294,41 +269,38 @@ export function LibraryClient() {
   const owned = useApi<TeacherAdventureDTO[]>("/adventures");
   const unopened = owned.data?.filter((item) => item.state === "READY") ?? [];
   return (
-    <div className="mx-auto flex max-w-[940px] flex-col gap-6 px-5 pb-24 pt-4 md:px-7 md:pb-14 md:pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 max-md:-mb-2">
-        <div>
-          <h1 className="eh-title text-[clamp(34px,4.4vw,48px)] max-md:sr-only">{t("Pustaka")}</h1>
-          <p className="text-[#4A4C66]">{t("Materimu sendiri. Cuma kamu yang bisa lihat.")}</p>
-        </div>
-        <Link href="/learn/new" className="eh-fab eh-btn eh-btn-primary">
-          <Plus aria-hidden="true" className="h-6 w-6" strokeWidth={3.4} />
+    <div className={PAGE}>
+      <PageHead title={t("Pustakamu")} note={t("Materimu sendiri. Cuma kamu yang bisa lihat.")}>
+        <Link href="/learn/new" className="eh-btn eh-btn-primary eh-btn-lg">
           {guest ? t("Tulis topik") : t("Tambah materi")}
         </Link>
-      </div>
+      </PageHead>
       {guest ? (
-        <StateMessage
-          mood="read"
-          title={t("Unggah materi butuh akun")}
-          action={
-            <SaveLink next="/learn/library" className="eh-btn eh-btn-primary">
-              {t("Masuk atau daftar")}
-            </SaveLink>
-          }
-        >
-          {t("Filemu disimpan di akunmu, jadi cuma kamu yang bisa lihat. Sambil coba, kamu bisa tulis topiknya dulu.")}
-        </StateMessage>
+        <Board>
+          <StateMessage
+            mood="read"
+            title={t("Unggah materi butuh akun")}
+            action={
+              <SaveLink next="/learn/library" className="eh-btn eh-btn-primary">
+                {t("Masuk atau daftar")}
+              </SaveLink>
+            }
+          >
+            {t("Filemu disimpan di akunmu, jadi cuma kamu yang bisa lihat. Sambil coba, kamu bisa tulis topiknya dulu.")}
+          </StateMessage>
+        </Board>
       ) : (
         <Loaded state={materials} loading={t("Lagi ambil bukumu")} skeleton={<ShelfSkeleton />}>
           {(list) => <Bookshelf materials={list} onDeleted={(id) => materials.mutate((all) => all.filter((m) => m.id !== id))} />}
         </Loaded>
       )}
-      <section aria-labelledby="petualanganmu" className="mt-4 flex flex-col gap-4">
-        <h2 id="petualanganmu" className="eh-title text-[30px]">
+      <section aria-labelledby="petualanganmu" className="mt-2 flex flex-col gap-[18px]">
+        <h2 id="petualanganmu" className="eh-title text-[30px] md:text-[40px]">
           {t("Petualanganmu")}
         </h2>
-        {owned.error ? <FormError>{t("Petualangan yang belum dibuka gagal diambil. {error}", { error: owned.error })}</FormError> : null}
+        {owned.error ? <Board><FormError>{t("Petualangan yang belum dibuka gagal diambil. {error}", { error: owned.error })}</FormError></Board> : null}
         {unopened.length ? (
-          <ul className="flex flex-col gap-3">
+          <ul data-watch="1" suppressHydrationWarning className="mb-2 grid grid-cols-1 gap-[26px] lg:grid-cols-2">
             {unopened.map((item) => (
               <Unopened key={item.versionId} item={item} />
             ))}
@@ -338,18 +310,16 @@ export function LibraryClient() {
           {(list) => <Adventures items={list} />}
         </Loaded>
       </section>
-      <section className="eh-wiggle mt-3 flex flex-col items-center gap-x-6 gap-y-4 rounded-[28px] bg-[#EEE9FF] px-7 py-[22px] text-center md:flex-row md:text-left">
-        <div className="w-[120px] flex-none">
-          <Art src="paper" />
-        </div>
+      <Board tone="#FFD23F" className="flex flex-col items-center gap-x-7 gap-y-4 text-center md:flex-row md:text-left">
+        <Cut name="kartu" width={160} style={{ rotate: "-4deg" }} />
         <div className="flex-1">
-          <h2 className="eh-title text-[28px]">{t("Latihan ujian")}</h2>
-          <p className="text-[#3A3B57]">{t("Mau langsung latihan soal ulangan? Pilih mapel, atur jumlah soalnya, kerjakan.")}</p>
+          <h2 className="eh-title text-[27px]">{t("Latihan ujian")}</h2>
+          <p className="mt-1 text-lg">{t("Pilih mapel, atur jumlah soalnya, terus kerjakan pakai timer.")}</p>
         </div>
-        <Link href="/exam/setup" className="eh-btn eh-btn-white">
+        <Link href="/exam/setup" className="eh-btn eh-btn-ink max-md:w-full">
           {t("Bikin soal")}
         </Link>
-      </section>
+      </Board>
     </div>
   );
 }
